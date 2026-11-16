@@ -445,9 +445,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 aria-label="Command Palette"
                 onClick={(e) => e.stopPropagation()}
               >
-          {/* Mimo-Inspired Clean Search Bar Header */}
-          <div className="px-4 py-3.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center gap-3 bg-white dark:bg-neutral-900 shrink-0">
-            <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+          {/* Modern Minimal Search Bar Header with Breathing Room */}
+          <div className="px-5 py-4 sm:py-4.5 border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center gap-3.5 bg-white dark:bg-neutral-900 shrink-0">
+            <Search className="w-4.5 h-4.5 text-neutral-400 dark:text-neutral-500 shrink-0" />
 
             <input
               ref={inputRef}
@@ -456,7 +456,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Type a command or search documents..."
-              className="flex-1 bg-transparent text-sm font-medium text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-hidden"
+              className="flex-1 bg-transparent text-sm sm:text-base font-medium tracking-tight text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-hidden"
             />
 
             {search && (
@@ -470,13 +470,13 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               </button>
             )}
 
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono text-neutral-500 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700/80">
+            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono text-neutral-500 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700/80 shadow-2xs">
               ESC
             </kbd>
           </div>
 
           {/* Results Action List (Minimal Mimo / Raycast Style) */}
-          <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-0.5">
+          <div ref={listRef} className="flex-1 overflow-y-auto p-3 space-y-1">
             {filteredActions.length > 0 ? (
               filteredActions.map((action, idx) => {
                 const isSelected = selectedIndex === idx;
@@ -489,7 +489,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 return (
                   <React.Fragment key={action.id}>
                     {isFirstOfCategory && (
-                      <div className="px-3 pt-2 pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                      <div className="px-3 pt-2.5 pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                         {action.category}
                       </div>
                     )}
@@ -499,9 +499,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       type="button"
                       onClick={() => action.perform()}
                       onMouseEnter={() => setSelectedIndex(idx)}
-                      className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white'
+                          ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
                           : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800/60'
                       }`}
                     >

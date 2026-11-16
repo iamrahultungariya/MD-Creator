@@ -60,9 +60,6 @@ export const EditorPreviewPane: React.FC<EditorPreviewPaneProps> = ({
             <Columns className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
             <span>Live Rendered Preview</span>
           </span>
-          <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-sans font-medium">
-            GFM • KaTeX Math • Highlights
-          </span>
         </div>
       )}
 

@@ -71,7 +71,7 @@ const TIERS: PricingTier[] = [
       annual: '$6',
       note: 'Billed annually ($72/yr) or $8 monthly',
     },
-    ctaText: 'Start 14-Day Trial',
+    ctaText: 'Get Pro Studio',
     ctaAction: 'auth',
     features: [
       'Everything in Free Forever',

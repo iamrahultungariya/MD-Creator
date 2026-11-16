@@ -76,10 +76,11 @@ const PRESET_TAGS = ['Personal', 'Engineering', 'Product', 'Ideas', 'Drafts', 'J
  * Lazy template content resolver: prevents allocating full markdown text strings
  * for every template until the user actually instantiates one.
  */
-function resolveTemplateContent(templateId: string): string {
+function resolveTemplateContent(templateId: string, customTitle?: string): string {
+  const cleanTitle = customTitle ? customTitle.replace(/\.md$/i, '').trim() : 'Untitled Note';
   switch (templateId) {
     case 'meeting':
-      return `# Meeting Notes: [Topic]
+      return `# Meeting Notes: ${cleanTitle}
 **Date**: ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}  
 **Attendees**: @alex, @jordan, @taylor  
 
@@ -99,30 +100,28 @@ function resolveTemplateContent(templateId: string): string {
 - [ ] @taylor to update API specification
 `;
     case 'rfc':
-      return MARKDOWN_TEMPLATES.find((t) => t.id === 'engineering-rfc')?.content || '# Engineering RFC\n';
+      return MARKDOWN_TEMPLATES.find((t) => t.id === 'engineering-rfc')?.content || `# ${cleanTitle} RFC\n`;
     case 'prd':
-      return MARKDOWN_TEMPLATES.find((t) => t.id === 'product-prd')?.content || '# Product Requirements\n';
+      return MARKDOWN_TEMPLATES.find((t) => t.id === 'product-prd')?.content || `# ${cleanTitle} PRD\n`;
     case 'weekly':
-      return `# Weekly Review & Planning
+      return `# Weekly Review: ${cleanTitle}
 **Week of**: ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}  
 
 ---
 
 ### 🌟 Key Wins & Highlights
-- Completed 0.9.3 release cycle with 0 latency regressions
-- Migrated design tokens to subtle squarish standard
+- Completed release cycle with 0 latency regressions
 
 ### 🎯 Top 3 Priorities for Next Week
-1. Polish social card exporter & vector thumbnails
-2. Finalize team workspace sharing protocol
-3. Expand KaTeX snippet library
+1. Polish core writing flow
+2. Finalize offline storage sync
 
 ### 💡 Learnings & Reflections
 - Deep focus blocks in the morning yield 2x velocity.
 `;
     case 'blank':
     default:
-      return '# Untitled Note\n\nStart typing with Markdown...';
+      return `# ${cleanTitle}\n\nStart typing with Markdown...`;
   }
 }
 
@@ -262,7 +261,8 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
         finalTags = ['Drafts'];
       }
 
-      const content = resolveTemplateContent(selectedTemplateId);
+      const cleanDocName = finalTitle.replace(/\.md$/i, '').trim();
+      const content = resolveTemplateContent(selectedTemplateId, cleanDocName);
 
       const newId = typeof crypto !== 'undefined' && crypto.randomUUID
         ? `doc_${crypto.randomUUID()}`
@@ -290,14 +290,15 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
     setIsSubmitting(true);
     try {
       const dateStr = new Date().toISOString().slice(0, 10);
+      const cleanDocName = `Note ${dateStr}`;
       const newId = typeof crypto !== 'undefined' && crypto.randomUUID
         ? `doc_${crypto.randomUUID()}`
         : `doc_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
       await saveDocument(
         newId,
-        `Untitled Note ${dateStr}.md`,
-        '# Untitled Note\n\n',
+        `${cleanDocName}.md`,
+        `# ${cleanDocName}\n\nStart typing with Markdown...`,
         ['Drafts'],
         isLocalOnly
       );

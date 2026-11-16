@@ -5,9 +5,7 @@ import {
   Tag, 
   Clock, 
   Plus, 
-  Trash2, 
   Calendar, 
-  FileX, 
   ListTree, 
   BarChart2, 
   Info, 
@@ -50,8 +48,8 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
   charCount,
   lineCount,
   onSelectHeading,
-  onDeleteDocument,
-  onClearContent,
+  onDeleteDocument: _onDeleteDocument,
+  onClearContent: _onClearContent,
   initialTab = 'outline',
   onToggleAiExclusion,
 }) => {
@@ -64,8 +62,6 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
   }, [initialTab]);
 
   const tags = metadata?.tags || [];
-  const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
-  const speakingTimeMinutes = Math.max(1, Math.ceil(wordCount / 130));
 
   // Parse all headings from markdown for Outline Tab
   const headings = useMemo(() => {
@@ -88,21 +84,6 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
 
     return list;
   }, [content]);
-
-  // Readability Score (Flesch Reading Ease approximation)
-  const readabilityScore = useMemo(() => {
-    if (wordCount < 10) return { score: 100, label: 'Very Easy' };
-    const sentences = Math.max(1, content.split(/[.!?]+/).filter(Boolean).length);
-    const avgWordsPerSentence = wordCount / sentences;
-    // Approximated score
-    const score = Math.max(0, Math.min(100, Math.round(206.835 - 1.015 * avgWordsPerSentence - 30)));
-    let label = 'Standard';
-    if (score >= 80) label = 'Very Easy';
-    else if (score >= 60) label = 'Standard';
-    else if (score >= 40) label = 'Technical';
-    else label = 'Academic';
-    return { score, label };
-  }, [wordCount, content]);
 
   const handleAddTag = (e: React.FormEvent) => {
     e.preventDefault();
@@ -257,7 +238,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                 </div>
               )}
 
-              {/* TAB 2: STATS & READABILITY */}
+              {/* TAB 2: STATS */}
               {activeTab === 'stats' && (
                 <div className="space-y-6">
                   {/* Grid of Telemetry */}
@@ -273,35 +254,6 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                     <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
                       <span className="text-lg font-black text-neutral-900 dark:text-white block">{lineCount}</span>
                       <span className="text-[10px] text-neutral-500 uppercase font-semibold">Lines</span>
-                    </div>
-                  </div>
-
-                  {/* Reading / Speaking Time & Readability */}
-                  <div className="space-y-2.5">
-                    <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-brand-500" />
-                        <span className="text-neutral-600 dark:text-neutral-300 font-medium">Silent Reading Time</span>
-                      </div>
-                      <span className="font-bold text-neutral-900 dark:text-white">~{readingTimeMinutes} min</span>
-                    </div>
-
-                    <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-indigo-500" />
-                        <span className="text-neutral-600 dark:text-neutral-300 font-medium">Speaking / Speech Time</span>
-                      </div>
-                      <span className="font-bold text-neutral-900 dark:text-white">~{speakingTimeMinutes} min</span>
-                    </div>
-
-                    <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <BarChart2 className="w-4 h-4 text-emerald-500" />
-                        <span className="text-neutral-600 dark:text-neutral-300 font-medium">Readability Grade</span>
-                      </div>
-                      <span className="font-bold text-neutral-900 dark:text-white">
-                        {readabilityScore.label} ({readabilityScore.score}/100)
-                      </span>
                     </div>
                   </div>
                 </div>
@@ -430,37 +382,6 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                         </button>
                       </div>
                     </div>
-                  </section>
-
-                  {/* Danger Zone Actions */}
-                  <section className="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
-                    {onClearContent && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onClearContent();
-                          onClose();
-                        }}
-                        className="w-full py-2 px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <FileX className="w-3.5 h-3.5" />
-                        <span>Clear Editor Content</span>
-                      </button>
-                    )}
-
-                    {onDeleteDocument && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onDeleteDocument();
-                          onClose();
-                        }}
-                        className="w-full py-2 px-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete Document</span>
-                      </button>
-                    )}
                   </section>
                 </div>
               )}

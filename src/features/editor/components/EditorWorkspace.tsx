@@ -365,9 +365,8 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
         >
           {/* Editor Sub-header Bar - Hidden on mobile (< md) to maximize writing area */}
           <div className="hidden md:flex px-4 py-2 bg-neutral-100/80 dark:bg-[#1e1e24] border-b border-neutral-200 dark:border-neutral-800 items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 select-none no-print transition-colors font-sans">
-            <span className="flex items-center gap-2 font-medium text-neutral-700 dark:text-neutral-300">
-              <span className="w-2 h-2 rounded-xs bg-emerald-500 dark:bg-emerald-400" />
-              <span>Raw Markdown</span>
+            <span className="font-medium text-neutral-700 dark:text-neutral-300">
+              Raw Markdown
             </span>
 
             <div className="flex items-center gap-2">

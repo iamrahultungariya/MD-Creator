@@ -5,23 +5,20 @@ import {
   Columns, 
   PenTool, 
   Eye, 
-  Info, 
   ChevronDown, 
   FolderOpen, 
   Presentation,
-  Globe, 
   FolderTree,
-  Printer,
   Check,
   Cloud,
   CloudOff,
 } from 'lucide-react';
 import { ViewMode } from '../types';
 import { DocumentMetadata, setDocumentLocalOnly } from '../../../db';
-import { PwaInstallButton } from '../../../components/common/PwaInstallButton';
 import { EditorMobileOverflowMenu } from './EditorMobileOverflowMenu';
 import { EditorToolsMenu } from './EditorToolsMenu';
-import { useAuthStore } from '../../../stores/useAuthStore';
+import { useAuthStore, isUserPro } from '../../../stores/useAuthStore';
+import { useCheckoutModalStore } from '../../../stores/useCheckoutModalStore';
 
 interface EditorHeaderProps {
   viewMode: ViewMode;
@@ -79,13 +76,13 @@ const ALL_MODE_OPTIONS: ModeOptionItem[] = [
 export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   viewMode,
   setViewMode,
-  title,
-  setTitle,
-  content,
-  isSaved,
+  title: _title,
+  setTitle: _setTitle,
+  content: _content,
+  isSaved: _isSaved,
   isSaving,
   isOffline = false,
-  executeSave,
+  executeSave: _executeSave,
   docMetadata,
   onOpenSwitcher,
   onOpenDrawer,
@@ -108,7 +105,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   setIsExportMenuOpen: _setIsExportMenuOpen,
   onOpenPublish,
   onOpenLocalFolder,
-  onOpenAuth,
+  onOpenAuth: _onOpenAuth,
   mobileTab: _mobileTab = 'edit',
   onSelectMobileTab: _onSelectMobileTab,
   onToast,
@@ -146,6 +143,11 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   const handleToggleLocalOnly = async () => {
     if (!docMetadata) return;
     const newLocalOnly = !docMetadata.isLocalOnly;
+    if (!newLocalOnly && !isUserPro(user)) {
+      onToast?.('🔒 Pro Studio required for multi-device cloud sync.');
+      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      return;
+    }
     await setDocumentLocalOnly(docMetadata.id, newLocalOnly);
     onToast?.(
       newLocalOnly
@@ -154,50 +156,16 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
     );
   };
 
-  // Save Indicator Element
-  const renderSaveIndicator = (showText = false) => {
-    if (isOffline) {
-      return (
-        <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-medium" title="Saved locally in offline storage">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-          {showText && <span className="text-[11px]">Saved (Offline)</span>}
-        </span>
-      );
-    }
-    if (isSaving) {
-      return (
-        <span className="text-amber-500 flex items-center gap-1.5" title="Saving changes...">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-          {showText && <span className="text-[11px]">Saving...</span>}
-        </span>
-      );
-    }
-    if (isSaved) {
-      return (
-        <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium" title="All changes saved in local cache">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          {showText && <span className="text-[11px]">Saved</span>}
-        </span>
-      );
-    }
-    return (
-      <span className="text-neutral-400 flex items-center gap-1.5" title="Unsaved changes">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-        {showText && <span className="text-[11px]">Unsaved</span>}
-      </span>
-    );
-  };
-
   return (
     <div className="shrink-0 select-none z-30 no-print">
       {/* Primary Header Row */}
       <header className="h-14 sm:h-15 border-b border-neutral-200/80 dark:border-neutral-800/80 px-2 sm:px-6 flex items-center justify-between bg-white dark:bg-neutral-900">
         
-        {/* Zone 1 (Left): Back to Documents & Desktop Title */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {/* Zone 1 (Left): Back to Documents & Status Badge */}
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             onClick={() => navigate('/documents')}
-            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 shadow-2xs font-sans"
+            className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 shadow-2xs font-sans"
             title="Back to Documents Library"
             aria-label="Back to Documents Library"
           >
@@ -205,59 +173,28 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
             <span className="hidden sm:inline">Docs</span>
           </button>
 
-          {/* Desktop Title & Save Indicator (hidden on mobile, rendered in sub-row) */}
-          <div className="hidden sm:flex items-center gap-2 min-w-0">
-            <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 shrink-0" />
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={() => executeSave(content, title)}
-              placeholder="Untitled Document"
-              className="bg-transparent font-bold text-xs sm:text-sm text-neutral-950 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-500/40 dark:focus:ring-brand-400/40 rounded-md px-2 py-1 w-auto min-w-[120px] max-w-[180px] md:max-w-[260px] lg:max-w-[340px] truncate transition-colors font-sans hover:bg-neutral-100/60 dark:hover:bg-neutral-800/40"
-              title="Click to rename document"
-            />
-            <div className="flex items-center gap-2 text-xs font-sans shrink-0 pl-1 font-medium">
-              {renderSaveIndicator(true)}
-              {user?.id ? (
-                <button
-                  type="button"
-                  onClick={handleToggleLocalOnly}
-                  className={`hidden md:flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors font-sans cursor-pointer ${
-                    docMetadata?.isLocalOnly
-                      ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 hover:bg-amber-500/20'
-                      : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20'
-                  }`}
-                  title={
-                    docMetadata?.isLocalOnly
-                      ? 'Local Only (Cloud sync paused). Click to enable cloud sync.'
-                      : `Cloud Synced to ${user.email}. Click to make Local Only.`
-                  }
-                >
-                  {docMetadata?.isLocalOnly ? (
-                    <>
-                      <CloudOff className="w-3 h-3" />
-                      <span>Local Only</span>
-                    </>
-                  ) : (
-                    <>
-                      <Cloud className="w-3 h-3" />
-                      <span>Cloud Synced</span>
-                    </>
-                  )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="hidden md:flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700/80 border border-neutral-200 dark:border-neutral-700/60 transition-colors duration-150 cursor-pointer shadow-2xs font-sans"
-                  title="Notes saved locally in this browser. Click to back up to cloud."
-                >
-                  <span>Back Up</span>
-                </button>
-              )}
+          <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 shrink-0" />
+
+          {/* Clean Navbar Status Badge (Local Saved / Cloud Synced) */}
+          {user?.id && !docMetadata?.isLocalOnly ? (
+            <button
+              type="button"
+              onClick={handleToggleLocalOnly}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors font-sans cursor-pointer shrink-0"
+              title={`Cloud sync active for ${user.email}. Click to toggle local-only.`}
+            >
+              <Cloud className="w-3.5 h-3.5" />
+              <span>Cloud Synced</span>
+            </button>
+          ) : (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/60 font-sans shrink-0"
+              title={isOffline ? 'Offline storage active' : isSaving ? 'Saving changes...' : 'Saved locally in browser'}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isSaving ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
+              <span>{isSaving ? 'Saving...' : 'Local Saved'}</span>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Zone 2 (Center/Primary): Prominent Mode Selector Dropdown */}
@@ -365,18 +302,6 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
 
           {/* Desktop Right Cluster (Hidden on mobile) */}
           <div className="hidden sm:flex items-center gap-2 sm:gap-2.5">
-            {/* Instant Web Publishing Trigger */}
-            {onOpenPublish && (
-              <button
-                onClick={onOpenPublish}
-                className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors duration-150 active:scale-95 shrink-0 font-sans"
-                title="Publish document to a shareable web link"
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Publish</span>
-              </button>
-            )}
-
             {/* Files Dropdown (Document Switcher & Vault) */}
             <div className="relative">
               <button
@@ -474,15 +399,6 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
               )}
             </div>
 
-            {/* Quick Document Print & PDF Studio Trigger */}
-            <button
-              onClick={onOpenPdfStudio}
-              className="hidden lg:flex p-2 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-xs font-semibold cursor-pointer items-center justify-center shadow-2xs"
-              title="Document Print & PDF Studio (Ctrl+P)"
-            >
-              <Printer className="w-3.5 h-3.5" />
-            </button>
-
             {/* Consolidated Tools & Studio Dropdown Menu */}
             <EditorToolsMenu
               isOpen={isToolsMenuOpen}
@@ -491,55 +407,22 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                 setIsFilesMenuOpen(false);
                 setIsModeMenuOpen(false);
               }}
+              onOpenPublish={onOpenPublish}
               onOpenPdfStudio={onOpenPdfStudio}
-              isAdmin={isAdmin}
               onOpenOutline={onOpenOutline}
+              onOpenRevisions={onOpenRevisions}
+              onOpenDrawer={onOpenDrawer}
+              isAdmin={isAdmin}
               onOpenTableBuilder={onOpenTableBuilder}
               onOpenImageModal={onOpenImageModal}
               onOpenTemplates={onOpenTemplates}
-              onOpenRevisions={onOpenRevisions}
               onOpenSprintPopover={onOpenSprintPopover}
               onClearContent={onClearContent}
               onDeleteCurrentDoc={onDeleteCurrentDoc}
             />
-
-            {/* Document Insights / Drawer Trigger */}
-            <button
-              onClick={onOpenDrawer}
-              className="p-2 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer relative shadow-2xs"
-              title="Document details & tags"
-            >
-              <Info className="w-4 h-4" />
-              {docMetadata?.tags?.length ? (
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-600" />
-              ) : null}
-            </button>
-
-            {/* PWA Install Button */}
-            <PwaInstallButton variant="compact" />
           </div>
         </div>
       </header>
-
-      {/* Mobile Title Sub-Row (< 640px) */}
-      <div className="sm:hidden px-3 py-2 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/90 dark:bg-neutral-900/60 flex items-center justify-between gap-2.5 text-xs transition-colors">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => executeSave(content, title)}
-            className="bg-transparent font-bold text-xs text-neutral-950 dark:text-white focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-600 rounded px-1.5 py-0.5 w-full truncate font-sans"
-            placeholder="Untitled Document..."
-            title="Tap to rename document"
-          />
-        </div>
-
-        {/* Real-time Save status badge on mobile */}
-        <div className="shrink-0 flex items-center gap-1 font-sans font-medium text-[11px]">
-          {renderSaveIndicator(true)}
-        </div>
-      </div>
     </div>
   );
 });

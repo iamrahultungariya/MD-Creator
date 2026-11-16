@@ -8,7 +8,6 @@ import {
   VolumeX 
 } from 'lucide-react';
 import { CursorPosition, ViewMode } from '../types';
-import { useAuthStore } from '../../../stores/useAuthStore';
 import { usePreferencesStore } from '../../../stores/usePreferencesStore';
 
 interface EditorStatusBarProps {
@@ -45,7 +44,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
   lineCount,
   wordCount,
   charCount,
-  readingTime,
+  readingTime: _readingTime,
   isSprintActive,
   sprintDuration,
   sprintSecondsRemaining,
@@ -65,7 +64,6 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
   onResetSprint,
   vimMode = 'NORMAL',
 }) => {
-  const user = useAuthStore((s) => s.user);
   const typewriterMode = usePreferencesStore((s) => s.typewriterMode);
   const setTypewriterMode = usePreferencesStore((s) => s.setTypewriterMode);
   const focusMode = usePreferencesStore((s) => s.focusMode);
@@ -78,38 +76,9 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
 
   return (
     <footer
-      className="editor-status-bar h-8 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/90 px-4 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 select-none z-30 transition-colors duration-150 no-print"
+      className="editor-status-bar h-8 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/90 px-4 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 select-none z-30 transition-colors duration-150 no-print font-sans"
     >
-      {/* Left Stats: Cursor, Document Telemetry & Vim Mode */}
-      <div className="flex items-center gap-3">
-        {keymapMode === 'vim' && (
-          <div
-            className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors ${
-              vimMode === 'INSERT'
-                ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 border-brand-500/30'
-                : vimMode === 'VISUAL'
-                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                : vimMode === 'REPLACE'
-                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-            }`}
-          >
-            {vimMode}
-          </div>
-        )}
-
-        <span className="font-mono">
-          Ln {cursorPos.line}, Col {cursorPos.col}
-        </span>
-        <span className="hidden sm:inline text-neutral-300 dark:text-neutral-700">|</span>
-        <span>{lineCount} lines</span>
-        <span>{wordCount} words</span>
-        <span>{charCount} chars</span>
-        <span className="hidden md:inline text-neutral-300 dark:text-neutral-700">|</span>
-        <span className="hidden md:inline">~{readingTime} min read</span>
-      </div>
-
-      {/* Center Actions: Typewriter, Focus & Sprint Companion */}
+      {/* Left Actions: Typewriter, Focus & Sprint Companion */}
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -137,7 +106,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
           Focus
         </button>
 
-        {/* Upgraded Focus Sprint Timer Button */}
+        {/* Focus Sprint Timer Button */}
         <div className="relative">
           <button
             type="button"
@@ -167,14 +136,14 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
             </span>
           </button>
 
-          {/* Upgraded Sprint Flow Popover */}
+          {/* Sprint Flow Popover (Aligned to bottom-left) */}
           {isSprintPopoverOpen && (
-            <div className="absolute bottom-9 left-1/2 -translate-x-1/2 w-64 bg-white dark:bg-[#141415] border border-neutral-200/90 dark:border-neutral-800/90 rounded-xl shadow-2xl p-3.5 z-50 text-xs space-y-3 font-sans animate-in fade-in zoom-in-95 duration-100 select-none">
+            <div className="absolute bottom-9 left-0 w-64 bg-white dark:bg-[#141415] border border-neutral-200/90 dark:border-neutral-800/90 rounded-xl shadow-2xl p-3.5 z-50 text-xs space-y-3 font-sans animate-in fade-in zoom-in-95 duration-100 select-none">
               {/* Popover Header */}
               <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
                 <span className="font-bold text-neutral-900 dark:text-white flex items-center gap-1.5 text-xs font-sans">
                   <Timer className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Writing Sprint & Flow</span>
+                  <span>Writing Sprint &amp; Flow</span>
                 </span>
                 <button
                   onClick={() => setIsSprintPopoverOpen(false)}
@@ -325,21 +294,29 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
         </div>
       </div>
 
-      {/* Right Status: Clean Local & Cloud Storage Telemetry */}
-      <div className="flex items-center gap-2.5">
-        {user ? (
-          <div className="flex items-center gap-1.5" title="IndexedDB offline cache with cloud sync">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-medium text-neutral-700 dark:text-neutral-300">
-              ⚡ Dexie + ☁️ Synced
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5" title="Guest mode: documents stored privately in local browser cache (IndexedDB)">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className="font-medium text-neutral-700 dark:text-neutral-300">
-              ⚡ Dexie Local (Private)
-            </span>
+      {/* Right Stats: Cursor, Document Telemetry & Vim Mode */}
+      <div className="flex items-center gap-3">
+        <span className="font-mono">
+          Ln {cursorPos.line}, Col {cursorPos.col}
+        </span>
+        <span className="hidden sm:inline text-neutral-300 dark:text-neutral-700">|</span>
+        <span>{lineCount} lines</span>
+        <span>{wordCount} words</span>
+        <span>{charCount} chars</span>
+
+        {keymapMode === 'vim' && (
+          <div
+            className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors ${
+              vimMode === 'INSERT'
+                ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 border-brand-500/30'
+                : vimMode === 'VISUAL'
+                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                : vimMode === 'REPLACE'
+                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+            }`}
+          >
+            {vimMode}
           </div>
         )}
       </div>

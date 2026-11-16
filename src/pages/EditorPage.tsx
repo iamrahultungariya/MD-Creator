@@ -23,6 +23,8 @@ import { FeedbackPromptToast } from '../components/feedback/FeedbackPromptToast'
 import { FeedbackPromptModal } from '../components/feedback/FeedbackPromptModal';
 import { EditorConflictBanner } from '../features/editor/components/EditorConflictBanner';
 import { telemetryService } from '../services/telemetryService';
+import { useAuthStore, isUserPro } from '../stores/useAuthStore';
+import { useCheckoutModalStore } from '../stores/useCheckoutModalStore';
 import {
   MimoEditorDiffBanner,
   useMimoStore,
@@ -98,6 +100,27 @@ export const EditorPage: React.FC = () => {
     setCursorPos({ line: pos.line, col: pos.col });
   }, []);
 
+  // User profile and pro gating
+  const user = useAuthStore((s) => s.user);
+
+  const handleOpenPdfStudio = useCallback(() => {
+    if (!isUserPro(user)) {
+      showToast('🔒 Pro Studio required for Vector PDF Studio export.');
+      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      return;
+    }
+    modals.setIsPdfStudioOpen(true);
+  }, [user, showToast, modals]);
+
+  const handleOpenRevisions = useCallback(() => {
+    if (!isUserPro(user)) {
+      showToast('🔒 Pro Studio required for Delta Revision History.');
+      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      return;
+    }
+    modals.setIsRevisionsOpen(true);
+  }, [user, showToast, modals]);
+
   // Slash commands palette and shortcut injection hook
   const slash = useSlashCommands({
     content: doc.content,
@@ -110,7 +133,7 @@ export const EditorPage: React.FC = () => {
     onOpenMathStudio: () => modals.setIsMathStudioOpen(true),
     onOpenImageModal: () => modals.setIsImageModalOpen(true),
     onExportMd: doc.handleExportMd,
-    onOpenPdfStudio: () => modals.setIsPdfStudioOpen(true),
+    onOpenPdfStudio: handleOpenPdfStudio,
     onOpenFind: () => {
       setFindMode('find');
       setIsFindOpen(true);
@@ -122,6 +145,11 @@ export const EditorPage: React.FC = () => {
   });
 
   const handleExportDocx = useCallback(async () => {
+    if (!isUserPro(user)) {
+      showToast('🔒 Pro Studio required for Microsoft Word (.docx) export.');
+      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      return;
+    }
     try {
       showToast('Exporting to Word (.docx)...', 2000);
       telemetryService.trackFeatureUsed('docx_export');
@@ -132,7 +160,7 @@ export const EditorPage: React.FC = () => {
       console.error('Failed to export docx', err);
       showToast('Export failed. Please try again.');
     }
-  }, [doc.title, doc.content, showToast]);
+  }, [user, doc.title, doc.content, showToast]);
 
   // Track presentation deck mode
   useEffect(() => {
@@ -285,7 +313,7 @@ export const EditorPage: React.FC = () => {
         if (modals.isPdfStudioOpen) {
           import('../features/pdf-export/services/pdfPrintService').then((m) => m.executePdfPrint());
         } else {
-          modals.setIsPdfStudioOpen(true);
+          handleOpenPdfStudio();
         }
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -373,7 +401,7 @@ export const EditorPage: React.FC = () => {
           readingTime={stats.reading}
           headingsCount={workerStats.headings.length}
           onOpenOutline={() => modals.setIsOutlineOpen(true)}
-          onOpenPdfStudio={() => modals.setIsPdfStudioOpen(true)}
+          onOpenPdfStudio={handleOpenPdfStudio}
           onCopyMarkdown={doc.handleCopyMarkdown}
           setViewMode={setViewMode}
         />
@@ -391,13 +419,13 @@ export const EditorPage: React.FC = () => {
           docMetadata={doc.docMetadata}
           onOpenSwitcher={() => modals.setIsSwitcherOpen(true)}
           onOpenDrawer={() => modals.setIsDrawerOpen(true)}
-          onOpenPdfStudio={() => modals.setIsPdfStudioOpen(true)}
+          onOpenPdfStudio={handleOpenPdfStudio}
           isAdmin={isAdmin}
           onOpenTableBuilder={() => modals.setIsTableBuilderOpen(true)}
           onOpenImageModal={() => modals.setIsImageModalOpen(true)}
           onOpenOutline={() => modals.setIsOutlineOpen(true)}
           onOpenTemplates={() => modals.setIsTemplatesOpen(true)}
-          onOpenRevisions={() => modals.setIsRevisionsOpen(true)}
+          onOpenRevisions={handleOpenRevisions}
           onOpenSprintPopover={() => modals.setIsSprintPopoverOpen((prev) => !prev)}
           onExportMd={doc.handleExportMd}
           onExportDocx={handleExportDocx}
@@ -455,11 +483,11 @@ export const EditorPage: React.FC = () => {
         onOpenOutline={() => modals.setIsOutlineOpen(true)}
         onOpenTableBuilder={() => modals.setIsTableBuilderOpen(true)}
         onOpenTemplates={() => modals.setIsTemplatesOpen(true)}
-        onOpenPdfStudio={() => modals.setIsPdfStudioOpen(true)}
+        onOpenPdfStudio={handleOpenPdfStudio}
         onOpenImageModal={() => modals.setIsImageModalOpen(true)}
         onExportMd={doc.handleExportMd}
         onCopyMarkdown={doc.handleCopyMarkdown}
-        onOpenRevisions={() => modals.setIsRevisionsOpen(true)}
+        onOpenRevisions={handleOpenRevisions}
         onClearContent={doc.handleClearContent}
         isFindOpen={isFindOpen}
         setIsFindOpen={setIsFindOpen}
@@ -538,7 +566,7 @@ export const EditorPage: React.FC = () => {
         onClosePdfStudio={() => modals.setIsPdfStudioOpen(false)}
         isExportModalOpen={modals.isExportModalOpen}
         onCloseExportModal={() => modals.setIsExportModalOpen(false)}
-        onOpenPdfStudioFromExport={() => modals.setIsPdfStudioOpen(true)}
+        onOpenPdfStudioFromExport={handleOpenPdfStudio}
         onExportMd={doc.handleExportMd}
         onExportDocx={handleExportDocx}
         onCopyMarkdown={doc.handleCopyMarkdown}

@@ -351,11 +351,13 @@ export async function setDocumentLocalOnly(id: string, isLocalOnly: boolean): Pr
 /**
  * Creates a brand new document draft.
  */
-export async function createNewDocument(title = 'Untitled Document', initialContent = '# Untitled\n\nStart writing with Markdown...'): Promise<string> {
+export async function createNewDocument(title = 'Untitled Document', initialContent?: string): Promise<string> {
+  const cleanTitle = title.replace(/\.md$/i, '').trim();
+  const content = initialContent || `# ${cleanTitle}\n\nStart writing with Markdown...`;
   const id = typeof crypto !== 'undefined' && crypto.randomUUID 
     ? `doc_${crypto.randomUUID()}` 
     : `doc_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
-  await saveDocument(id, title, initialContent, ['General']);
+  await saveDocument(id, title, content, ['General']);
   return id;
 }
 

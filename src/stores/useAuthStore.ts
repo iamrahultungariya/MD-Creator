@@ -34,6 +34,17 @@ export const isHolidayFreeProActive = (): boolean =>
  */
 export const isLocalProUnlocked = (): boolean => {
   try {
+    const expiresAt = localStorage.getItem('md_writer_pro_expires_at');
+    if (expiresAt) {
+      const exp = Number(expiresAt);
+      if (!isNaN(exp) && exp > 0) {
+        if (Date.now() <= exp) return true;
+        // Expired
+        localStorage.removeItem('md_writer_pro_expires_at');
+        localStorage.removeItem('md_writer_pro_tier_unlocked');
+        return false;
+      }
+    }
     return localStorage.getItem('md_writer_pro_tier_unlocked') === 'true';
   } catch {
     return false;

@@ -20,6 +20,48 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
   const user = useAuthStore((s) => s.user);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/blog')) {
+      setActiveSection('blog');
+      return;
+    }
+    if (location.pathname.startsWith('/documents')) {
+      setActiveSection('documents');
+      return;
+    }
+    if (location.pathname === '/pricing') {
+      setActiveSection('pricing');
+      return;
+    }
+    if (location.pathname !== '/') {
+      setActiveSection('');
+      return;
+    }
+
+    const sectionIds = ['features', 'architecture', 'pricing', 'faq'];
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 140;
+      let current = '';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollPos >= top && scrollPos < top + height) {
+            current = id;
+            break;
+          }
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (user?.id) {
@@ -53,6 +95,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
       const el = document.getElementById(sectionId);
       el?.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const getNavClass = (id: string) => {
+    const isActive = activeSection === id;
+    return `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer select-none ${
+      isActive
+        ? 'text-neutral-950 dark:text-white font-semibold bg-neutral-100 dark:bg-neutral-800'
+        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-900/60'
+    }`;
+  };
+
+  const getMobileNavClass = (id: string) => {
+    const isActive = activeSection === id;
+    return `text-left py-1.5 px-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+      isActive
+        ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white font-semibold'
+        : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900'
+    }`;
   };
 
   const triggerCommandPalette = (e?: React.MouseEvent) => {
@@ -104,41 +164,41 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           </button>
         </div>
 
-        {/* Center: Plain text navigation */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-600 dark:text-neutral-400">
+        {/* Center: Plain text navigation with active highlight */}
+        <nav className="hidden md:flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
           <button
             onClick={() => handleNavClick('features')}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            className={getNavClass('features')}
           >
             Features
           </button>
           <button
             onClick={() => handleNavClick('architecture')}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            className={getNavClass('architecture')}
           >
             Architecture
           </button>
           <button
             onClick={() => handleNavClick('pricing')}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            className={getNavClass('pricing')}
           >
             Pricing
           </button>
           <button
             onClick={() => handleNavClick('faq')}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            className={getNavClass('faq')}
           >
             FAQ
           </button>
           <button
             onClick={() => navigate('/blog')}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            className={getNavClass('blog')}
           >
             Blog
           </button>
           <button
             onClick={() => navigate('/documents')}
-            className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+            className={getNavClass('documents')}
           >
             Documents
           </button>
@@ -221,34 +281,43 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           <div className="grid grid-cols-2 gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
             <button
               onClick={() => handleNavClick('features')}
-              className="text-left py-1.5 px-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              className={getMobileNavClass('features')}
             >
               Features
             </button>
             <button
               onClick={() => handleNavClick('architecture')}
-              className="text-left py-1.5 px-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              className={getMobileNavClass('architecture')}
             >
               Architecture
             </button>
             <button
               onClick={() => handleNavClick('pricing')}
-              className="text-left py-1.5 px-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              className={getMobileNavClass('pricing')}
             >
               Pricing
             </button>
             <button
               onClick={() => handleNavClick('faq')}
-              className="text-left py-1.5 px-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              className={getMobileNavClass('faq')}
             >
               FAQ
             </button>
             <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
+                navigate('/blog');
+              }}
+              className={getMobileNavClass('blog')}
+            >
+              Blog
+            </button>
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
                 navigate('/documents');
               }}
-              className="text-left py-1.5 px-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              className={getMobileNavClass('documents')}
             >
               Documents
             </button>
@@ -258,7 +327,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
                   setIsMobileMenuOpen(false);
                   onOpenTemplates();
                 }}
-                className="text-left py-1.5 px-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900"
+                className={getMobileNavClass('templates')}
               >
                 Templates
               </button>
