@@ -6,18 +6,7 @@ import { MIMO_WEB_ASSETS } from "../mimoVideoConstants.ts";
 
 export const MimoScene1Hook: React.FC<MimoSceneProps> = ({ localFrame, fps, isShorts }) => {
   return (
-    <div className="relative w-full h-full flex flex-col justify-center items-center bg-[#07080B] overflow-hidden select-none px-8">
-      {/* Ambient background light orb */}
-      <div
-        className="absolute w-[800px] h-[800px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(124, 58, 237, 0.22) 0%, rgba(7, 8, 11, 0) 70%)",
-          top: "45%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-        }}
-      />
-
+    <div className="relative w-full h-full flex flex-col justify-center items-center bg-[#0E0B14] text-[#EDEAF5] overflow-hidden select-none px-8">
       {/* Top Header Bar with Real PNG Logo */}
       <div className="absolute top-10 left-12 right-12 flex items-center justify-between z-20">
         <SpringContainer frame={localFrame} fps={fps} delayFrames={2} config={SPRING_CONFIGS.snappy}>
@@ -25,80 +14,85 @@ export const MimoScene1Hook: React.FC<MimoSceneProps> = ({ localFrame, fps, isSh
             <img
               src={MIMO_WEB_ASSETS.logo}
               alt="MD Writer Logo"
-              className="w-8 h-8 rounded-lg shadow-lg shadow-purple-500/20"
+              className="w-8 h-8 rounded-lg border border-[#2A2338] shadow-md shadow-black/40"
             />
-            <span className="font-bold text-base text-white tracking-tight">MD Writer</span>
-            <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-purple-300">
-              v2.3.0
+            <span className="font-semibold text-base text-[#EDEAF5] tracking-tight">MD Writer</span>
+            <span className="px-2 py-0.5 rounded-md bg-[#1D1829] border border-[#2A2338] text-[11px] font-mono text-[#9A93AD]">
+              v2.3
             </span>
           </div>
         </SpringContainer>
 
         <SpringContainer frame={localFrame} fps={fps} delayFrames={4} config={SPRING_CONFIGS.snappy}>
-          <div className="px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs font-mono text-purple-300">
-            GEMINI 3.x INTENT ENGINE
+          <div className="px-3 py-1 rounded-md bg-[#15111E] border border-[#2A2338] text-xs font-mono text-[#9E7EFF]">
+            Built-in AI Companion
           </div>
         </SpringContainer>
       </div>
 
-      {/* Main Center Content: Real 3D Mascot + Kinetic Hook */}
+      {/* Main Center Content: Real 3D Mascot + Intentional Copy */}
       <div className={`z-10 flex ${isShorts ? "flex-col items-center gap-6" : "flex-row items-center justify-center gap-14"} max-w-5xl`}>
-        {/* Real 3D Mascot Floating with Tactile Spring */}
+        {/* Real 3D Mascot Floating with Clean Physical Shadow */}
         <SpringContainer
           frame={localFrame}
           fps={fps}
           delayFrames={5}
-          fromScale={0.7}
+          fromScale={0.85}
           toScale={1.0}
-          fromY={40}
+          fromY={30}
           toY={0}
-          config={SPRING_CONFIGS.bouncy}
+          config={SPRING_CONFIGS.smooth}
           className="relative"
         >
           <div className="relative">
-            {/* Glow halo behind mascot */}
-            <div className="absolute -inset-4 rounded-full bg-purple-600/30 blur-2xl animate-pulse" />
             <img
               src={MIMO_WEB_ASSETS.mascotHero}
-              alt="Mimo 3D Companion"
-              className={`${isShorts ? "w-44 h-44" : "w-64 h-64"} object-contain drop-shadow-[0_20px_35px_rgba(124,58,237,0.45)] relative z-10`}
+              alt="Mimo Companion"
+              className={`${isShorts ? "w-44 h-44" : "w-64 h-64"} object-contain drop-shadow-[0_16px_28px_rgba(0,0,0,0.5)] relative z-10`}
             />
           </div>
         </SpringContainer>
 
-        {/* Hero Title & Positioning */}
+        {/* Hero Title & Human Value */}
         <div className="flex flex-col gap-3 text-left">
           <SpringContainer
             frame={localFrame}
             fps={fps}
             delayFrames={8}
-            fromY={30}
+            fromY={24}
             toY={0}
             config={SPRING_CONFIGS.snappy}
           >
-            <div className="inline-block px-3.5 py-1 rounded-full bg-purple-600/20 text-purple-300 text-xs font-mono font-bold tracking-widest uppercase mb-1 w-fit">
-              MEET MIMO
-            </div>
-            <h1 className={`${isShorts ? "text-5xl" : "text-7xl"} font-black tracking-tight text-white leading-[1.05]`}>
-              An AI built for writers<span className="text-purple-400">,</span>
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-indigo-300 to-white">
-                not chatbots.
-              </span>
+            <span className="text-xs font-mono font-medium tracking-wider text-[#9E7EFF] uppercase mb-1 block">
+              Writing Assistant
+            </span>
+            <h1 className={`${isShorts ? "text-5xl" : "text-7xl"} font-bold tracking-tight text-[#EDEAF5] leading-[1.08]`}>
+              Meet Mimo.
             </h1>
+            <p className="text-lg md:text-xl text-[#C4BFD6] font-normal mt-1 max-w-lg leading-snug">
+              An intelligent assistant that refines your prose without overwriting your intent.
+            </p>
           </SpringContainer>
 
           <SpringContainer
             frame={localFrame}
             fps={fps}
             delayFrames={14}
-            fromY={20}
+            fromY={16}
             toY={0}
             config={SPRING_CONFIGS.smooth}
           >
-            <p className="text-slate-400 text-base md:text-lg max-w-lg leading-relaxed mt-1">
-              Zero middleman markup. Inspect non-destructive diffs before applying. 100% private with BYOK.
-            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              <span className="px-2.5 py-1 rounded-md bg-[#15111E] border border-[#2A2338] text-xs text-[#9A93AD]">
+                Visual line diffs
+              </span>
+              <span className="px-2.5 py-1 rounded-md bg-[#15111E] border border-[#2A2338] text-xs text-[#9A93AD]">
+                Direct API keys
+              </span>
+              <span className="px-2.5 py-1 rounded-md bg-[#15111E] border border-[#2A2338] text-xs text-[#9A93AD]">
+                100% private notes
+              </span>
+            </div>
           </SpringContainer>
         </div>
       </div>
