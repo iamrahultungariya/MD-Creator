@@ -8,6 +8,7 @@ const height = args.format === "shorts" ? SHORTS_HEIGHT : VIDEO_HEIGHT;
 console.log("=================================================");
 console.log("🎬 MD Writer Programmatic Motion Video Generator");
 console.log("=================================================");
+console.log(`Film:        ${args.film === "mimo" ? "MIMO AI 30s FEATURE FILM" : "GENERAL LAUNCH TRAILER"}`);
 console.log(`Format:      ${args.format.toUpperCase()} (${width}x${height})`);
 console.log(`Frame Rate:  ${args.fps} FPS`);
 console.log(`Duration:    ${TOTAL_FRAMES / args.fps}s (${TOTAL_FRAMES} frames)`);

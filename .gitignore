@@ -43,6 +43,9 @@ supabase/.temp
 # Graphify outputs and cache
 graphify-out/
 
+# Local scratch
+scratch/
+
 
 
 launch-video\build
