@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "video:render": "npx tsx scripts/render-video.ts",
     "test": "npx tsx --test tests/home/*.test.ts tests/mimo/*.test.ts tests/admin/*.test.ts tests/feedback/*.test.ts"
   },
   "overrides": {

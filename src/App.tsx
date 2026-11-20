@@ -26,6 +26,7 @@ const LegalPage = React.lazy(() => import('./pages/LegalPage').then((m) => ({ de
 const PricingPage = React.lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
 const BlogPage = React.lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage })));
+const VideoStudioPage = React.lazy(() => import('./pages/VideoStudioPage').then((m) => ({ default: m.VideoStudioPage })));
 
 // Lazy-loaded global utility modals
 const CheckoutModal = React.lazy(() =>
@@ -98,6 +99,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/pricing" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PricingPage /></Suspense></PageTransition>} />
           <Route path="/blog" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><BlogPage /></Suspense></PageTransition>} />
           <Route path="/blog/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><BlogPostPage /></Suspense></PageTransition>} />
+          <Route path="/video-studio" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><VideoStudioPage /></Suspense></PageTransition>} />
           <Route path="/about" element={<Navigate to="/" replace />} />
           <Route path="/features" element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Navigate to="/editor" replace />} />
