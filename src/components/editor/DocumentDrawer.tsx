@@ -61,6 +61,18 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
     setActiveTab(initialTab);
   }, [initialTab]);
 
+  // Close drawer/outline on Escape
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const tags = metadata?.tags || [];
 
   // Parse all headings from markdown for Outline Tab

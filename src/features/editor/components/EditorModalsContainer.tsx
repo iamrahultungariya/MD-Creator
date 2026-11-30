@@ -80,6 +80,7 @@ interface EditorModalsContainerProps {
   onExportMd?: () => void;
   onExportDocx?: () => void;
   onCopyMarkdown?: () => void;
+  onCopyHtml?: () => void;
   isPublishModalOpen?: boolean;
   onClosePublishModal?: () => void;
   isLocalFolderOpen?: boolean;
@@ -130,6 +131,7 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = React
   onExportMd,
   onExportDocx,
   onCopyMarkdown,
+  onCopyHtml,
   isPublishModalOpen = false,
   onClosePublishModal,
   isLocalFolderOpen = false,
@@ -189,6 +191,7 @@ export const EditorModalsContainer: React.FC<EditorModalsContainerProps> = React
           onExportMd={onExportMd || (() => {})}
           onExportDocx={onExportDocx || (() => {})}
           onCopyMarkdown={onCopyMarkdown || (() => {})}
+          onCopyHtml={onCopyHtml}
           docTitle={title}
         />
       )}

@@ -389,6 +389,52 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
       doc: value,
       extensions: [
         slashKeymap,
+        Prec.high(
+          keymap.of([
+            {
+              key: 'Mod-b',
+              run: (view) => {
+                const { from, to } = view.state.selection.main;
+                if (from === to) {
+                  view.dispatch({
+                    changes: { from, to, insert: '****' },
+                    selection: { anchor: from + 2 },
+                  });
+                } else {
+                  const selected = view.state.sliceDoc(from, to);
+                  const isBold = selected.startsWith('**') && selected.endsWith('**') && selected.length >= 4;
+                  const replacement = isBold ? selected.slice(2, -2) : `**${selected}**`;
+                  view.dispatch({
+                    changes: { from, to, insert: replacement },
+                    selection: { anchor: from, head: from + replacement.length },
+                  });
+                }
+                return true;
+              },
+            },
+            {
+              key: 'Mod-i',
+              run: (view) => {
+                const { from, to } = view.state.selection.main;
+                if (from === to) {
+                  view.dispatch({
+                    changes: { from, to, insert: '**' },
+                    selection: { anchor: from + 1 },
+                  });
+                } else {
+                  const selected = view.state.sliceDoc(from, to);
+                  const isItalic = selected.startsWith('*') && selected.endsWith('*') && selected.length >= 2;
+                  const replacement = isItalic ? selected.slice(1, -1) : `*${selected}*`;
+                  view.dispatch({
+                    changes: { from, to, insert: replacement },
+                    selection: { anchor: from, head: from + replacement.length },
+                  });
+                }
+                return true;
+              },
+            },
+          ])
+        ),
         Prec.high(keymap.of(createTableKeybindings())),
         vimCompartment.current.of([]),
         focusDimmingCompartment.current.of(createFocusDimmingExtension(focusMode || typewriterMode)),

@@ -34,7 +34,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
 
   const handleTabChange = (tab: 'privacy' | 'terms') => {
     setActiveTab(tab);
-    window.history.replaceState(null, '', tab === 'privacy' ? '/privacy' : '/terms');
+    navigate(tab === 'privacy' ? '/privacy' : '/terms', { replace: true });
   };
 
   const handlePrint = () => {

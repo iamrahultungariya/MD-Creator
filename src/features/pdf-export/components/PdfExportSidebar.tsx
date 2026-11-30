@@ -268,7 +268,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
                     margins === m ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-2xs' : 'text-neutral-500'
                   }`}
                 >
-                  {m[0].toUpperCase()}
+                  {m}
                 </button>
               ))}
             </div>

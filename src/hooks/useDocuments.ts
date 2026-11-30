@@ -13,7 +13,8 @@ import {
   togglePinDocument, 
   getStorageStats,
   renameDocument,
-  dispatchStorageChangedEvent
+  dispatchStorageChangedEvent,
+  notifyDocumentStoreChanged
 } from '../db';
 import { 
   deleteDocumentFromSupabase, 
@@ -283,7 +284,11 @@ export function useDuplicateDocument() {
         }
       }
       return newId;
-    }
+    },
+    onSuccess: () => {
+      // Ensure vault total & list counts refresh immediately
+      notifyDocumentStoreChanged(undefined, 'all');
+    },
   });
 }
 

@@ -18,6 +18,8 @@ interface UseSlashCommandsOptions {
   onOpenMathStudio: () => void;
   onOpenImageModal?: () => void;
   onExportMd?: () => void;
+  onExportDocx?: () => void;
+  onCopyHtml?: () => void;
   onOpenPdfStudio?: () => void;
   onOpenFind?: () => void;
   onOpenReplace?: () => void;
@@ -36,6 +38,8 @@ export function useSlashCommands({
   onOpenMathStudio,
   onOpenImageModal,
   onExportMd,
+  onExportDocx,
+  onCopyHtml,
   onOpenPdfStudio,
   onOpenFind,
   onOpenReplace,
@@ -163,6 +167,24 @@ export function useSlashCommands({
           return;
         }
 
+        if (snippet === '__ACTION_EXPORT_DOCX__') {
+          ed.setSelectionRange(from, cursor);
+          ed.replaceSelection('');
+          setIsSlashMenuOpen(false);
+          setSlashQuery('');
+          onExportDocx?.();
+          return;
+        }
+
+        if (snippet === '__ACTION_COPY_HTML__') {
+          ed.setSelectionRange(from, cursor);
+          ed.replaceSelection('');
+          setIsSlashMenuOpen(false);
+          setSlashQuery('');
+          onCopyHtml?.();
+          return;
+        }
+
         if (snippet === '__ACTION_OPEN_MIMO__') {
           ed.setSelectionRange(from, cursor);
           ed.replaceSelection('');
@@ -286,6 +308,22 @@ export function useSlashCommands({
         setIsSlashMenuOpen(false);
         setSlashQuery('');
         onExportMd?.();
+        return;
+      }
+
+      if (snippet === '__ACTION_EXPORT_DOCX__') {
+        setContent(cleanBefore + afterCursor);
+        setIsSlashMenuOpen(false);
+        setSlashQuery('');
+        onExportDocx?.();
+        return;
+      }
+
+      if (snippet === '__ACTION_COPY_HTML__') {
+        setContent(cleanBefore + afterCursor);
+        setIsSlashMenuOpen(false);
+        setSlashQuery('');
+        onCopyHtml?.();
         return;
       }
 

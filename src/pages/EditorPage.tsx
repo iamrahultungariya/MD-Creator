@@ -121,29 +121,6 @@ export const EditorPage: React.FC = () => {
     modals.setIsRevisionsOpen(true);
   }, [user, showToast, modals]);
 
-  // Slash commands palette and shortcut injection hook
-  const slash = useSlashCommands({
-    content: doc.content,
-    setContent: doc.setContent,
-    executeSave: doc.executeSave,
-    title: doc.title,
-    editorRef,
-    onOpenTableBuilder: () => modals.setIsTableBuilderOpen(true),
-    onOpenTemplates: () => modals.setIsTemplatesOpen(true),
-    onOpenMathStudio: () => modals.setIsMathStudioOpen(true),
-    onOpenImageModal: () => modals.setIsImageModalOpen(true),
-    onExportMd: doc.handleExportMd,
-    onOpenPdfStudio: handleOpenPdfStudio,
-    onOpenFind: () => {
-      setFindMode('find');
-      setIsFindOpen(true);
-    },
-    onOpenReplace: () => {
-      setFindMode('replace');
-      setIsFindOpen(true);
-    },
-  });
-
   const handleExportDocx = useCallback(async () => {
     if (!isUserPro(user)) {
       showToast('🔒 Pro Studio required for Microsoft Word (.docx) export.');
@@ -161,6 +138,81 @@ export const EditorPage: React.FC = () => {
       showToast('Export failed. Please try again.');
     }
   }, [user, doc.title, doc.content, showToast]);
+
+  const handleCopyHtml = useCallback(async () => {
+    try {
+      const [{ renderToStaticMarkup }, { default: ReactMarkdown }, { default: remarkGfm }, { default: remarkMath }, { default: rehypeKatex }, { default: DOMPurify }] =
+        await Promise.all([
+          import('react-dom/server'),
+          import('react-markdown'),
+          import('remark-gfm'),
+          import('remark-math'),
+          import('rehype-katex'),
+          import('dompurify'),
+        ]);
+      const rawHtml = renderToStaticMarkup(
+        <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+          {doc.content || ''}
+        </ReactMarkdown>
+      );
+      const cleanHtml = DOMPurify.sanitize(rawHtml);
+      await navigator.clipboard.writeText(cleanHtml);
+      showToast('Copied formatted HTML to clipboard!');
+    } catch (err) {
+      console.error('Failed to copy HTML', err);
+      showToast('Failed to copy HTML to clipboard.');
+    }
+  }, [doc.content, showToast]);
+
+  // Slash commands palette and shortcut injection hook
+  const slash = useSlashCommands({
+    content: doc.content,
+    setContent: doc.setContent,
+    executeSave: doc.executeSave,
+    title: doc.title,
+    editorRef,
+    onOpenTableBuilder: () => modals.setIsTableBuilderOpen(true),
+    onOpenTemplates: () => modals.setIsTemplatesOpen(true),
+    onOpenMathStudio: () => modals.setIsMathStudioOpen(true),
+    onOpenImageModal: () => modals.setIsImageModalOpen(true),
+    onExportMd: doc.handleExportMd,
+    onExportDocx: handleExportDocx,
+    onCopyHtml: handleCopyHtml,
+    onOpenPdfStudio: handleOpenPdfStudio,
+    onOpenFind: () => {
+      setFindMode('find');
+      setIsFindOpen(true);
+    },
+    onOpenReplace: () => {
+      setFindMode('replace');
+      setIsFindOpen(true);
+    },
+  });
+
+  // Slash commands palette and shortcut injection hook
+  const slash = useSlashCommands({
+    content: doc.content,
+    setContent: doc.setContent,
+    executeSave: doc.executeSave,
+    title: doc.title,
+    editorRef,
+    onOpenTableBuilder: () => modals.setIsTableBuilderOpen(true),
+    onOpenTemplates: () => modals.setIsTemplatesOpen(true),
+    onOpenMathStudio: () => modals.setIsMathStudioOpen(true),
+    onOpenImageModal: () => modals.setIsImageModalOpen(true),
+    onExportMd: doc.handleExportMd,
+    onExportDocx: handleExportDocx,
+    onCopyHtml: handleCopyHtml,
+    onOpenPdfStudio: () => modals.setIsPdfStudioOpen(true),
+    onOpenFind: () => {
+      setFindMode('find');
+      setIsFindOpen(true);
+    },
+    onOpenReplace: () => {
+      setFindMode('replace');
+      setIsFindOpen(true);
+    },
+  });
 
   // Track presentation deck mode
   useEffect(() => {
@@ -420,6 +472,7 @@ export const EditorPage: React.FC = () => {
           onOpenSwitcher={() => modals.setIsSwitcherOpen(true)}
           onOpenDrawer={() => modals.setIsDrawerOpen(true)}
           onOpenPdfStudio={handleOpenPdfStudio}
+          onOpenExportModal={() => modals.setIsExportModalOpen(true)}
           isAdmin={isAdmin}
           onOpenTableBuilder={() => modals.setIsTableBuilderOpen(true)}
           onOpenImageModal={() => modals.setIsImageModalOpen(true)}
@@ -570,6 +623,7 @@ export const EditorPage: React.FC = () => {
         onExportMd={doc.handleExportMd}
         onExportDocx={handleExportDocx}
         onCopyMarkdown={doc.handleCopyMarkdown}
+        onCopyHtml={handleCopyHtml}
         isTableBuilderOpen={modals.isTableBuilderOpen}
         onCloseTableBuilder={() => modals.setIsTableBuilderOpen(false)}
         onInsertTable={doc.handleInsertTableFromModal}

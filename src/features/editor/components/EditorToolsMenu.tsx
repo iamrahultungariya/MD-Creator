@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Sliders,
   ChevronDown,
+  Download,
+  FileText,
   ListTree,
   History,
   Globe,
@@ -13,6 +15,8 @@ interface EditorToolsMenuProps {
   isOpen: boolean;
   setIsOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
   onBeforeOpen?: () => void;
+  onOpenExportModal?: () => void;
+  onExportDocx?: () => void;
   onOpenOutline: () => void;
   onOpenRevisions: () => void;
   onOpenPdfStudio?: () => void;
@@ -31,12 +35,25 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
   isOpen,
   setIsOpen,
   onBeforeOpen,
+  onOpenExportModal,
+  onExportDocx,
   onOpenOutline,
   onOpenRevisions,
   onOpenPdfStudio,
   onOpenPublish,
   onOpenDrawer,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, setIsOpen]);
+
   return (
     <div className="relative">
       <button
@@ -105,6 +122,46 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                   </div>
                 </div>
                 <kbd className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.5 rounded-md shadow-2xs font-sans">Ctrl+P</kbd>
+              </button>
+            )}
+
+            {onOpenExportModal && (
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenExportModal();
+                }}
+                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Download className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
+                  <div>
+                    <div className="font-semibold text-neutral-900 dark:text-white">Export &amp; Copy</div>
+                    <div className="text-[10px] text-neutral-500">PDF, Word (.docx), Markdown &amp; HTML</div>
+                  </div>
+                </div>
+                <kbd className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.5 rounded-md shadow-2xs font-sans">
+                  Ctrl+E
+                </kbd>
+              </button>
+            )}
+
+            {onExportDocx && (
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  onExportDocx();
+                }}
+                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+              >
+                <div className="flex items-center gap-2.5">
+                  <FileText className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <div>
+                    <div className="font-semibold text-neutral-900 dark:text-white">Export Word (.docx)</div>
+                    <div className="text-[10px] text-neutral-500">Download formatted .docx document</div>
+                  </div>
+                </div>
+                <span className="text-[10px] font-mono font-semibold text-brand-600 dark:text-brand-400">DOCX</span>
               </button>
             )}
 

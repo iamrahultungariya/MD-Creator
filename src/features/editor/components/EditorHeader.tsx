@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, 
@@ -9,6 +9,8 @@ import {
   FolderOpen, 
   Presentation,
   FolderTree,
+  Download,
+  FileText,
   Check,
   Cloud,
   CloudOff,
@@ -34,6 +36,7 @@ interface EditorHeaderProps {
   onOpenSwitcher: () => void;
   onOpenDrawer: () => void;
   onOpenPdfStudio: () => void;
+  onOpenExportModal?: () => void;
   isAdmin?: boolean;
   onOpenTableBuilder: () => void;
   onOpenImageModal?: () => void;
@@ -87,6 +90,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   onOpenSwitcher,
   onOpenDrawer,
   onOpenPdfStudio,
+  onOpenExportModal,
   isAdmin,
   onOpenTableBuilder,
   onOpenImageModal,
@@ -95,7 +99,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   onOpenRevisions,
   onOpenSprintPopover,
   onExportMd: _onExportMd,
-  onExportDocx: _onExportDocx,
+  onExportDocx,
   onCopyMarkdown: _onCopyMarkdown,
   onClearContent,
   onDeleteCurrentDoc,
@@ -115,6 +119,20 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   const [isFilesMenuOpen, setIsFilesMenuOpen] = useState(false);
   const [isModeMenuOpen, setIsModeMenuOpen] = useState(false);
   const [isOverflowMenuOpen, setIsOverflowMenuOpen] = useState(false);
+
+  // Close open header dropdowns on Escape
+  useEffect(() => {
+    if (!isFilesMenuOpen && !isModeMenuOpen && !isOverflowMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFilesMenuOpen(false);
+        setIsModeMenuOpen(false);
+        setIsOverflowMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFilesMenuOpen, isModeMenuOpen, isOverflowMenuOpen]);
 
   // Compute active mode badge label and icon for current view
   let currentModeLabel = 'Split';
@@ -394,10 +412,59 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                         <span className="text-[10px] font-medium text-neutral-400">Disk</span>
                       </button>
                     )}
+
+                    {onOpenExportModal && (
+                      <button
+                        onClick={() => {
+                          setIsFilesMenuOpen(false);
+                          onOpenExportModal();
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Download className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
+                          <div>
+                            <div className="font-semibold text-neutral-900 dark:text-white">Export Document...</div>
+                            <div className="text-[10px] text-neutral-500">PDF, Word (.docx), Markdown &amp; HTML</div>
+                          </div>
+                        </div>
+                        <kbd className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.5 rounded-md shadow-2xs font-sans">Ctrl+E</kbd>
+                      </button>
+                    )}
+
+                    {onExportDocx && (
+                      <button
+                        onClick={() => {
+                          setIsFilesMenuOpen(false);
+                          onExportDocx();
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <FileText className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                          <div>
+                            <div className="font-semibold text-neutral-900 dark:text-white">Export Word (.docx)</div>
+                            <div className="text-[10px] text-neutral-500">Download formatted .docx file</div>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono font-semibold text-brand-600 dark:text-brand-400">DOCX</span>
+                      </button>
+                    )}
                   </div>
                 </>
               )}
             </div>
+
+            {/* Quick Export Modal Trigger (PDF, DOCX, MD, HTML) */}
+            {onOpenExportModal && (
+              <button
+                onClick={onOpenExportModal}
+                className="hidden lg:flex p-2 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-xs font-semibold cursor-pointer items-center justify-center shadow-2xs"
+                title="Export Document — PDF, Word (.docx), Markdown, HTML (Ctrl+E)"
+              >
+                <Download className="w-3.5 h-3.5" />
+              </button>
+            )}
 
             {/* Consolidated Tools & Studio Dropdown Menu */}
             <EditorToolsMenu
@@ -409,6 +476,8 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
               }}
               onOpenPublish={onOpenPublish}
               onOpenPdfStudio={onOpenPdfStudio}
+              onOpenExportModal={onOpenExportModal}
+              onExportDocx={onExportDocx}
               onOpenOutline={onOpenOutline}
               onOpenRevisions={onOpenRevisions}
               onOpenDrawer={onOpenDrawer}

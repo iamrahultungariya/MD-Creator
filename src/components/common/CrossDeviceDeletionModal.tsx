@@ -96,6 +96,16 @@ export const CrossDeviceDeletionModal: React.FC<CrossDeviceDeletionModalProps> =
     }
   };
 
+  // Action 2b: Dismiss & Don't Ask Again (Resolve tombstones silently without deleting local copies)
+  const handleDontAskAgain = () => {
+    for (const conflict of conflicts) {
+      markTombstoneResolved(conflict.id, conflict.deletedAt);
+      removeConflict(conflict.id);
+    }
+    closeModal();
+    onToast?.("Dismissed remote deletion alerts. We won't ask again for these files.");
+  };
+
   // Action 3: Revive to Cloud (Restore document and re-upload with active sync)
   const handleReviveDocument = async (conflict: RemoteDeletionConflict) => {
     setIsProcessing(true);
@@ -264,6 +274,15 @@ export const CrossDeviceDeletionModal: React.FC<CrossDeviceDeletionModalProps> =
           </button>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDontAskAgain}
+              disabled={isProcessing}
+              className="px-3 py-1.5 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
+              title="Stop showing this prompt for these deletions"
+            >
+              Don&apos;t ask again
+            </button>
             <button
               type="button"
               onClick={closeModal}

@@ -52,6 +52,11 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
 
   const initialSrc = isLaunchImageRef ? '/launch-image.jpg' : src;
 
+  const isRemoteHttpUrl =
+    /^https?:\/\//i.test(initialSrc) && !isLaunchImageRef;
+
+  const [isRemoteApproved, setIsRemoteApproved] = useState<boolean>(() => !isRemoteHttpUrl);
+
   const [resolvedSrc, setResolvedSrc] = useState<string>(() => {
     if (isLaunchImageRef) return '/launch-image.jpg';
     return getCachedImageSrc(initialSrc) || initialSrc;
@@ -134,6 +139,39 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
         <div className="p-4 rounded-2xl border border-dashed border-rose-300 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2.5 shadow-xs">
           <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
           <span>⚠️ Blocked dangerous script URI: {alt || 'Untrusted executable scheme'}</span>
+        </div>
+      </figure>
+    );
+  }
+
+  if (isRemoteHttpUrl && !isRemoteApproved) {
+    let remoteHost = 'external server';
+    try {
+      remoteHost = new URL(initialSrc).hostname;
+    } catch {
+      // fallback
+    }
+    return (
+      <figure className="my-5 block max-w-xl mx-auto">
+        <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ImageIcon className="w-4 h-4 text-neutral-500 shrink-0" />
+            <div className="min-w-0">
+              <div className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">
+                {alt || 'External image'}
+              </div>
+              <div className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                Blocked auto-load from <span className="font-mono">{remoteHost}</span> for privacy
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsRemoteApproved(true)}
+            className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors cursor-pointer shrink-0"
+          >
+            Load Image
+          </button>
         </div>
       </figure>
     );

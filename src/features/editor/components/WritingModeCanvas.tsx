@@ -114,8 +114,8 @@ export const WritingModeCanvas: React.FC<WritingModeCanvasProps> = ({
       );
     }
 
-    const placement: 'top' | 'bottom' = caretCoords.top < 70 ? 'bottom' : 'top';
-    const clampedTop = placement === 'bottom' ? caretCoords.bottom + 8 : caretCoords.top - 8;
+    const placement: 'top' | 'bottom' = caretCoords.top < 92 ? 'bottom' : 'top';
+    const clampedTop = placement === 'bottom' ? caretCoords.bottom + 14 : caretCoords.top - 16;
 
     setDockCoords({
       left: Math.round(clampedLeft),

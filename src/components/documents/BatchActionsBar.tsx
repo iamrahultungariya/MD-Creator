@@ -31,7 +31,7 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ y: 80, opacity: 0, scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-2xl w-[94%] sm:w-auto bg-neutral-950/90 dark:bg-neutral-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-white/10 flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3.5 font-sans text-xs select-none"
+      className="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] sm:max-w-2xl w-[94%] sm:w-auto bg-neutral-950/90 dark:bg-neutral-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-white/10 flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3.5 font-sans text-xs select-none"
       role="region"
       aria-label="Batch Actions"
     >

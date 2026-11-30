@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Printer, Download, X, ZoomIn, ZoomOut, Loader2, Eye, Sliders } from 'lucide-react';
+import { Printer, Download, X, ZoomIn, ZoomOut, Loader2, Eye, Sliders, AlertCircle } from 'lucide-react';
 import { 
   PdfPreset, 
   FontFamily, 
@@ -62,6 +62,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   // Direct download state & progress
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [downloadProgress, setDownloadProgress] = useState<{ percent: number; message: string } | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   // Extract Table of Contents from markdown headings (H1, H2, H3)
   const tableOfContents = useMemo<TocItem[]>(() => {
@@ -112,6 +113,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   const handleDirectDownload = useCallback(async () => {
     if (isDownloading) return;
     setIsDownloading(true);
+    setDownloadError(null);
     setDownloadProgress({ percent: 5, message: 'Initializing PDF...' });
     try {
       await exportDirectPdf({
@@ -124,6 +126,11 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
       });
     } catch (err) {
       console.error('Failed to generate PDF:', err);
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'PDF generation failed. Try "Print / Vector PDF" or check embedded images.';
+      setDownloadError(message);
     } finally {
       setIsDownloading(false);
       setDownloadProgress(null);
@@ -169,6 +176,8 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
         handleDirectDownload();
       }
       if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
         onClose();
       }
     };
@@ -180,6 +189,11 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div
         data-pdf-studio-modal="true"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !isDownloading) {
+            onClose();
+          }
+        }}
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-hidden animate-in fade-in duration-200 font-sans"
       >
       <div className="w-full h-full max-w-[1550px] max-h-screen sm:max-h-[96vh] m-0 sm:m-4 bg-white dark:bg-neutral-900 border-0 sm:border border-neutral-200 dark:border-neutral-800 rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden min-h-0 font-sans">
@@ -279,6 +293,27 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Download Error Banner (never fail silently) */}
+        {downloadError && (
+          <div
+            role="alert"
+            className="px-4 py-2.5 bg-red-50 dark:bg-red-950/50 border-b border-red-200 dark:border-red-900/60 flex items-center justify-between gap-3 text-xs text-red-700 dark:text-red-300 shrink-0"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+              <span className="truncate font-medium">PDF Download failed: {downloadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDownloadError(null)}
+              className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/50 text-red-500 cursor-pointer shrink-0"
+              aria-label="Dismiss PDF error"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Mobile Tab Switcher (< lg) */}
         <div className="lg:hidden flex items-center justify-between px-3 py-1.5 bg-neutral-100/90 dark:bg-neutral-950/80 border-b border-neutral-200 dark:border-neutral-800 shrink-0 select-none">

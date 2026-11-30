@@ -33,7 +33,7 @@ export function fastCountWords(str: string): number {
  * Zero string splits, zero array allocations.
  */
 export function fastCountLines(str: string): number {
-  if (!str) return 1;
+  if (!str) return 0;
   let count = 1;
   const len = str.length;
 

@@ -55,25 +55,25 @@ export function useMarkdownWorker(content: string): MarkdownTelemetry {
   }, []);
 
   useEffect(() => {
+    // Update fast O(N) counters synchronously so status bar & tabs never lag
+    const lines = fastCountLines(content);
+    const words = fastCountWords(content);
+    const chars = content.length;
+    const reading = fastCalculateReadingTime(words);
+    setTelemetry((prev) => ({
+      ...prev,
+      lines,
+      words,
+      chars,
+      reading,
+    }));
+
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
 
     debounceTimerRef.current = setTimeout(() => {
       const nextId = ++reqIdRef.current;
       if (workerRef.current) {
         workerRef.current.postMessage({ id: nextId, content });
-      } else {
-        // Fallback calculation on main thread if worker unavailable
-        const lines = fastCountLines(content);
-        const words = fastCountWords(content);
-        const chars = content.length;
-        const reading = fastCalculateReadingTime(words);
-        setTelemetry((prev) => ({
-          ...prev,
-          lines,
-          words,
-          chars,
-          reading,
-        }));
       }
     }, 300);
 

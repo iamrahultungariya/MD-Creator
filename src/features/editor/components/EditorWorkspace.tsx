@@ -371,6 +371,85 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
 
             <div className="flex items-center gap-2">
               {viewMode === 'split' && (
+                <div className="hidden lg:flex items-center gap-0.5 mr-1 px-1 py-0.5 rounded-md bg-white/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800">
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      insertFormatting((s) => ({
+                        text: s ? `**${s}**` : '****',
+                        selectOffset: s ? 2 : 2,
+                        selectLength: s.length,
+                      }));
+                    }}
+                    className="px-1.5 py-0.5 rounded text-[11px] font-bold hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    title="Bold (Ctrl+B)"
+                  >
+                    B
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      insertFormatting((s) => ({
+                        text: s ? `*${s}*` : '**',
+                        selectOffset: 1,
+                        selectLength: s.length,
+                      }));
+                    }}
+                    className="px-1.5 py-0.5 rounded text-[11px] italic font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    title="Italic (Ctrl+I)"
+                  >
+                    I
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      insertFormatting((s) => ({
+                        text: s ? `\`${s}\`` : '``',
+                        selectOffset: 1,
+                        selectLength: s.length,
+                      }));
+                    }}
+                    className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    title="Inline Code"
+                  >
+                    &lt;/&gt;
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      insertFormatting((s) => ({
+                        text: s ? `[${s}](url)` : '[text](url)',
+                        selectOffset: s ? s.length + 3 : 1,
+                        selectLength: s ? 3 : 4,
+                      }));
+                    }}
+                    className="px-1.5 py-0.5 rounded text-[11px] font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    title="Insert Link"
+                  >
+                    Link
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      insertFormatting((s) => ({
+                        text: s ? `- ${s}` : '- ',
+                        selectOffset: 2,
+                        selectLength: s.length,
+                      }));
+                    }}
+                    className="px-1.5 py-0.5 rounded text-[11px] font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    title="Bullet List"
+                  >
+                    List
+                  </button>
+                </div>
+              )}
+              {viewMode === 'split' && (
                 <button
                   onClick={() => {
                     setIsSyncScrollEnabled((prev) => {

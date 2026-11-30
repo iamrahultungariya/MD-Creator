@@ -175,9 +175,9 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
           <span>{formatRelativeTime(doc.updatedAt)}</span>
         </span>
 
-        {/* Desktop Action Buttons: Reveal on hover with crisp transitions */}
+        {/* Desktop Action Buttons: Always visible for discoverability & touch */}
         <div
-          className="hidden sm:flex items-center gap-1 transition-opacity duration-150 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto"
+          className="hidden sm:flex items-center gap-1 transition-opacity duration-150 opacity-75 group-hover:opacity-100"
         >
           {currentTab === 'active' ? (
             <>

@@ -162,7 +162,7 @@ export const DocumentGridCard: React.FC<DocumentGridCardProps> = React.memo(({
           <div className="flex items-center gap-1.5 shrink-0" ref={mobileMenuRef}>
             {/* Glowing Amber Pin Badge when pinned and not hovered */}
             {doc.isPinned && currentTab === 'active' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 shadow-2xs font-sans group-hover:hidden">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 shadow-2xs font-sans">
                 <Pin className="w-2.5 h-2.5 fill-current" />
                 <span>Pinned</span>
               </span>
@@ -170,15 +170,15 @@ export const DocumentGridCard: React.FC<DocumentGridCardProps> = React.memo(({
 
             {/* Local Only storage badge */}
             {doc.isLocalOnly && currentTab === 'active' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700 shadow-2xs font-sans group-hover:hidden">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700 shadow-2xs font-sans">
                 <CloudOff className="w-2.5 h-2.5" />
                 <span>Local Only</span>
               </span>
             )}
 
-            {/* Desktop Action Buttons: Reveal on hover with smooth fade & slide */}
+            {/* Desktop Action Buttons: Always visible for discoverability & touch */}
             <div
-              className="hidden sm:flex items-center gap-1 transition-[opacity,transform] duration-150 opacity-0 translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto"
+              className="hidden sm:flex items-center gap-1 transition-opacity duration-150 opacity-75 group-hover:opacity-100"
             >
               {currentTab === 'active' ? (
                 <>

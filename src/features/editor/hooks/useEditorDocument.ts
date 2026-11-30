@@ -78,6 +78,7 @@ export function useEditorDocument({ routeDocId, onToast, textareaRef, editorRef 
   const snapshotTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSnapshotContentRef = useRef<string>('');
   const lastLocalEditTimeRef = useRef<number>(0);
+  const recentLocalSavesRef = useRef<Set<string>>(new Set());
 
   // Flush pending auto-save immediately on navigation / unmount / beforeunload
   useEffect(() => {
@@ -175,6 +176,8 @@ export function useEditorDocument({ routeDocId, onToast, textareaRef, editorRef 
   const handleRemoteChange = useCallback(
     (newRemoteContent: string, newRemoteTitle?: string, remoteUpdatedAt?: number) => {
       if (newRemoteContent === contentRef.current) return;
+      // Ignore self-echoes from this tab's own recent saves
+      if (recentLocalSavesRef.current.has(newRemoteContent)) return;
 
       const isClean = isSavedRef.current && Date.now() - lastLocalEditTimeRef.current > 3000;
 
@@ -264,6 +267,10 @@ export function useEditorDocument({ routeDocId, onToast, textareaRef, editorRef 
   const executeSave = useCallback(
     async (newContent: string, newTitle: string) => {
       lastLocalEditTimeRef.current = Date.now();
+      recentLocalSavesRef.current.add(newContent);
+      setTimeout(() => {
+        recentLocalSavesRef.current.delete(newContent);
+      }, 20000);
       setIsSaving(true);
 
       // A. Save immediately to primary local source (Dexie IndexedDB)

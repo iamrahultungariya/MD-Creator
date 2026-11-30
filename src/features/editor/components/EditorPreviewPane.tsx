@@ -83,7 +83,17 @@ export const EditorPreviewPane: React.FC<EditorPreviewPaneProps> = ({
         )}
 
         <MarkdownPreview
-          content={deferredPreviewContent}
+          content={
+            viewMode === 'read'
+              ? deferredPreviewContent.replace(
+                  new RegExp(
+                    `^\\s*#\\s+${title.replace(/\.md$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:\\n|$)`,
+                    'i'
+                  ),
+                  ''
+                )
+              : deferredPreviewContent
+          }
           onToggleTask={onToggleTask}
           onUpdateContent={onUpdateContent}
           className={viewMode === 'read' ? `${readerFontClass} ${readerSizeClass}` : undefined}

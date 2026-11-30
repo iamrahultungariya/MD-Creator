@@ -92,6 +92,9 @@ export async function exportDirectPdf(options: DirectPdfOptions): Promise<void> 
         fontEmbedCSS: '', // Avoid heavy recursive font re-embedding freeze
         backgroundColor: options.pdfTheme === 'dark' ? '#15111E' : '#ffffff',
         skipFonts: true,
+        // Prevent broken or CORS-blocked remote images from failing/stalling the entire PDF export
+        imagePlaceholder:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
         filter: (node: HTMLElement) => {
           if (
             node instanceof HTMLElement && 

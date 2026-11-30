@@ -4,6 +4,7 @@ import {
   FileDown, 
   FileText, 
   Copy, 
+  Code2,
   X, 
   Printer
 } from 'lucide-react';
@@ -16,6 +17,7 @@ interface ExportModalProps {
   onExportMd: () => void;
   onExportDocx: () => void;
   onCopyMarkdown: () => void;
+  onCopyHtml?: () => void;
   docTitle: string;
 }
 
@@ -26,9 +28,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onExportMd,
   onExportDocx,
   onCopyMarkdown,
+  onCopyHtml,
   docTitle
 }) => {
-  // Handle Escape key and number shortcuts 1-4
+  // Handle Escape key and number shortcuts 1-5
   useEffect(() => {
     if (!isOpen) return;
 
@@ -52,12 +55,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         e.preventDefault();
         onClose();
         onCopyMarkdown();
+      } else if (e.key === '5' && onCopyHtml) {
+        e.preventDefault();
+        onClose();
+        onCopyHtml();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, onOpenPdfStudio, onExportMd, onExportDocx, onCopyMarkdown]);
+  }, [isOpen, onClose, onOpenPdfStudio, onExportMd, onExportDocx, onCopyMarkdown, onCopyHtml]);
 
   if (!isOpen) return null;
 
@@ -239,12 +246,46 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               4
             </span>
           </button>
+
+          {/* Option 5: Copy Formatted HTML */}
+          {onCopyHtml && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onCopyHtml();
+              }}
+              className="w-full text-left p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 hover:bg-neutral-100/80 dark:hover:bg-neutral-800/60 transition-all flex items-center justify-between group cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-2xs shrink-0">
+                  <Code2 className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-xs sm:text-sm text-neutral-950 dark:text-white">
+                      Copy HTML
+                    </span>
+                    <span className="text-[9px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-1.5 py-0.2 rounded-md font-mono font-bold">
+                      HTML
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
+                    Clean formatted HTML ready to paste into blogs, emails, or CMS tools
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-neutral-400 dark:text-neutral-500 bg-white dark:bg-neutral-800 border border-neutral-200/60 dark:border-neutral-700/60 px-2 py-0.5 rounded-md shrink-0">
+                5
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Footer Bar */}
         <div className="pt-3.5 mt-3.5 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between">
           <div className="text-[11px] text-neutral-400 dark:text-neutral-500 flex items-center gap-2">
-            <span>Press <strong className="text-neutral-700 dark:text-neutral-300 font-semibold">1-4</strong> or click option</span>
+            <span>Press <strong className="text-neutral-700 dark:text-neutral-300 font-semibold">{onCopyHtml ? '1-5' : '1-4'}</strong> or click option</span>
           </div>
 
           <button

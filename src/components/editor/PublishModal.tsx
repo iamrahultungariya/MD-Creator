@@ -69,7 +69,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
           setPermissionMode((record.permission_mode as 'view' | 'edit') || 'view');
         } else {
           setPublishedRecord(null);
-          setCustomSlug(generateSlug(title));
+          setCustomSlug('');
         }
       })
       .catch((err) => {
@@ -102,8 +102,13 @@ export const PublishModal: React.FC<PublishModalProps> = ({
     setIsSubmitting(true);
     setErrorMsg(null);
 
+    const targetSlug = customSlug.trim() || generateSlug(title);
+    if (!customSlug.trim()) {
+      setCustomSlug(targetSlug);
+    }
+
     const res = await publishDocument(docId, title, content, {
-      slug: customSlug,
+      slug: targetSlug,
       password: enablePassword ? password : '',
       permissionMode,
     });

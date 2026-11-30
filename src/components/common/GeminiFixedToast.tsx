@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, KeyRound } from 'lucide-react';
 import { useMimoStore } from '../../features/mimo/stores/useMimoStore';
+import { useUpdateModalStore } from '../../stores/useUpdateModalStore';
 
 const STORAGE_KEY = 'md_gemini_fix_notice_seen_v1';
 
@@ -9,6 +10,7 @@ export const GeminiFixedToast: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const setIsKeyModalOpen = useMimoStore((s) => s.setIsKeyModalOpen);
   const userApiKey = useMimoStore((s) => s.quota.userApiKey);
+  const hasPendingAppUpdate = useUpdateModalStore((s) => s.hasPendingAppUpdate);
 
   useEffect(() => {
     try {
@@ -44,7 +46,9 @@ export const GeminiFixedToast: React.FC = () => {
     <div
       role="alert"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-50 max-w-sm sm:max-w-md w-[calc(100vw-2.5rem)] animate-in fade-in slide-in-from-bottom-3 duration-200"
+      className={`fixed right-5 z-50 max-w-sm sm:max-w-md w-[calc(100vw-2.5rem)] animate-in fade-in slide-in-from-bottom-3 duration-200 transition-all ${
+        hasPendingAppUpdate ? 'bottom-36' : 'bottom-5'
+      }`}
     >
       <div className="relative p-4 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-lg text-neutral-900 dark:text-neutral-100">
         {/* Dismiss Button */}
