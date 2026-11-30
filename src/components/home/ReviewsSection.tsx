@@ -32,7 +32,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'I use it for every lecture. Being able to paste tables from spreadsheets directly into markdown without touching the mouse is an absolute lifesaver.',
     date: '2026-09-15',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -43,7 +43,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'The Focus Canvas feels like a deep breath of fresh air. No notifications, no bloat, just my thoughts and clean typography with local autosave.',
     date: '2026-09-18',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -54,7 +54,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'Everything runs locally in IndexedDB with 0ms typing latency. In an era where every simple note tool charges $15/month, MD Writer is refreshing.',
     date: '2026-09-22',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -65,7 +65,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'Finally, a private local editor that doesn’t upload my personal daily reflections to random AI cloud servers. Completely private on my machine.',
     date: '2026-09-25',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -76,7 +76,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'Math formulas with KaTeX render instantly, and it works seamlessly on my laptop even when the school WiFi goes down during class.',
     date: '2026-09-28',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -87,7 +87,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'The fastest tool I have used for drafting README files, project changelogs, and technical RFCs before pushing directly to Git.',
     date: '2026-09-30',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -98,7 +98,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'Mermaid flowchart generation and export directly to clean Word (.docx) documents saved our laboratory team hours of re-formatting.',
     date: '2026-10-04',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
   {
@@ -109,7 +109,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     rating: 5,
     content: 'The v2.0.0 multi-device sync is instantaneous. I write draft notes on my desktop, and they appear on my laptop within seconds without any conflict.',
     date: '2026-10-12',
-    verified: true,
+    verified: false,
     status: 'approved',
   },
 ];

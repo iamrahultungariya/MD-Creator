@@ -30,8 +30,8 @@ export const CoreValuesSection: React.FC = () => {
                   Your thoughts stay on your machine.
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">
-                  Documents are stored directly inside your browser's private local IndexedDB database. 
-                  Zero cloud telemetry, zero remote database dependencies, and complete offline sovereignty.
+                  Documents are stored directly inside your browser&apos;s private local IndexedDB database. 
+                  No third-party ad trackers, no mandatory cloud lock-in, and complete offline sovereignty.
                 </p>
               </div>
               <div className="pt-4 border-t border-neutral-100 dark:border-neutral-900 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
