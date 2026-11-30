@@ -189,31 +189,6 @@ export const EditorPage: React.FC = () => {
     },
   });
 
-  // Slash commands palette and shortcut injection hook
-  const slash = useSlashCommands({
-    content: doc.content,
-    setContent: doc.setContent,
-    executeSave: doc.executeSave,
-    title: doc.title,
-    editorRef,
-    onOpenTableBuilder: () => modals.setIsTableBuilderOpen(true),
-    onOpenTemplates: () => modals.setIsTemplatesOpen(true),
-    onOpenMathStudio: () => modals.setIsMathStudioOpen(true),
-    onOpenImageModal: () => modals.setIsImageModalOpen(true),
-    onExportMd: doc.handleExportMd,
-    onExportDocx: handleExportDocx,
-    onCopyHtml: handleCopyHtml,
-    onOpenPdfStudio: () => modals.setIsPdfStudioOpen(true),
-    onOpenFind: () => {
-      setFindMode('find');
-      setIsFindOpen(true);
-    },
-    onOpenReplace: () => {
-      setFindMode('replace');
-      setIsFindOpen(true);
-    },
-  });
-
   // Track presentation deck mode
   useEffect(() => {
     if (viewMode === 'present') {
