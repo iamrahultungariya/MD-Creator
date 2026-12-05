@@ -84,11 +84,27 @@ export default defineConfig({
           '**/vendor-docx*',
           '**/vendor-katex*',
           '**/*KaTeX_*',
+          '**/mimo/**',
+          '**/FeedBackCharater/**',
+          '**/video-assets/**',
+          '**/og-image.png',
+          '**/apple-touch-icon.png',
           '**/*.map',
           '**/version.json'
         ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
+          {
+            urlPattern: /\/(mimo|FeedBackCharater|video-assets)\/.*\.(png|jpg|jpeg|webp)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'static-media-assets',
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+              },
+            },
+          },
           {
             urlPattern: /.*(vendor-(mermaid|pdf|docx|genai|katex|codemirror-vim|codemirror-languages)|KaTeX_).*\.(js|woff2|woff|ttf)$/,
             handler: 'CacheFirst',

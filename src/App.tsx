@@ -50,9 +50,6 @@ const UpdateAvailableModal = React.lazy(() =>
 const MimoIntroModal = React.lazy(() =>
   import('./components/common/MimoIntroModal').then((m) => ({ default: m.MimoIntroModal }))
 );
-const GeminiFixedToast = React.lazy(() =>
-  import('./components/common/GeminiFixedToast').then((m) => ({ default: m.GeminiFixedToast }))
-);
 const CrossDeviceDeletionModal = React.lazy(() =>
   import('./components/common/CrossDeviceDeletionModal').then((m) => ({ default: m.CrossDeviceDeletionModal }))
 );
@@ -241,11 +238,6 @@ export const App: React.FC = () => {
             <MimoIntroModal />
           </Suspense>
         )}
-
-        {/* Gemini AI Fixed & OpenRouter Retirement Announcement Toast */}
-        <Suspense fallback={null}>
-          <GeminiFixedToast />
-        </Suspense>
 
         {/* Cross-Device Remote Deletion Reconciliation Modal */}
         <Suspense fallback={null}>

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { APP_VERSION, getUpdateStorageKey } from '../config/version';
+import { compareSemver } from '../services/appUpdateService';
 
 interface UpdateModalState {
   isUpdateOpen: boolean;
@@ -12,6 +13,7 @@ interface UpdateModalState {
   closeMimoIntro: () => void;
   checkAndAutoOpen: () => void;
   setPendingAppUpdate: (version: string) => void;
+  clearPendingAppUpdate: () => void;
   dismissPendingAppUpdate: () => void;
 }
 
@@ -44,11 +46,17 @@ export const useUpdateModalStore = create<UpdateModalState>((set, get) => ({
     }
   },
   setPendingAppUpdate: (version: string) => {
+    if (!version || version === 'Latest' || compareSemver(version, APP_VERSION) <= 0) {
+      return;
+    }
     try {
       const isDismissed = sessionStorage.getItem(`${DISMISSED_BANNER_KEY}${version}`);
       if (isDismissed) return;
     } catch {}
     set({ hasPendingAppUpdate: true, newServerVersion: version });
+  },
+  clearPendingAppUpdate: () => {
+    set({ hasPendingAppUpdate: false, newServerVersion: null });
   },
   dismissPendingAppUpdate: () => {
     const version = get().newServerVersion;

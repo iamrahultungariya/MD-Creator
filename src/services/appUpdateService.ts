@@ -75,6 +75,7 @@ export const appUpdateService = {
         );
         return true;
       }
+      useUpdateModalStore.getState().clearPendingAppUpdate();
       return false;
     } catch {
       // Gracefully ignore offline or intermittent network glitches
@@ -95,16 +96,32 @@ export const appUpdateService = {
     // Allow 80ms for synchronous IndexedDB transactions to queue
     await new Promise((resolve) => setTimeout(resolve, 80));
 
+    // Activate waiting SW if present, then reload immediately without waiting on autoUpdate no-op
+    if (swRegistration?.waiting) {
+      let reloaded = false;
+      const reloadOnce = () => {
+        if (reloaded) return;
+        reloaded = true;
+        window.location.reload();
+      };
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+      }
+      swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(reloadOnce, 350);
+      return;
+    }
+
     if (updateSWFn) {
       try {
         await updateSWFn(true);
-        return;
       } catch (err) {
         console.warn('[AppUpdateService] SW update error, falling back to window.location.reload:', err);
       }
     }
 
-    // Direct fallback reload
+    // Always reload (vite-plugin-pwa registerType:'autoUpdate' makes updateSWFn a no-op)
     window.location.reload();
   },
 };

@@ -1,0 +1,9 @@
+.agents/
+.superpowers/
+docs/
+launch-video/
+scratch/
+MIMO/
+dev-dist/
+dist/
+public/

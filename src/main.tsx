@@ -10,7 +10,6 @@ import 'katex/dist/katex.min.css';
 import './index.css';
 import { registerSW } from 'virtual:pwa-register';
 import { appUpdateService } from './services/appUpdateService';
-import { useUpdateModalStore } from './stores/useUpdateModalStore';
 
 // Suppress benign browser extension runtime errors and Workbox offline/CSP font cache misses
 if (typeof window !== 'undefined') {
@@ -60,7 +59,7 @@ if (typeof window !== 'undefined') {
   updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
-      useUpdateModalStore.getState().setPendingAppUpdate('Latest');
+      appUpdateService.checkForAppUpdate(true);
     },
     onRegistered(registration) {
       if (registration) {
