@@ -12,6 +12,7 @@ import {
 import { Article, DEFAULT_ARTICLES } from '../data/blogArticles';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
+import { formatBlogSeoTitle } from '../config/seoRoutes';
 
 export const BlogPostPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -85,7 +86,7 @@ export const BlogPostPage: React.FC = () => {
   useEffect(() => {
     if (!article) return;
 
-    const pageTitle = `${article.title} • WriterMD Blog`;
+    const pageTitle = formatBlogSeoTitle(article.title);
     document.title = pageTitle;
 
     const setMeta = (name: string, content: string, isProp = false) => {

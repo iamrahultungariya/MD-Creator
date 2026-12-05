@@ -5,6 +5,15 @@ export interface RouteMeta {
 
 export const SITE_ORIGIN = 'https://writermd.vercel.app';
 
+export function formatBlogSeoTitle(articleTitle: string, maxLen = 65): string {
+  const suffix = ' • WriterMD';
+  const full = `${articleTitle}${suffix}`;
+  if (full.length <= maxLen) return full;
+  const budget = maxLen - suffix.length - 1;
+  const trimmed = articleTitle.slice(0, budget).replace(/\s+\S*$/, '');
+  return `${trimmed}…${suffix}`;
+}
+
 export const ROUTE_META: Record<string, RouteMeta> = {
   '/': {
     title: 'WriterMD — Free, Offline-First Markdown Editor & Studio',
@@ -42,7 +51,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'Sign in to WriterMD to enable multi-device encrypted backup and continuous note synchronization.',
   },
   '/pricing': {
-    title: 'Pricing Architecture — Free Forever & Early-Bird Lifetime • WriterMD',
+    title: 'Pricing — Free Forever & Early-Bird Lifetime • WriterMD',
     description:
       'Transparent, developer-first pricing. 100% local-first core free forever, with early-bird lifetime license and pro cloud sync.',
   },

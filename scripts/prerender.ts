@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROUTE_META, SITE_ORIGIN } from '../src/config/seoRoutes';
+import { ROUTE_META, SITE_ORIGIN, formatBlogSeoTitle } from '../src/config/seoRoutes';
 import { DEFAULT_ARTICLES, Article } from '../src/data/blogArticles';
 import { CHANGELOG_RELEASES } from '../src/data/changelogData';
 
@@ -31,7 +31,7 @@ function replaceMetaTag(html: string, attrName: 'name' | 'property', key: string
   if (!regex.test(html)) {
     throw new Error(`[prerender] Missing <meta ${attrName}="${key}"> in dist/index.html`);
   }
-  return html.replace(regex, `$1"${escaped}"$2`);
+  return html.replace(regex, (_m, p1: string, p2: string) => `${p1}"${escaped}"${p2}`);
 }
 
 function replaceCanonical(html: string, canonicalUrl: string): string {
@@ -40,7 +40,7 @@ function replaceCanonical(html: string, canonicalUrl: string): string {
   if (!regex.test(html)) {
     throw new Error('[prerender] Missing <link rel="canonical"> in dist/index.html');
   }
-  return html.replace(regex, `$1"${escaped}"$2`);
+  return html.replace(regex, (_m, p1: string, p2: string) => `${p1}"${escaped}"${p2}`);
 }
 
 function applyRouteHtml(baseHtml: string, route: PrerenderRoute): string {
@@ -50,7 +50,7 @@ function applyRouteHtml(baseHtml: string, route: PrerenderRoute): string {
   if (!/<title>[^<]*<\/title>/i.test(html)) {
     throw new Error('[prerender] Missing <title> in dist/index.html');
   }
-  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(route.title)}</title>`);
+  html = html.replace(/<title>[^<]*<\/title>/i, () => `<title>${escapeHtml(route.title)}</title>`);
 
   html = replaceMetaTag(html, 'name', 'description', route.description);
   html = replaceMetaTag(html, 'property', 'og:title', route.title);
@@ -61,13 +61,14 @@ function applyRouteHtml(baseHtml: string, route: PrerenderRoute): string {
   html = replaceCanonical(html, canonicalUrl);
 
   if (route.extraHeadHtml) {
-    html = html.replace('</head>', `${route.extraHeadHtml}\n  </head>`);
+    const extra = route.extraHeadHtml;
+    html = html.replace('</head>', () => `${extra}\n  </head>`);
   }
 
   if (!html.includes('<div id="root"></div>')) {
     throw new Error('[prerender] Missing <div id="root"></div> in dist/index.html');
   }
-  html = html.replace('<div id="root"></div>', `<div id="root">${route.bodyHtml}</div>`);
+  html = html.replace('<div id="root"></div>', () => `<div id="root">${route.bodyHtml}</div>`);
 
   return html;
 }
@@ -218,7 +219,7 @@ function buildStaticRoutes(): PrerenderRoute[] {
   for (const article of DEFAULT_ARTICLES) {
     if (!article.slug) continue;
     const routePath = `/blog/${article.slug}`;
-    const pageTitle = `${article.title} • WriterMD Blog`;
+    const pageTitle = formatBlogSeoTitle(article.title);
     const schema = {
       '@context': 'https://schema.org',
       '@type': 'TechArticle',
