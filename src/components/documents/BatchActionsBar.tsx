@@ -31,7 +31,7 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ y: 80, opacity: 0, scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-      className="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] sm:max-w-2xl w-[94%] sm:w-auto bg-neutral-950/90 dark:bg-neutral-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-white/10 flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3.5 font-sans text-xs select-none"
+      className="sticky bottom-6 z-40 mx-auto mt-8 max-w-full w-fit bg-neutral-950/95 dark:bg-neutral-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-white/10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 font-sans text-xs select-none"
       role="region"
       aria-label="Batch Actions"
     >
@@ -47,7 +47,7 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
       <button
         type="button"
         onClick={isAllSelected ? onDeselectAll : onSelectAll}
-        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/15 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer font-medium"
+        className="h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/15 text-neutral-300 hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer font-medium"
       >
         <CheckSquare className="w-3.5 h-3.5 text-neutral-400" />
         <span>{isAllSelected ? 'Deselect All' : `Select All (${totalCount})`}</span>
@@ -58,7 +58,7 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
         type="button"
         disabled={selectedCount === 0}
         onClick={onBatchShare}
-        className="px-2.5 py-1.5 rounded-lg bg-brand-600/30 hover:bg-brand-600/40 text-brand-300 hover:text-brand-200 border border-brand-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 cursor-pointer font-semibold"
+        className="h-8 px-2.5 rounded-lg bg-brand-600/30 hover:bg-brand-600/40 text-brand-300 hover:text-brand-200 border border-brand-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1.5 cursor-pointer font-semibold"
         title="Share selected documents as a bundle"
       >
         <Share2 className="w-3.5 h-3.5 text-brand-400" />
@@ -70,10 +70,10 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
         type="button"
         disabled={selectedCount === 0}
         onClick={onBatchExport}
-        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer font-medium"
+        className="h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-neutral-300 hover:text-white border border-white/10 transition-colors inline-flex items-center gap-1.5 cursor-pointer font-medium"
         title="Download selected documents as .md files"
       >
-        <Download className="w-3.5 h-3.5 text-sky-400" />
+        <Download className="w-3.5 h-3.5 text-neutral-400" />
         <span className="hidden sm:inline">Export .md</span>
       </button>
 
@@ -82,7 +82,7 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
         type="button"
         disabled={selectedCount === 0}
         onClick={onBatchDelete}
-        className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-red-400 hover:text-red-300 transition-colors flex items-center gap-1.5 cursor-pointer font-semibold border border-red-500/20"
+        className="h-8 px-2.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-red-400 hover:text-red-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer font-semibold border border-red-500/20"
         title="Delete selected documents"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -93,7 +93,7 @@ export const BatchActionsBar: React.FC<BatchActionsBarProps> = ({
       <button
         type="button"
         onClick={onExitMode}
-        className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer ml-auto sm:ml-1"
+        className="h-8 w-8 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors inline-flex items-center justify-center cursor-pointer ml-auto sm:ml-1"
         title="Exit Selection Mode"
       >
         <X className="w-4 h-4" />

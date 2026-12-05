@@ -76,10 +76,10 @@ export const DocumentsFilterToolbar: React.FC<DocumentsFilterToolbarProps> = Rea
     };
   }, [isMoreTagsOpen]);
 
-  // First 5 tags shown directly in pills
-  const primaryTags = allTags.slice(0, 5);
+  // First 3 tags shown directly in pills (All + 2 tags)
+  const primaryTags = allTags.slice(0, 3);
   // Remaining overflow tags
-  const overflowTags = allTags.slice(5);
+  const overflowTags = allTags.slice(3);
 
   // Filtered overflow tags when user searches in the dropdown
   const filteredOverflowTags = useMemo(() => {
@@ -150,7 +150,7 @@ export const DocumentsFilterToolbar: React.FC<DocumentsFilterToolbarProps> = Rea
 
         {/* Tag Pills & More Button Container: Non-overflowing wrapper so popover floats freely */}
         <div className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-0">
-          {/* Scrollable first 5 primary tags */}
+          {/* Scrollable first 3 primary tags */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none min-w-0">
             {primaryTags.map((tag) => (
               <button
@@ -172,7 +172,7 @@ export const DocumentsFilterToolbar: React.FC<DocumentsFilterToolbarProps> = Rea
           </div>
 
           {/* '+N More' Dropdown Container */}
-          {allTags.length > 5 && (
+          {allTags.length > 3 && (
             <div className="relative shrink-0" ref={moreTagsRef}>
               <button
                 type="button"

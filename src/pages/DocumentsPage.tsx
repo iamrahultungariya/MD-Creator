@@ -473,7 +473,7 @@ export const DocumentsPage: React.FC = () => {
                   setIsBatchMode(true);
                 }
               }}
-              className={`justify-center px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs ${
+              className={`h-9 justify-center px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs ${
                 isBatchMode
                   ? 'bg-brand-500/15 border-brand-500/40 text-brand-600 dark:text-brand-400 font-bold ring-1 ring-brand-500/30'
                   : 'border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -488,7 +488,7 @@ export const DocumentsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="justify-center px-3 py-2 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              className="h-9 justify-center px-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
               title="Import .md, .markdown, or .txt file"
             >
               <Upload className="w-3.5 h-3.5 text-neutral-400" />
@@ -507,7 +507,7 @@ export const DocumentsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsMoreActionsOpen((prev) => !prev)}
-                className={`justify-center px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
+                className={`h-9 justify-center px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
                   isMoreActionsOpen
                     ? 'border-neutral-400 dark:border-neutral-600 bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white'
                     : 'border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -566,7 +566,7 @@ export const DocumentsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleCreateNew}
-              className="justify-center px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
+              className="h-9 justify-center px-4 rounded-lg bg-brand-600 hover:bg-brand-700 active:translate-y-[1px] text-white text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Note</span>

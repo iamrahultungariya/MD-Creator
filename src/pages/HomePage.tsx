@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
+import { Button } from '../components/common/Button';
 import { Navbar } from '../components/home/Navbar';
 import { Hero } from '../components/home/Hero';
 import { StudioWorkspaceDemo } from '../components/home/StudioWorkspaceDemo';
@@ -92,36 +93,42 @@ export const HomePage: React.FC = () => {
           <ReviewsSection />
         </Suspense>
 
-        {/* Grounded & Honest Bottom Call-to-Action */}
-        <section className="py-20 sm:py-24 border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/30 text-center font-sans">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-semibold text-neutral-950 dark:text-white tracking-[-0.03em]">
-              Ready to write focused documents?
-            </h2>
-            <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto leading-relaxed">
-              Your thoughts, checklists, and notes preserved cleanly in plain text. Auto-saves as you type, with direct export to PDF, Word, or Markdown.
-            </p>
+        {/* Modernized Bottom Call-to-Action */}
+        <section className="py-16 sm:py-24 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 font-sans">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 px-6 py-12 sm:px-12 sm:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+              <div className="max-w-xl space-y-3">
+                <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-widest">
+                  Start Writing
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-neutral-950 dark:text-white tracking-[-0.03em]">
+                  Ready to write without distractions?
+                </h2>
+                <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  Open a blank page in seconds. Your notes auto-save locally and export cleanly to PDF, Word, or Markdown whenever you need them.
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-              <button
-                onClick={() => setIsCreateModalOpen(true)}
-                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-sm shadow-xs transition-colors duration-150 flex items-center justify-center cursor-pointer font-sans"
-              >
-                Create Document
-              </button>
+              <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                <Button
+                  variant="brand"
+                  size="lg"
+                  onClick={() => setIsCreateModalOpen(true)}
+                >
+                  Create Document
+                </Button>
 
-              <button
-                onClick={() => navigate('/documents')}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 text-neutral-700 dark:text-neutral-200 font-medium text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs font-sans"
-              >
-                <BookOpen className="w-4 h-4 text-neutral-400" />
-                <span>Open Documents</span>
-              </button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => navigate('/documents')}
+                  className="font-medium"
+                >
+                  <BookOpen className="w-4 h-4 text-neutral-400" />
+                  <span>Open Documents</span>
+                </Button>
+              </div>
             </div>
-
-            <p className="text-xs text-neutral-400 font-mono pt-4">
-              Works 100% Offline • Export to PDF, Word &amp; Markdown • Quick &apos;/&apos; Slash Commands
-            </p>
           </div>
         </section>
       </main>

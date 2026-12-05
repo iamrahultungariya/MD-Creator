@@ -2,46 +2,35 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 
-describe('Task 3: Overhaul Hero Section Studio Workspace Demo', () => {
-  it('removes Print Preview and retains exactly 3 tabs (Technical Specs, KaTeX Math, Mimo AI Diff)', () => {
+describe('Studio Workspace Demo', () => {
+  it('removes KaTeX Math, Mimo AI Diff, and AI buzzwords, keeping clean Specs preview', () => {
     const code = fs.readFileSync('src/components/home/StudioWorkspaceDemo.tsx', 'utf-8');
 
-    assert.ok(
-      !code.includes('Print Preview') && !code.includes("label: 'Print Preview'"),
-      'StudioWorkspaceDemo.tsx must not contain Print Preview tab'
-    );
-
-    assert.ok(
-      code.includes('Technical Specs') && code.includes('KaTeX Math') && code.includes('Mimo AI Diff'),
-      'StudioWorkspaceDemo.tsx must contain Technical Specs, KaTeX Math, and Mimo AI Diff'
-    );
+    assert.ok(!code.includes('KaTeX Math'), 'KaTeX Math tab must be removed');
+    assert.ok(!code.includes('Mimo AI Diff'), 'Mimo AI Diff tab must be removed');
+    assert.ok(!code.includes('Live Engine Output'), 'Live Engine Output buzzword must be removed');
+    assert.ok(!code.includes('0ms Latency'), '0ms Latency claim must be removed');
+    assert.ok(code.includes('Rendered Preview'), 'Preview header must use Rendered Preview');
   });
 
-  it('updates the writing side (editor) lines when Mimo AI Diff is accepted', () => {
+  it('uses macOS traffic light colors and neutral markdown syntax colors', () => {
     const code = fs.readFileSync('src/components/home/StudioWorkspaceDemo.tsx', 'utf-8');
 
     assert.ok(
-      code.includes('mimoAccepted') &&
-        (code.includes('Uint8Array') || code.includes('CODE_SNIPPETS')),
-      'StudioWorkspaceDemo.tsx must track mimoAccepted state and update code snippets'
+      code.includes('#FF5F56') && code.includes('#FFBD2E') && code.includes('#27C93F'),
+      'Header must render colored macOS traffic light dots'
     );
-
-    // Verify dynamic editor content rendering on mimo acceptance
-    assert.ok(
-      code.includes('mimoAccepted ?') || code.includes('!mimoAccepted ?') || code.includes('getActiveCodeLines'),
-      'StudioWorkspaceDemo.tsx must dynamically change the editor lines when diff is accepted'
-    );
+    assert.ok(!code.includes('text-violet-600'), 'Raw MD must not use arbitrary violet syntax color');
+    assert.ok(!code.includes('text-emerald-600'), 'Preview table and raw MD must not use arbitrary emerald color');
   });
 
-  it('guarantees 1:1 parity between left code and right preview for math and specs', () => {
+  it('maintains 1:1 checkbox parity (all 4 tasks) between raw markdown and preview', () => {
     const code = fs.readFileSync('src/components/home/StudioWorkspaceDemo.tsx', 'utf-8');
 
-    // Math preview must include all 3 formulas from the left code snippet
-    assert.ok(
-      code.includes('CODE_SNIPPETS.math[3]') &&
-      code.includes('CODE_SNIPPETS.math[6]') &&
-      code.includes('CODE_SNIPPETS.math[9]'),
-      'Math mode preview must render all formulas present in the markdown input'
-    );
+    assert.ok(code.includes('Schema migration v2.3'));
+    assert.ok(code.includes('Offline write-ahead log'));
+    assert.ok(code.includes('WebWorker diff engine'));
+    assert.ok(code.includes('KaTeX pre-compilation'));
+    assert.ok(code.includes('SPEC_TASKS.map'), 'Both panes must derive tasks from SPEC_TASKS');
   });
 });

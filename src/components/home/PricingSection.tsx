@@ -58,7 +58,7 @@ const TIERS: PricingTier[] = [
       'Lifetime license for all future v2.x & v3.x releases',
       'Encrypted multi-device cloud backup & sync',
       'Full delta version snapshots & rollback history',
-      'Camera-ready Vector PDF studio export',
+      'High-resolution PDF export',
       'Clean Word DOCX conversion with equations',
     ],
   },

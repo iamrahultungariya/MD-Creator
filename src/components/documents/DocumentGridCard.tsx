@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FileText, Copy, Pin, Trash2, RotateCcw, Clock, MoreVertical, Check, Pencil, Cloud, CloudOff } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { FileText, Copy, Pin, Trash2, RotateCcw, Clock, MoreVertical, Check, Pencil, Cloud, CloudOff, X } from 'lucide-react';
 import { DocumentMetadata, setDocumentLocalOnly } from '../../db';
 import { formatRelativeTime } from '../../utils/dateUtils';
 
@@ -115,46 +116,9 @@ export const DocumentGridCard: React.FC<DocumentGridCardProps> = React.memo(({
               </div>
             )}
             <div className="min-w-0 flex-1">
-              {isRenaming ? (
-                <div 
-                  className="flex items-center gap-1.5"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={renameTitle}
-                    onChange={(e) => setRenameTitle(e.target.value)}
-                    onKeyDown={(e) => {
-                      e.stopPropagation();
-                      if (e.key === 'Enter') {
-                        handleConfirmRename();
-                      } else if (e.key === 'Escape') {
-                        setIsRenaming(false);
-                        setRenameTitle(doc.title);
-                      }
-                    }}
-                    onBlur={handleConfirmRename}
-                    className="w-full text-xs font-semibold px-2 py-1 rounded bg-neutral-100 dark:bg-neutral-800 border border-brand-500 focus:outline-hidden text-neutral-900 dark:text-white"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleConfirmRename();
-                    }}
-                    className="p-1 rounded bg-brand-600 hover:bg-brand-700 text-white shrink-0 cursor-pointer shadow-2xs"
-                    title="Save name (Enter)"
-                  >
-                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                  </button>
-                </div>
-              ) : (
-                <h3 className="font-bold text-sm text-neutral-950 dark:text-white truncate" title={doc.title}>
-                  {doc.title}
-                </h3>
-              )}
+              <h3 className="font-bold text-sm text-neutral-950 dark:text-white truncate" title={doc.title}>
+                {doc.title}
+              </h3>
             </div>
           </div>
 
@@ -410,21 +374,22 @@ export const DocumentGridCard: React.FC<DocumentGridCardProps> = React.memo(({
       </div>
 
       <div>
-        {/* Monochromatic Tags Pills */}
+        {/* Modern Minimal Tags Pills */}
         {doc.tags?.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {doc.tags.slice(0, 5).map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border border-neutral-200/60 dark:border-neutral-700/60"
+                className="inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100/80 dark:bg-neutral-800/70 text-neutral-700 dark:text-neutral-300 border border-neutral-200/70 dark:border-neutral-700/60"
               >
-                #{tag}
+                <span className="text-neutral-400 dark:text-neutral-500">#</span>
+                <span>{tag}</span>
               </span>
             ))}
             {doc.tags.length > 5 && (
               <span
                 title={doc.tags.slice(5).map((t) => `#${t}`).join(', ')}
-                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-brand-800/60 cursor-help"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200/70 dark:border-neutral-700/60 cursor-help"
               >
                 +{doc.tags.length - 5} more
               </span>
@@ -441,6 +406,102 @@ export const DocumentGridCard: React.FC<DocumentGridCardProps> = React.memo(({
           <span className="font-sans font-medium">{doc.wordCount} words</span>
         </div>
       </div>
+
+      {/* Dedicated Spacious Rename Modal */}
+      {isRenaming &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-xs font-sans"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsRenaming(false);
+              setRenameTitle(doc.title);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`rename-title-${doc.id}`}
+              className="w-full max-w-md bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100 dark:border-neutral-800">
+                <h3
+                  id={`rename-title-${doc.id}`}
+                  className="text-sm font-semibold text-neutral-950 dark:text-white"
+                >
+                  Rename Document
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsRenaming(false);
+                    setRenameTitle(doc.title);
+                  }}
+                  className="w-7 h-7 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Close rename modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleConfirmRename();
+                }}
+                className="p-5 space-y-4"
+              >
+                <div className="space-y-2">
+                  <label
+                    htmlFor={`rename-input-${doc.id}`}
+                    className="block text-xs font-medium text-neutral-600 dark:text-neutral-400"
+                  >
+                    Document name
+                  </label>
+                  <input
+                    id={`rename-input-${doc.id}`}
+                    ref={inputRef}
+                    type="text"
+                    value={renameTitle}
+                    onChange={(e) => setRenameTitle(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.stopPropagation();
+                        setIsRenaming(false);
+                        setRenameTitle(doc.title);
+                      }
+                    }}
+                    placeholder="Enter document name..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 focus:border-neutral-900 dark:focus:border-neutral-200 focus:outline-none text-sm text-neutral-950 dark:text-white transition-colors"
+                    autoFocus
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsRenaming(false);
+                      setRenameTitle(doc.title);
+                    }}
+                    className="h-9 px-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-medium transition-colors cursor-pointer inline-flex items-center"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!renameTitle.trim()}
+                    className="h-9 px-4 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 inline-flex items-center"
+                  >
+                    Save Name
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 });

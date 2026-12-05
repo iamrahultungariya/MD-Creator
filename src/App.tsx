@@ -62,6 +62,9 @@ const AppUpdateBanner = React.lazy(() =>
 const TrialEndingBanner = React.lazy(() =>
   import('./components/common/TrialEndingBanner').then((m) => ({ default: m.TrialEndingBanner }))
 );
+const Agentation = import.meta.env.DEV
+  ? React.lazy(() => import('agentation').then((m) => ({ default: m.Agentation })))
+  : null;
 
 const AppRoutes: React.FC = () => {
   const location = useLocation();
@@ -265,6 +268,12 @@ export const App: React.FC = () => {
         </Suspense>
 
         <AppRoutes />
+
+        {Agentation && (
+          <Suspense fallback={null}>
+            <Agentation />
+          </Suspense>
+        )}
       </ErrorBoundary>
     </BrowserRouter>
   );

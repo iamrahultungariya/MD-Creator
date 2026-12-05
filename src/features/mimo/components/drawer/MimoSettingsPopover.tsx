@@ -17,7 +17,6 @@ import {
   AlertCircle,
   ChevronDown,
   BarChart3,
-  Sparkles,
 } from 'lucide-react';
 import { useMimoStore } from '../../stores/useMimoStore';
 import { useStyleDnaStore } from '../../stores/useStyleDnaStore';
@@ -500,7 +499,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   <button
                     type="button"
                     onClick={handleClearApiKey}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Remove</span>
@@ -508,7 +507,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   <button
                     type="button"
                     onClick={() => setIsEditingKey(true)}
-                    className="px-3 py-1 rounded-lg text-[11px] font-medium text-neutral-900 dark:text-white bg-neutral-200/80 hover:bg-neutral-300/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+                    className="h-8 px-3 rounded-lg text-[11px] font-medium text-neutral-900 dark:text-white bg-neutral-200/80 hover:bg-neutral-300/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors cursor-pointer inline-flex items-center"
                   >
                     Change Key
                   </button>
@@ -648,9 +647,8 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
               onClose();
               usePreferencesStore.getState().openPreferences('ai');
             }}
-            className="w-full py-2 px-3 rounded-xl border border-neutral-200/80 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 text-[11px] font-medium text-[#8257F5] dark:text-violet-400 bg-violet-50/30 dark:bg-violet-950/20 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="w-full h-8 px-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/80 hover:bg-neutral-200/70 dark:bg-neutral-800/70 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             <span>Open All AI &amp; Model Preferences (Ctrl+,)</span>
           </button>
         </div>

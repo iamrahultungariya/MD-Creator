@@ -9,7 +9,6 @@ import {
   Trash2, 
   Download, 
   CheckCircle2, 
-  HardDrive,
   ChevronDown,
   ChevronRight
 } from 'lucide-react';
@@ -272,8 +271,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (percent / 100) * circumference;
 
-  const gaugeColor =
-    percent > 90 ? '#f43f5e' : percent > 75 ? '#f59e0b' : '#8257F5';
+  const isCriticalUsage = percent > 90;
 
   const handleExportBackup = async () => {
     setIsExporting(true);
@@ -384,15 +382,15 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100 dark:border-neutral-800/80">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-500/20 shrink-0">
-              <Database className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center border border-neutral-200 dark:border-neutral-700 shrink-0">
+              <Database className="w-4 h-4" />
             </div>
             <div>
               <h2 id="storage-modal-title" className="text-base font-bold text-neutral-900 dark:text-white leading-tight">
                 Local Storage
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
-                IndexedDB data usage and document breakdown
+                Browser IndexedDB usage and document breakdown
               </p>
             </div>
           </div>
@@ -426,12 +424,16 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                   cy="40"
                   r={radius}
                   fill="transparent"
-                  stroke={gaugeColor}
+                  stroke="currentColor"
                   strokeWidth={strokeWidth}
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
                   strokeLinecap="round"
-                  className="transition-[stroke-dashoffset] duration-700 ease-out"
+                  className={`transition-[stroke-dashoffset] duration-700 ease-out ${
+                    isCriticalUsage
+                      ? 'text-rose-500'
+                      : 'text-neutral-900 dark:text-neutral-100'
+                  }`}
                 />
               </svg>
               <div className="absolute flex flex-col items-center justify-center text-center">
@@ -445,9 +447,9 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                  Current Consumption
+                  Storage Used
                 </span>
-                <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
                   {usedMb} MB / {SOFT_LIMIT_MB} MB
                 </span>
               </div>
@@ -455,14 +457,18 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
               {/* Progress bar */}
               <div className="w-full bg-neutral-200 dark:bg-neutral-800 rounded-md h-2 overflow-hidden">
                 <div
-                  className="h-full rounded-sm transition-[width] duration-500 ease-out"
-                  style={{ width: `${percent}%`, backgroundColor: gaugeColor }}
+                  className={`h-full rounded-sm transition-[width] duration-500 ease-out ${
+                    isCriticalUsage
+                      ? 'bg-rose-500'
+                      : 'bg-neutral-900 dark:bg-neutral-100'
+                  }`}
+                  style={{ width: `${percent}%` }}
                 />
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-                <span>Recommended limit: {SOFT_LIMIT_MB} MB</span>
-                <span className="font-medium text-neutral-600 dark:text-neutral-300">
+                <span>Capacity: {SOFT_LIMIT_MB} MB</span>
+                <span className="font-medium text-neutral-700 dark:text-neutral-300">
                   {Math.max(0, SOFT_LIMIT_MB - Number(usedMb)).toFixed(1)} MB available
                 </span>
               </div>
@@ -475,7 +481,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
-                  <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+                  <FileText className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                   <span>Active Docs</span>
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-900 dark:text-white">
@@ -491,7 +497,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
-                  <History className="w-3.5 h-3.5 text-indigo-500" />
+                  <History className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                   <span>Revisions</span>
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-900 dark:text-white">
@@ -507,8 +513,8 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
-                  <ImageIcon className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Images & Media</span>
+                  <ImageIcon className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
+                  <span>Images &amp; Media</span>
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-900 dark:text-white">
                   {breakdown.imageCount}
@@ -523,7 +529,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
-                  <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                  <Trash2 className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                   <span>Trash</span>
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-900 dark:text-white">
@@ -544,11 +550,11 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
               className="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-neutral-100/60 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer select-none"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <History className="w-4 h-4 text-indigo-500 shrink-0" />
+                <History className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
                 <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate">
                   Document Revisions Breakdown
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-300/60 dark:border-neutral-700 shrink-0">
                   {docRevisions.length} notes
                 </span>
               </div>
@@ -624,20 +630,11 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             )}
           </div>
 
-          {/* Storage Information Note & Origin Cache Footnote */}
-          <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-950/30 space-y-1.5 text-neutral-600 dark:text-neutral-400">
-            <div className="flex items-start gap-2.5">
-              <HardDrive className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
-              <p className="leading-relaxed text-[11px]">
-                Workspace data is stored locally in your browser's IndexedDB. The {SOFT_LIMIT_MB} MB guideline helps maintain responsive indexing, search, and document autosaves.
-              </p>
+          {Boolean(breakdown.browserEstimateBytes && breakdown.browserEstimateBytes > breakdown.totalBytes) && (
+            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">
+              Total browser origin footprint: {formatBytes(breakdown.browserEstimateBytes!)}
             </div>
-            {Boolean(breakdown.browserEstimateBytes && breakdown.browserEstimateBytes > breakdown.totalBytes) && (
-              <div className="pl-6 text-[10px] text-neutral-400 dark:text-neutral-500 font-mono">
-                Total browser origin footprint (including PWA offline assets & temporary WAL): {formatBytes(breakdown.browserEstimateBytes!)}
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Action Row */}
           <div className="pt-1 flex flex-wrap items-center justify-between gap-2.5">
@@ -646,7 +643,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                 type="button"
                 onClick={handleExportBackup}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors duration-150 shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors duration-150 shadow-xs cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{isExporting ? 'Exporting...' : 'Export Backup (.json)'}</span>
@@ -657,7 +654,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                   type="button"
                   onClick={handleEmptyTrash}
                   disabled={isPurgingTrash}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 font-semibold text-xs transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 font-semibold text-xs transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{isPurgingTrash ? 'Purging...' : `Empty Trash (${breakdown.trashedCount})`}</span>
@@ -693,7 +690,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+            className="h-8 px-4 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors cursor-pointer shadow-2xs inline-flex items-center"
           >
             Close
           </button>

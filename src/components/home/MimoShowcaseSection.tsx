@@ -42,7 +42,7 @@ const MASCOT_STATES: { state: MascotState; label: string; tag: string; descripti
 
 export const MimoShowcaseSection: React.FC = () => {
   const [activeMascotState, setActiveMascotState] = useState<MascotState>('excited');
-  const [demoDiffApplied, setDemoDiffApplied] = useState(false);
+  const [diffStatus, setDiffStatus] = useState<'pending' | 'accepted' | 'discarded'>('pending');
 
   const currentMascot =
     MASCOT_STATES.find((m) => m.state === activeMascotState) || MASCOT_STATES[0];
@@ -54,13 +54,13 @@ export const MimoShowcaseSection: React.FC = () => {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/80 dark:border-brand-800/80">
-            <span>OPTIONAL BYOK CO-PILOT • MIMO • v2.3.0</span>
+            <span>Optional Writing Assistant • Mimo</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-semibold text-neutral-950 dark:text-white tracking-[-0.03em] leading-tight">
-            An optional writing co-pilot built for Markdown, not chatbots.
+            An optional writing assistant built for Markdown.
           </h2>
           <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Mimo doesn&apos;t blindly overwrite your files. It features direct BYOK for the Google Gemini 3.x family, respects privacy shields, and proposes clean non-destructive diffs you can inspect before applying.
+            Connect your own Google Gemini key whenever you want help drafting or editing. Mimo respects your privacy settings and previews every suggested change before anything is applied.
           </p>
         </div>
 
@@ -112,47 +112,60 @@ export const MimoShowcaseSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Sleek Non-Destructive Diff Demonstration (Dynamic Theme Adapted) */}
+          {/* Right Column: Interactive Suggested Edits Preview */}
           <div className="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col justify-between space-y-4 font-mono transition-colors">
-            {/* Diff Card Top Header with calm status indicator */}
+            {/* Card Top Header */}
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3 font-sans">
               <div className="flex items-center gap-2">
-                <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                <span className="text-xs font-semibold text-neutral-900 dark:text-white">Mimo Proposed Changes</span>
-                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">Section: System Architecture</span>
+                <span className="text-xs font-semibold text-neutral-900 dark:text-white">Suggested Edits</span>
+                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">Section: Storage &amp; Privacy</span>
               </div>
               <div className="flex items-center gap-2 text-[11px]">
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium">+3 additions</span>
-                <span className="text-rose-600 dark:text-rose-400 font-medium">-2 removals</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">+3 added</span>
+                <span className="text-rose-600 dark:text-rose-400 font-medium">-2 removed</span>
               </div>
             </div>
 
-            {/* Code Diff Display (Dynamic Theme Adapted) */}
-            {demoDiffApplied ? (
+            {/* Code Diff Display */}
+            {diffStatus === 'accepted' ? (
               <div className="space-y-1 text-xs leading-relaxed overflow-x-auto py-2 font-mono">
                 <div className="text-emerald-600 dark:text-emerald-400 select-none text-[11px] font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>@@ -14,6 +14,7 @@ System Architecture (Applied)</span>
+                  <span>Section updated</span>
                 </div>
-                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 1. Storage &amp; Persistence</div>
+                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 1. Storage &amp; Privacy</div>
                 <div className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
                   <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-                  <span>Local storage with zero keystroke latency.</span>
-                </div>
-                <div className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
-                  <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-                  <span>Instant multi-device sync with offline deletion recovery.</span>
+                  <span>Notes save locally in your browser as you type.</span>
                 </div>
                 <div className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
                   <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-                  <span>Private shields to exclude sensitive notes from AI scanning.</span>
+                  <span>Sync across devices only when you choose to connect.</span>
                 </div>
-                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 2. Next Milestones</div>
+                <div className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
+                  <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
+                  <span>Keep private documents excluded from AI suggestions.</span>
+                </div>
+                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 2. Next Steps</div>
+              </div>
+            ) : diffStatus === 'discarded' ? (
+              <div className="space-y-1 text-xs leading-relaxed overflow-x-auto py-2 font-mono">
+                <div className="text-neutral-500 dark:text-neutral-400 select-none text-[11px] font-semibold">
+                  Original text kept unchanged
+                </div>
+                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 1. Storage &amp; Privacy</div>
+                <div className="bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 border-l-2 border-neutral-400 dark:border-neutral-600 px-2.5 py-1 rounded-xs">
+                  Auto-upload every keystroke directly to remote server.
+                </div>
+                <div className="bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 border-l-2 border-neutral-400 dark:border-neutral-600 px-2.5 py-1 rounded-xs">
+                  Lock documents behind mandatory account sign-up.
+                </div>
+                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 2. Next Steps</div>
               </div>
             ) : (
               <div className="space-y-1 text-xs leading-relaxed overflow-x-auto py-2 font-mono">
-                <div className="text-neutral-500 dark:text-neutral-400 select-none text-[11px]">@@ -14,5 +14,6 @@ System Architecture</div>
-                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 1. Storage &amp; Persistence</div>
+                <div className="text-neutral-500 dark:text-neutral-400 select-none text-[11px]">Proposed revision</div>
+                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 1. Storage &amp; Privacy</div>
                 <div className="bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-l-2 border-rose-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
                   <span className="select-none text-rose-600 dark:text-rose-400 font-bold">-</span>
                   <span>- Auto-upload every keystroke directly to remote server.</span>
@@ -163,38 +176,42 @@ export const MimoShowcaseSection: React.FC = () => {
                 </div>
                 <div className="bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
                   <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">+</span>
-                  <span>+ Local storage with zero keystroke latency.</span>
+                  <span>+ Notes save locally in your browser as you type.</span>
                 </div>
                 <div className="bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
                   <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">+</span>
-                  <span>+ Instant multi-device sync with offline deletion recovery.</span>
+                  <span>+ Sync across devices only when you choose to connect.</span>
                 </div>
                 <div className="bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-l-2 border-emerald-500 px-2.5 py-1 rounded-xs flex items-center gap-2">
                   <span className="select-none text-emerald-600 dark:text-emerald-400 font-bold">+</span>
-                  <span>+ Private shields to exclude sensitive notes from AI scanning.</span>
+                  <span>+ Keep private documents excluded from AI suggestions.</span>
                 </div>
-                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 2. Next Milestones</div>
+                <div className="text-neutral-600 dark:text-neutral-400 select-none">&nbsp; ## 2. Next Steps</div>
               </div>
             )}
 
             {/* Interactive Action Bar */}
             <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-neutral-800 font-sans">
               <div className="text-xs text-neutral-600 dark:text-neutral-400">
-                {demoDiffApplied ? (
+                {diffStatus === 'accepted' ? (
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" />
                     Applied to document cleanly
                   </span>
+                ) : diffStatus === 'discarded' ? (
+                  <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                    Changes discarded — original kept
+                  </span>
                 ) : (
-                  <span>Click to test non-destructive review:</span>
+                  <span>Review suggested edits:</span>
                 )}
               </div>
 
               <div className="flex items-center gap-2">
-                {demoDiffApplied ? (
+                {diffStatus !== 'pending' ? (
                   <button
-                    onClick={() => setDemoDiffApplied(false)}
-                    className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] flex items-center gap-1.5"
+                    onClick={() => setDiffStatus('pending')}
+                    className="h-8 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] inline-flex items-center gap-1.5"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
                     <span>Undo</span>
@@ -202,16 +219,16 @@ export const MimoShowcaseSection: React.FC = () => {
                 ) : (
                   <>
                     <button
-                      onClick={() => setDemoDiffApplied(false)}
-                      className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px]"
+                      onClick={() => setDiffStatus('discarded')}
+                      className="h-8 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] inline-flex items-center"
                     >
                       Discard
                     </button>
                     <button
-                      onClick={() => setDemoDiffApplied(true)}
-                      className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors active:translate-y-[1px] shadow-2xs"
+                      onClick={() => setDiffStatus('accepted')}
+                      className="h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors active:translate-y-[1px] shadow-2xs inline-flex items-center"
                     >
-                      <span>Accept Diff</span>
+                      <span>Accept Changes</span>
                     </button>
                   </>
                 )}
@@ -227,10 +244,10 @@ export const MimoShowcaseSection: React.FC = () => {
               01 • Review
             </div>
             <h4 className="font-semibold text-sm text-neutral-950 dark:text-white">
-              Surgical Visual Diffs
+              Clear Line-by-Line Edits
             </h4>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Mimo generates clear line-by-line additions and deletions. You inspect the patch visually and accept or discard with 1 click.
+              Mimo highlights every added or removed line so you can review changes clearly and accept or discard them in one click.
             </p>
           </div>
 

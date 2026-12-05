@@ -73,7 +73,7 @@ export const BenchmarkSection: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">WriterMD</span>
                     <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-brand-200 dark:border-brand-800/80 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">
-                      v2.3
+                      v3.0
                     </span>
                   </div>
                 </th>
@@ -122,8 +122,8 @@ export const BenchmarkSection: React.FC = () => {
         </div>
 
         {/* Footnote */}
-        <div className="mt-4 font-mono text-[11px] text-neutral-400 dark:text-neutral-500">
-          * Cold boot measured in Chromium V8 execution environments under 4G throttled conditions.
+        <div className="mt-4 text-xs text-neutral-500 dark:text-neutral-400">
+          Figures reflect typical local browser startup compared against standard cloud-hosted editors on a throttled connection.
         </div>
       </div>
     </section>

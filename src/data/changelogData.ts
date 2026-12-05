@@ -21,13 +21,65 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.0.0',
+    versionLabel: 'v3.0.0',
+    date: 'December 5, 2026',
+    title: 'WriterMD 3.0 — Unified Brand, Cleaner Workspace & Refined Controls',
+    summary:
+      'Welcome to WriterMD v3.0.0. This major release unifies the WriterMD name across your entire writing space, introduces a calmer and more consistent interface, and refines how you organize, rename, and manage your notes.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Brand Identity', value: 'WriterMD' },
+      { label: 'Interface Polish', value: 'Unified Controls' },
+      { label: 'Release', value: 'v3.0.0' },
+    ],
+    items: [
+      {
+        type: 'changed',
+        title: 'Unified WriterMD Identity & Starter Guides',
+        description:
+          'Every page, export, help article, and starter document—including Welcome to WriterMD and the User Guide & Quick Reference—now shares the unified WriterMD name.',
+      },
+      {
+        type: 'changed',
+        title: 'Refreshed Home Page & Interactive Preview',
+        description:
+          'Clearer, jargon-free messaging across the landing page, an interactive workspace preview with matching checklist items, and a dedicated section to report issues or share your review.',
+      },
+      {
+        type: 'changed',
+        title: 'Cleaner Documents Library & Rename Dialog',
+        description:
+          'Renaming a note now opens a spacious, dedicated dialog instead of a cramped inline box. Tag filters are streamlined to three primary pills with an overflow menu, and the multi-select action bar stays cleanly above the footer.',
+      },
+      {
+        type: 'changed',
+        title: 'Minimal Storage Overview & Cleaner Editor Workspace',
+        description:
+          'Redesigned the local storage summary into a calm, distraction-free view, removed unused editor clutter, and simplified assistant model choices.',
+      },
+      {
+        type: 'changed',
+        title: 'Consistent Buttons & Monochrome Navigation',
+        description:
+          'Standardized button heights and rounded corners across the navigation bar, documents library, dialogs, and editor, paired with a taller navigation bar and monochrome theme and install controls.',
+      },
+      {
+        type: 'performance',
+        title: 'Faster Initial Page Loading',
+        description:
+          'Pages now load noticeably faster on first visit with cleaner page titles and descriptions.',
+      },
+    ],
+  },
+  {
     version: '2.3.0',
     versionLabel: 'v2.3.0',
     date: 'November 11, 2026',
     title: 'Gemini 3.x AI Companion, Modular Intent Architecture & Modern Studio Launch',
     summary:
       'Official v2.3.0 release featuring modular intent micro-prompts for Mimo AI, 65% token drop on conceptual queries, thinking token budget clamping, transparent pricing tiers, and a refined developer-first landing experience.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Token Reduction', value: 'Up to 80%' },
       { label: 'Supported AI Family', value: 'Gemini 3.x Only' },

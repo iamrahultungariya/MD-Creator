@@ -35,7 +35,7 @@ export const CoreValuesSection: React.FC = () => {
                 </p>
               </div>
               <div className="pt-4 border-t border-neutral-100 dark:border-neutral-900 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                IndexedDB • 0ms offline latency
+                IndexedDB • Instant local read/write
               </div>
             </div>
 
@@ -49,11 +49,11 @@ export const CoreValuesSection: React.FC = () => {
                   Pay zero markup on artificial intelligence.
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">
-                  Connect your own Google Gemini API key. Use Google's generous free tier or pay direct wholesale token pricing—we add zero middleman fees and never inspect your prompts.
+                  Connect your own Google Gemini API key. Use Google&apos;s free tier or pay only for what you use directly to Google—no subscriptions or extra markup.
                 </p>
               </div>
               <div className="pt-4 border-t border-neutral-100 dark:border-neutral-900 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                BYOK Gemini 3.x • Wholesale rates
+                BYOK Gemini 3.x • Pay-as-you-go
               </div>
             </div>
 

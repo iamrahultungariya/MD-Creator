@@ -3,9 +3,9 @@ import { db, saveDocument, getDocumentContent } from './index';
 export const INITIAL_SEED_DOCUMENTS = [
   {
     id: 'doc-getting-started',
-    title: 'Welcome to MD Writer.md',
+    title: 'Welcome to WriterMD.md',
     tags: ['Welcome', 'Notes'],
-    content: `# Welcome to MD Writer
+    content: `# Welcome to WriterMD
 
 Start writing your notes, documents, or ideas here. Everything auto-saves continuously as you type.
 
@@ -23,11 +23,11 @@ Start writing your notes, documents, or ideas here. Everything auto-saves contin
   },
   {
     id: 'doc-master-user-guide',
-    title: 'MD Writer — User Guide & Quick Reference.md',
+    title: 'WriterMD — User Guide & Quick Reference.md',
     tags: ['Guide', 'Reference', 'Documentation'],
-    content: `# MD Writer — User Guide & Quick Reference
+    content: `# WriterMD — User Guide & Quick Reference
 
-Welcome to **MD Writer** — a fast, private, distraction-free Markdown studio designed for seamless writing, note-taking, and publishing. Everything runs locally on your device with instant responsiveness, full offline capabilities, and zero setup friction.
+Welcome to **WriterMD** — a fast, private, distraction-free Markdown studio designed for seamless writing, note-taking, and publishing. Everything runs locally on your device with instant responsiveness, full offline capabilities, and zero setup friction.
 
 > [!TIP]
 > Press <kbd>Ctrl+K</kbd> (or <kbd>Cmd+K</kbd> on macOS) to open the **Command Palette** from anywhere, or type <kbd>/</kbd> on any blank line to access the **Quick Insert** menu.
@@ -71,7 +71,7 @@ Boost your writing speed with these universal keyboard shortcuts:
 
 ## 2. Workspace Modes
 
-MD Writer offers tailored environments for each phase of your writing:
+WriterMD offers tailored environments for each phase of your writing:
 
 - **Split Mode (<kbd>Ctrl+M</kbd>)**: Dual-pane layout featuring the Markdown editor on the left and a synchronized live preview on the right. Ideal for technical writing, math formulas, and structured documents.
 - **Writing Mode**: Single-column, distraction-free writing canvas with an intelligent floating formatting toolbar that appears right above your text selection.
@@ -127,7 +127,7 @@ $$\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}$$
 
 ### 3.5 Smart Tables & Clipboard Converter
 - Design tables with clean typography, zebra striping, and smooth horizontal scrolling.
-- **Smart Paste**: Copy any table directly from Microsoft Excel or Google Sheets, then press <kbd>Ctrl+V</kbd> in MD Writer — it automatically formats into clean Markdown!
+- **Smart Paste**: Copy any table directly from Microsoft Excel or Google Sheets, then press <kbd>Ctrl+V</kbd> in WriterMD — it automatically formats into clean Markdown!
 - **Visual Table Designer**: Type \`/table\` to open the interactive table builder modal.
 
 | Feature | Local-First | Cloud Sync | PDF Studio |
@@ -148,7 +148,7 @@ Stay in deep flow with built-in timed writing sprints. Click the sprint timer ic
 
 ### 3.9 Multi-Format Export
 Export your work anytime from the **Export** menu or press <kbd>Ctrl+P</kbd>:
-- **PDF Studio**: Publication-grade multi-page vector PDF with custom margins and headers.
+- **PDF Studio**: High-resolution multi-page PDF with custom margins and headers.
 - **Word Document (.docx)**: Clean formatting ready for Microsoft Word.
 - **Markdown (.md)**: Plain text file for maximum portability.
 - **Copy HTML**: Formatted HTML ready to paste into blogs, emails, or CMS tools.
@@ -163,11 +163,24 @@ export async function seedInitialDocuments(): Promise<void> {
       await saveDocument(doc.id, doc.title, doc.content, doc.tags);
     }
   } else {
-    // If the master user guide has older legacy content (architecture/diagrams), upgrade it in place
+    // Upgrade legacy starter/user-guide documents to WriterMD naming in place
     try {
+      const existingWelcome = await getDocumentContent('doc-getting-started');
+      if (existingWelcome && existingWelcome.includes('# Welcome to MD Writer')) {
+        const welcomeSeed = INITIAL_SEED_DOCUMENTS.find((d) => d.id === 'doc-getting-started');
+        if (welcomeSeed) {
+          await saveDocument(welcomeSeed.id, welcomeSeed.title, welcomeSeed.content, welcomeSeed.tags);
+        }
+      }
+
       const existingContent = await getDocumentContent('doc-master-user-guide');
-      if (existingContent && (existingContent.includes('Architecture & Offline Sovereignty') || existingContent.includes('Architecture Diagrams via Mermaid'))) {
-        const guideSeed = INITIAL_SEED_DOCUMENTS.find(d => d.id === 'doc-master-user-guide');
+      if (
+        existingContent &&
+        (existingContent.includes('Architecture & Offline Sovereignty') ||
+          existingContent.includes('Architecture Diagrams via Mermaid') ||
+          existingContent.includes('# MD Writer — User Guide'))
+      ) {
+        const guideSeed = INITIAL_SEED_DOCUMENTS.find((d) => d.id === 'doc-master-user-guide');
         if (guideSeed) {
           await saveDocument(guideSeed.id, guideSeed.title, guideSeed.content, guideSeed.tags);
         }
