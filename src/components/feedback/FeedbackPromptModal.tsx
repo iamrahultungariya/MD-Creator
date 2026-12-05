@@ -213,7 +213,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
                 loading="eager"
               />
               <div className="mt-3 px-3 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-xs font-medium">
-                Your voice shapes MD Writer
+                Your voice shapes WriterMD
               </div>
             </div>
           </div>

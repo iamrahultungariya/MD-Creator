@@ -122,7 +122,7 @@ const ALL_COMMANDS: CommandItem[] = [
     description: 'Fenced code with syntax highlight',
     iconName: 'code-2',
     shortcut: '```',
-    insertSnippet: '```typescript\n// Write your code here\nconst greeting = "Hello, MD Writer!";\nconsole.log(greeting);\n```\n',
+    insertSnippet: '```typescript\n// Write your code here\nconst greeting = "Hello, WriterMD!";\nconsole.log(greeting);\n```\n',
     category: 'Rich Blocks',
   },
   {

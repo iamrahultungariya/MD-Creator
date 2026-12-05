@@ -84,7 +84,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {activeTab === 'privacy'
                   ? 'Your content belongs to you. Stored locally on your machine.'
-                  : 'Clear, straightforward terms for using MD Writer.'}
+                  : 'Clear, straightforward terms for using WriterMD.'}
               </p>
             </div>
           </div>
@@ -149,7 +149,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Local-First Data Storage &amp; Local Disk Access</span>
                 </h3>
                 <p>
-                  MD Writer runs locally in your browser. All markdown documents, drafts, templates, and UI preferences are stored directly on your personal device using your browser&apos;s IndexedDB database via Dexie.js. Furthermore, when using the Local Disk Folder feature (<kbd className="font-mono text-[11px] bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Ctrl+O</kbd>), files are accessed directly on your local filesystem through standard browser File System Access APIs. No local files are ever read or transmitted without your explicit user selection.
+                  WriterMD runs locally in your browser. All markdown documents, drafts, templates, and UI preferences are stored directly on your personal device using your browser&apos;s IndexedDB database via Dexie.js. Furthermore, when using the Local Disk Folder feature (<kbd className="font-mono text-[11px] bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Ctrl+O</kbd>), files are accessed directly on your local filesystem through standard browser File System Access APIs. No local files are ever read or transmitted without your explicit user selection.
                 </p>
               </div>
 
@@ -171,10 +171,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <div className="space-y-2">
                 <h3 className="text-sm sm:text-base font-bold text-neutral-950 dark:text-white flex items-center gap-2">
                   <span className="font-mono text-xs text-neutral-400">3.0</span>
-                  <span>Platform Data Sovereignty (MD Writer Core)</span>
+                  <span>Platform Data Sovereignty (WriterMD Core)</span>
                 </h3>
                 <p>
-                  MD Writer the application and its core infrastructure <strong>never train machine-learning models on your personal notes, drafts, or code</strong>. We do not sell, rent, broker, or monetize your documents, and no third-party marketing trackers or tracking pixels are included in the application.
+                  WriterMD the application and its core infrastructure <strong>never train machine-learning models on your personal notes, drafts, or code</strong>. We do not sell, rent, broker, or monetize your documents, and no third-party marketing trackers or tracking pixels are included in the application.
                 </p>
               </div>
 
@@ -212,7 +212,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Community Reviews &amp; User Feedback Collection</span>
                 </h3>
                 <p>
-                  MD Writer provides voluntary in-app feedback mechanisms (including the daily feedback prompt and reviews form). When you submit feedback or community reviews:
+                  WriterMD provides voluntary in-app feedback mechanisms (including the daily feedback prompt and reviews form). When you submit feedback or community reviews:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-xs">
                   <li><strong>Bug &amp; Feature Feedback:</strong> Stored securely in the Supabase <code className="font-mono text-[11px]">feedbacks</code> table (including rating, category, message, and diagnostic user/client info) strictly to diagnose software issues and guide product roadmap priorities.</li>
@@ -273,7 +273,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>100% Intellectual Property &amp; Copyright Retention</span>
                 </h3>
                 <p>
-                  You retain exclusive, unconditional moral and economic copyright over all documents, markdown texts, technical specifications, slide decks, and exported artifacts created using MD Writer. The service claims zero ownership, license, or right of exploitation over your authored works.
+                  You retain exclusive, unconditional moral and economic copyright over all documents, markdown texts, technical specifications, slide decks, and exported artifacts created using WriterMD. The service claims zero ownership, license, or right of exploitation over your authored works.
                 </p>
               </div>
 
@@ -284,7 +284,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Acceptable Use &amp; Publishing Guidelines</span>
                 </h3>
                 <p>
-                  MD Writer provides cloud sync, presentation rendering, and document publishing for personal, academic, and commercial writing. Users agree not to:
+                  WriterMD provides cloud sync, presentation rendering, and document publishing for personal, academic, and commercial writing. Users agree not to:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-xs">
                   <li>Deploy automated scrapers, denial-of-service payloads, or abusive batch scripts targeting synchronization endpoints.</li>
@@ -300,7 +300,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Service Availability, Backups &amp; Disclaimers</span>
                 </h3>
                 <p>
-                  While MD Writer implements multi-tier offline resilience, background autosave, and atomic IndexedDB transactions, client storage is subject to hardware failures and browser storage evictions. The software is provided &quot;as is&quot; without warranties of any kind. Users are strongly encouraged to maintain recurring local exports (<code className="font-mono text-[11px]">.md</code> or <code className="font-mono text-[11px]">.zip</code>) for mission-critical documentation.
+                  While WriterMD implements multi-tier offline resilience, background autosave, and atomic IndexedDB transactions, client storage is subject to hardware failures and browser storage evictions. The software is provided &quot;as is&quot; without warranties of any kind. Users are strongly encouraged to maintain recurring local exports (<code className="font-mono text-[11px]">.md</code> or <code className="font-mono text-[11px]">.zip</code>) for mission-critical documentation.
                 </p>
               </div>
 
@@ -327,7 +327,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Version 2.0.0 Public Preview, Early Tester Rewards &amp; Subscriptions</span>
                 </h3>
                 <p>
-                  MD Writer operates under a transparent lifecycle designed to honor early contributors while ensuring sustainable product development:
+                  WriterMD operates under a transparent lifecycle designed to honor early contributors while ensuring sustainable product development:
                 </p>
                 <ul className="list-disc pl-5 space-y-1.5 text-xs">
                   <li><strong>v2.0.0 Public Preview Free Access:</strong> During the active public preview, all registered and guest users receive complete, unrestricted access to all Pro Studio features — including real-time multi-device cloud sync, Word (.docx) export, presentation slide decks, and publication-grade PDF tooling — at zero cost.</li>

@@ -117,7 +117,7 @@ export const ChangelogPage: React.FC = () => {
           </div>
 
           <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-            A chronological record of new writing features, speed improvements, and workspace enhancements across MD Writer.
+            A chronological record of new writing features, speed improvements, and workspace enhancements across WriterMD.
           </p>
 
           {/* Quick Version Anchor Jump Links */}

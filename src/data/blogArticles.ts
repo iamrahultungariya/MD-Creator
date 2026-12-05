@@ -53,7 +53,7 @@ Mathematical documentation is critical for machine learning researchers, physici
 
 ## 1. Inline vs Display Math
 
-In standard LaTeX notation within MD Writer:
+In standard LaTeX notation within WriterMD:
 - **Inline equations** use single dollar signs: \`$E = mc^2$\` renders as $E = mc^2$.
 - **Display math blocks** use double dollar signs:
 \`\`\`latex
@@ -71,7 +71,7 @@ $$
 Many standard markdown parsers fail when writers discuss money:
 > *"The subscription costs $20 for students and $50 for professionals."*
 
-Naïve parsers assume \`$20 for students and $\` is an inline LaTeX equation! MD Writer's custom tokenizer isolates numerical currency mentions using lookahead regex, ensuring financial text remains pure text while mathematical expressions render perfectly.
+Naïve parsers assume \`$20 for students and $\` is an inline LaTeX equation! WriterMD's custom tokenizer isolates numerical currency mentions using lookahead regex, ensuring financial text remains pure text while mathematical expressions render perfectly.
 
 ## 3. Essential Formula Reference
 
@@ -116,7 +116,7 @@ $$
 
 ## 4. Vector PDF & DOCX Export
 
-When exporting via MD Writer's Studio Export suite, KaTeX formulas are converted directly into vector glyphs or native MathML equations, guaranteeing razor-sharp print quality without rasterization blur.`,
+When exporting via WriterMD's Studio Export suite, KaTeX formulas are converted directly into vector glyphs or native MathML equations, guaranteeing razor-sharp print quality without rasterization blur.`,
   },
   {
     id: 'art-local-first',
@@ -150,10 +150,10 @@ flowchart TD
 \`\`\`
 
 ### 1. Instant 0ms Typing Latency
-In MD Writer, note updates never wait for network ACKs. Every transaction executes atomically in memory and persists to browser IndexedDB in under 10 milliseconds via LZ-String delta compression.
+In WriterMD, note updates never wait for network ACKs. Every transaction executes atomically in memory and persists to browser IndexedDB in under 10 milliseconds via LZ-String delta compression.
 
 ### 2. File System Access API (Ctrl+O)
-Through the W3C File System Access API, users can open entire local folders directly into MD Writer. Files remain raw \`.md\` files on your disk, version-controlled by your local Git repository.
+Through the W3C File System Access API, users can open entire local folders directly into WriterMD. Files remain raw \`.md\` files on your disk, version-controlled by your local Git repository.
 
 ### 3. Client-Side AI Privacy Shield
 When pair-writing with Gemini 3.x (Mimo), sensitive lines marked with \`/private\` are redacted before API submission. You bring your own Google AI Studio key with zero middleman inspection.`,
@@ -174,7 +174,7 @@ When pair-writing with Gemini 3.x (Mimo), sensitive lines marked with \`/private
     },
     content: `# Mermaid.js Diagrams in Markdown: Complete Reference
 
-Documenting distributed systems, state machines, and sequence workflows in pure code is dramatically faster than maintaining PNG diagrams in Figma. MD Writer includes native, client-side **Mermaid.js 11.x** rendering.
+Documenting distributed systems, state machines, and sequence workflows in pure code is dramatically faster than maintaining PNG diagrams in Figma. WriterMD includes native, client-side **Mermaid.js 11.x** rendering.
 
 ## 1. Flowcharts & Directional Graphs
 
@@ -214,7 +214,7 @@ All diagrams scale infinitely as SVG vectors and export cleanly into print-ready
   },
   {
     id: 'art-benchmark-comparison',
-    title: 'MD Writer vs Obsidian vs Notion: The Clean Plain-Text Benchmark',
+    title: 'WriterMD vs Obsidian vs Notion: The Clean Plain-Text Benchmark',
     slug: 'md-writer-vs-obsidian-vs-notion',
     excerpt: 'We measured cold boot times, memory footprint, telemetry requests, and LaTeX typesetting speed. Here is how modern Markdown studios compare.',
     category: 'Productivity',
@@ -226,13 +226,13 @@ All diagrams scale infinitely as SVG vectors and export cleanly into print-ready
       role: 'Founder & Lead Architect',
       avatar: '/logo.png',
     },
-    content: `# MD Writer vs Obsidian vs Notion: Speed Benchmark
+    content: `# WriterMD vs Obsidian vs Notion: Speed Benchmark
 
 Choosing a long-term note-taking environment determines your daily writing flow. We conducted reproducible cold-start benchmarks across three popular tools on a clean modern browser instance.
 
 ## Benchmark Matrix
 
-| Dimension | MD Writer | Obsidian (Desktop) | Notion (Web) |
+| Dimension | WriterMD | Obsidian (Desktop) | Notion (Web) |
 | :--- | :--- | :--- | :--- |
 | **Cold Boot Latency** | **74ms** | 1,420ms (Electron) | 2,800ms (Heavy Cloud) |
 | **Storage Architecture** | 100% Local IndexedDB | Local Markdown | Remote PostgreSQL |
@@ -244,6 +244,6 @@ Choosing a long-term note-taking environment determines your daily writing flow.
 ## Key Takeaways
 
 1. **Cold Boot Speed:** Browser-based local-first execution eliminates Electron runtime overhead, delivering sub-80ms startup times.
-2. **Zero Vendor Lock-in:** MD Writer stores standard GitHub Flavored Markdown files. You can export or switch anytime with zero proprietary schema lock-in.`,
+2. **Zero Vendor Lock-in:** WriterMD stores standard GitHub Flavored Markdown files. You can export or switch anytime with zero proprietary schema lock-in.`,
   },
 ];

@@ -215,7 +215,7 @@ export const PdfExportPreview: React.FC<PdfExportPreviewProps> = React.memo(({
                 </div>
                 <div className="text-right">
                   <div className={`text-[11px] uppercase tracking-wider font-bold ${isDarkPdf ? 'text-neutral-400' : 'text-neutral-500'}`}>Engine</div>
-                  <div className={`text-xs font-mono ${isDarkPdf ? 'text-neutral-400' : 'text-neutral-600'}`}>MD Writer Studio</div>
+                  <div className={`text-xs font-mono ${isDarkPdf ? 'text-neutral-400' : 'text-neutral-600'}`}>WriterMD Studio</div>
                 </div>
               </div>
             </div>
@@ -322,7 +322,7 @@ export const PdfExportPreview: React.FC<PdfExportPreviewProps> = React.memo(({
 
               {includePageNumbers && (
                 <div className={`pdf-running-footer flex items-center justify-between text-[10px] ${isDarkPdf ? 'text-neutral-400 border-neutral-800' : 'text-neutral-500 border-neutral-200'} border-t pt-3 mt-8 font-mono shrink-0`}>
-                  <span>Published with MD Writer</span>
+                  <span>Published with WriterMD</span>
                   <span className={`font-semibold ${isDarkPdf ? 'text-neutral-300' : 'text-neutral-700'}`}>Document Sheet</span>
                 </div>
               )}
@@ -378,7 +378,7 @@ export const PdfExportPreview: React.FC<PdfExportPreviewProps> = React.memo(({
                 {/* Running Footer */}
                 {includePageNumbers && (
                   <div className={`pdf-running-footer flex items-center justify-between text-[10px] ${isDarkPdf ? 'text-neutral-400 border-neutral-800' : 'text-neutral-500 border-neutral-200'} border-t pt-3 mt-8 font-mono shrink-0`}>
-                    <span>Published with MD Writer</span>
+                    <span>Published with WriterMD</span>
                     <span className={`font-semibold ${isDarkPdf ? 'text-neutral-300' : 'text-neutral-700'}`}>
                       Page {pageIdx + 1} of {pagesHtml.length}
                     </span>

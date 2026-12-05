@@ -48,9 +48,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'logo.png', 'MD Writer logo.png'],
       manifest: {
-        name: 'MD Writer — Markdown Editor',
-        short_name: 'MD Writer',
-        description: 'A clean, fast, and distraction-free Markdown editor and workspace.',
+        name: 'WriterMD — Offline-First Markdown Editor',
+        short_name: 'WriterMD',
+        description: 'A clean, fast, offline-first Markdown editor and writing studio.',
         theme_color: '#0a0a0a',
         background_color: '#0a0a0a',
         display: 'standalone',

@@ -63,7 +63,7 @@ export const ProfileDropdown: React.FC = () => {
     setIsOpen(false);
     const ok = await confirm({
       title: 'Sign Out',
-      message: 'Are you sure you want to sign out of your MD Writer account?',
+      message: 'Are you sure you want to sign out of your WriterMD account?',
       description: 'Your offline documents and cached drafts are safely preserved locally on your device in Dexie IndexedDB.',
       confirmText: 'Sign Out',
       cancelText: 'Stay Signed In',

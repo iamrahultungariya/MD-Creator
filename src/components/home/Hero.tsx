@@ -30,7 +30,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Monospace kicker badge with global rounded-full token */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 font-mono text-xs mb-6 select-none shadow-2xs">
-          <span>LOCAL-FIRST • PRIVATE BY DEFAULT • GEMINI 3.X BYOK</span>
+          <span>FREE • LOCAL-FIRST MARKDOWN EDITOR • ZERO SIGN-UP</span>
         </div>
 
         {/* Headline */}
@@ -38,10 +38,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
           The plain text studio built for focused writing.
         </h1>
 
-        {/* Subhead */}
-        <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed mb-8">
-          No account required. Write in Markdown with live KaTeX math, Mermaid diagrams, and distraction-free modes.
-          Your documents stay in your browser&apos;s private local storage—connect your own Gemini key for zero-markup AI editing.
+        {/* Subhead (Extractable 2-sentence GEO/AEO definition) */}
+        <p className="hero-description text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed mb-8">
+          WriterMD is a free, offline-first Markdown editor that runs in your browser with zero sign-up.
+          Your notes stay in private local storage with KaTeX math, Mermaid diagrams, PDF/Word export, and an optional BYOK Gemini co-pilot.
         </p>
 
         {/* Actions with global rounded-xl tokens */}

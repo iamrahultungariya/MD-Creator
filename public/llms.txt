@@ -1,9 +1,9 @@
-# MD Writer (MD Creator)
+# WriterMD
 
-> The high-performance, local-first markdown studio with Google Gemini 3.x AI intelligence, KaTeX mathematical typesetting, Mermaid flowcharts, and zero cloud vendor lock-in.
+> A free, offline-first Markdown editor and writing studio with instant browser persistence, KaTeX mathematical typesetting, Mermaid flowcharts, PDF/Word export, and optional Google Gemini 3.x AI intelligence.
 
 ## Overview
-MD Writer is a publication-grade markdown editor built for developers, researchers, and technical writers. It stores all documents locally on the user's machine using IndexedDB (Dexie) and direct filesystem access via the File System Access API (`Ctrl+O`). It features continuous offline capability, sub-80ms cold boot latency, and optional multi-device encrypted cloud sync via Supabase.
+WriterMD is a publication-grade, local-first Markdown editor built for developers, researchers, and technical writers. It stores all documents locally on the user's machine using IndexedDB (Dexie) and direct filesystem access via the File System Access API (`Ctrl+O`). It features continuous offline capability, sub-80ms cold boot latency, and optional multi-device encrypted cloud sync via Supabase.
 
 ## Core Capabilities
 - **Local-First Architecture:** 100% offline persistence. Draft, edit, and organize notes without internet access or mandatory account creation.

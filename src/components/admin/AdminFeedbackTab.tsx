@@ -464,7 +464,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                     </span>
                     {fb.user_email && (
                       <a
-                        href={`mailto:${fb.user_email}?subject=Regarding your MD Writer feedback: ${encodeURIComponent(fb.subject)}`}
+                        href={`mailto:${fb.user_email}?subject=Regarding your WriterMD feedback: ${encodeURIComponent(fb.subject)}`}
                         className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300 transition-colors"
                       >
                         <Mail className="w-3.5 h-3.5" />

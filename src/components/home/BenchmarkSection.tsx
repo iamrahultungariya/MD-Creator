@@ -59,7 +59,7 @@ export const BenchmarkSection: React.FC = () => {
             Engineered for pure speed and sovereignty.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Comparing MD Writer against traditional cloud office suites and plugin-heavy desktop applications.
+            Comparing WriterMD against traditional cloud office suites and plugin-heavy desktop applications.
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export const BenchmarkSection: React.FC = () => {
                 <th className="py-3 px-4 w-1/4">Capability Matrix</th>
                 <th className="py-3 px-4 w-1/3 bg-neutral-100/60 dark:bg-neutral-900/60 border-x border-neutral-200 dark:border-neutral-800 text-neutral-950 dark:text-white">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold">MD Writer</span>
+                    <span className="font-semibold">WriterMD</span>
                     <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-brand-200 dark:border-brand-800/80 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">
                       v2.3
                     </span>

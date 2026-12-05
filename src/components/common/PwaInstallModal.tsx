@@ -54,12 +54,12 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
         }, 1500);
       } else {
         setInstallFeedback(
-          'Please click the install icon in your browser address bar (⊕ or 🖥️) to add MD Writer to your system.'
+          'Please click the install icon in your browser address bar (⊕ or 🖥️) to add WriterMD to your system.'
         );
       }
     } catch {
       setInstallFeedback(
-        'Please click the install icon in your browser address bar (⊕ or 🖥️) to add MD Writer to your system.'
+        'Please click the install icon in your browser address bar (⊕ or 🖥️) to add WriterMD to your system.'
       );
     } finally {
       setIsInstalling(false);
@@ -92,13 +92,13 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
         <div className="flex items-center gap-3.5 mb-5">
           <img 
             src="/logo.png" 
-            alt="MD Writer Logo" 
+            alt="WriterMD Logo" 
             className="w-11 h-11 rounded-lg object-contain shadow-2xs shrink-0 border border-neutral-200/80 dark:border-neutral-800" 
           />
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold tracking-tight text-neutral-950 dark:text-white">
-                Install MD Writer
+                Install WriterMD
               </h3>
               <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
                 PWA
@@ -133,7 +133,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
         {installSuccess || isInstalled ? (
           <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center justify-center gap-2 text-xs font-bold mb-4 shadow-2xs">
             <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>MD Writer is installed as an application</span>
+            <span>WriterMD is installed as an application</span>
           </div>
         ) : (
           <div className="space-y-2 mb-4">
@@ -147,7 +147,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
                 {isInstalling
                   ? 'Installing...'
                   : isInstallable
-                  ? 'Install MD Writer App'
+                  ? 'Install WriterMD App'
                   : 'Install via Browser'}
               </span>
             </button>

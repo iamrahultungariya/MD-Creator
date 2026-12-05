@@ -62,7 +62,7 @@ export const BlogPostPage: React.FC = () => {
               status: 'published',
               content: data.content || '',
               author: {
-                name: data.author_name || 'MD Writer Team',
+                name: data.author_name || 'WriterMD Team',
                 role: data.author_role || 'Contributor',
                 avatar: data.author_avatar || '/logo.png',
               },
@@ -85,7 +85,7 @@ export const BlogPostPage: React.FC = () => {
   useEffect(() => {
     if (!article) return;
 
-    const pageTitle = `${article.title} • MD Writer Blog`;
+    const pageTitle = `${article.title} • WriterMD Blog`;
     document.title = pageTitle;
 
     const setMeta = (name: string, content: string, isProp = false) => {
@@ -124,7 +124,7 @@ export const BlogPostPage: React.FC = () => {
       },
       publisher: {
         '@type': 'Organization',
-        name: 'MD Writer',
+        name: 'WriterMD',
         logo: 'https://writermd.vercel.app/logo.png',
       },
       mainEntityOfPage: `https://writermd.vercel.app/blog/${article.slug || article.id}`,
@@ -295,7 +295,7 @@ export const BlogPostPage: React.FC = () => {
             <Sparkles className="w-5 h-5" />
           </div>
           <h3 className="text-xl font-bold text-neutral-950 dark:text-white">
-            Write focused technical documents with MD Writer
+            Write focused technical documents with WriterMD
           </h3>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
             100% offline persistence, native KaTeX LaTeX equations, Mermaid diagrams, and direct Google Gemini 3.x BYOK.

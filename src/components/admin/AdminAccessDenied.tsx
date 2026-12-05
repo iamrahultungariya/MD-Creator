@@ -38,7 +38,7 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
           Administrator Access Required
         </h1>
         <p className="text-xs text-neutral-400 text-center mb-5 leading-relaxed">
-          This portal is reserved for MD Writer editors and administrators. You need verified role privileges to moderate blogs, reviews, and community feedback.
+          This portal is reserved for WriterMD editors and administrators. You need verified role privileges to moderate blogs, reviews, and community feedback.
         </p>
 
         {user ? (

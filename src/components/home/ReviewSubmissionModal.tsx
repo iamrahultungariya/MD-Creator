@@ -80,7 +80,7 @@ export const ReviewSubmissionModal: React.FC<ReviewSubmissionModalProps> = ({
                 {isEditing ? 'Edit Your Review' : 'Write a Review'}
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                Share your experience with the MD Writer community.
+                Share your experience with the WriterMD community.
               </p>
             </div>
 

@@ -1,7 +1,7 @@
-# MD Writer (MD Creator) — Full Technical Specification & Architecture
+# WriterMD — Full Technical Specification & Architecture
 
 ## 1. System Architecture
-MD Writer is structured as a client-side reactive single-page progressive web application (PWA).
+WriterMD is structured as a client-side reactive single-page progressive web application (PWA).
 
 ### Technology Stack
 - **Frontend Framework:** React 19, TypeScript 5.7, Vite 6.
@@ -16,7 +16,7 @@ MD Writer is structured as a client-side reactive single-page progressive web ap
 Mimo is an embedded pair writer and document assistant.
 
 ### Supported Model Tier
-MD Writer enforces strict model boundaries, supporting only the Gemini 3.x generation:
+WriterMD enforces strict model boundaries, supporting only the Gemini 3.x generation:
 1. `gemini-3.5-flash-lite`: Ultra-low latency (<400ms TTFT), high throughput, lowest quota consumption. Recommended for pair drafting and grammar corrections.
 2. `gemini-3.5-flash`: Balanced reasoning and synthesis.
 3. `gemini-3.8-flash`: Deep reasoning engine for complex research synthesis, structural analysis, and multi-chapter outlines.
@@ -26,7 +26,7 @@ MD Writer enforces strict model boundaries, supporting only the Gemini 3.x gener
 - **Conceptual Query Isolation:** Prompts classified under `GENERAL_QA` never ingest the user's active document markdown, reducing prompt token costs by up to 90%.
 - **Thinking Token Budget Clamping:** `thinkingBudget: 0` is applied on direct edits and translation for instantaneous streaming, while complex queries receive a clamped 512–1024 token budget.
 - **Non-Destructive AST Diffs:** Mimo anchors changes to Markdown AST heading hashes and returns structured hunks that merge without formula corruption.
-- **Zero Platform Markup:** Users connect their personal Google AI Studio API key via BYOK (Bring Your Own Key). Keys are stored strictly on the user's local browser and never transmitted to MD Writer servers.
+- **Zero Platform Markup:** Users connect their personal Google AI Studio API key via BYOK (Bring Your Own Key). Keys are stored strictly on the user's local browser and never transmitted to WriterMD servers.
 
 ## 3. Typesetting & Visual Media
 - **Mathematical Equations:** Ingests standard LaTeX syntax and renders via KaTeX 0.18.5. Supports currency symbols (`$20 and $50`) alongside inline equations (`$x = y$`) without typesetting conflicts.

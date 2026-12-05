@@ -144,15 +144,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           <button
             onClick={handleBrandClick}
             className="flex items-center gap-2 text-left cursor-pointer group select-none"
-            aria-label="MD Writer Home"
+            aria-label="WriterMD Home"
           >
             <img
               src="/logo.png"
-              alt="MD Writer"
+              alt="WriterMD"
               className="w-6 h-6 rounded-md object-contain"
             />
             <span className="font-semibold text-sm tracking-tight text-neutral-950 dark:text-white">
-              MD Writer
+              WriterMD
             </span>
           </button>
           <button

@@ -57,9 +57,9 @@ export const PricingPage: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2 select-none group">
-              <img src="/logo.png" alt="MD Writer" className="w-6 h-6 rounded-md object-contain" />
+              <img src="/logo.png" alt="WriterMD" className="w-6 h-6 rounded-md object-contain" />
               <span className="font-semibold text-sm tracking-tight text-neutral-950 dark:text-white">
-                MD Writer
+                WriterMD
               </span>
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
@@ -343,7 +343,7 @@ export const PricingPage: React.FC = () => {
                 If I don&apos;t pay anything, will I lose my notes?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Never. MD Writer is 100% local-first. All your markdown files remain stored on your own device in your browser IndexedDB or your local computer hard drive. Free core writing will never be deprecated.
+                Never. WriterMD is 100% local-first. All your markdown files remain stored on your own device in your browser IndexedDB or your local computer hard drive. Free core writing will never be deprecated.
               </p>
             </div>
 

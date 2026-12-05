@@ -66,7 +66,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         
         {/* Brand & Context */}
         <div className="flex items-center gap-2.5">
-          <span className="font-bold text-sm text-neutral-100 tracking-tight">MD Writer</span>
+          <span className="font-bold text-sm text-neutral-100 tracking-tight">WriterMD</span>
           <span className="text-[10px] font-mono text-neutral-400 bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded">
             Admin
           </span>

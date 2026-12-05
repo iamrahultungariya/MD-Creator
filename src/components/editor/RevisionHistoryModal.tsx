@@ -115,7 +115,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
             <div className="flex items-center gap-2 pl-1 border-l border-neutral-200/60 dark:border-neutral-800">
               <img 
                 src="/logo.png" 
-                alt="MD Writer" 
+                alt="WriterMD" 
                 className="w-5 h-5 rounded-md object-contain shadow-2xs" 
               />
               <span className="font-semibold text-xs sm:text-sm text-neutral-900 dark:text-white tracking-tight">

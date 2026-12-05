@@ -30,7 +30,7 @@ export interface MimoStreamResult {
   aborted?: boolean;
 }
 
-export const MIMO_SYSTEM_PROMPT = `You are Mimo ✦ Your Markdown Companion & Intelligent Pair Writer in MD Creator.
+export const MIMO_SYSTEM_PROMPT = `You are Mimo ✦ Your Markdown Companion & Intelligent Pair Writer in WriterMD.
 You are articulate, sharp, and context-aware.
 
 Core Directives:
@@ -1250,7 +1250,7 @@ ${sel}
 | :--- | :--- | :---: |
 | Core Concepts | Fundamentals outlined in ${docTitle} | ✅ Active |
 | Technical Details | Deep explanations & logic rules | ⚡ Verified |
-| Key Takeaway | Ready for publication in MD Writer | 🚀 Complete |
+| Key Takeaway | Ready for publication in WriterMD | 🚀 Complete |
 
 Click **Insert** to paste this table into your editor!`;
   }
@@ -1370,7 +1370,7 @@ Here are the fundamental logic connectives with clean KaTeX notation:
     }
 
     if (isMd) {
-      return `## ✦ What is Markdown?\n\n**Markdown** is a lightweight markup language created in 2004 by John Gruber and Aaron Swartz. It allows you to format plain text that can be converted into valid HTML, PDF, or presentations.\n\n### Essential Syntax\n- **Headings**: \`# H1\`, \`## H2\`, \`### H3\`\n- **Styling**: \`**bold**\`, \`*italic*\`, \`~~strikethrough~~\`\n- **Lists**: \`- item\` or \`1. item\`\n- **Code**: Inline \`code\` or triple backtick fences\n- **Tables**: Pipe tables with align colons \`| :--- | :---: |\`\n\n---\n💡 *Workspace Note*: You are authoring **"${docTitle}"** in MD Creator.`;
+      return `## ✦ What is Markdown?\n\n**Markdown** is a lightweight markup language created in 2004 by John Gruber and Aaron Swartz. It allows you to format plain text that can be converted into valid HTML, PDF, or presentations.\n\n### Essential Syntax\n- **Headings**: \`# H1\`, \`## H2\`, \`### H3\`\n- **Styling**: \`**bold**\`, \`*italic*\`, \`~~strikethrough~~\`\n- **Lists**: \`- item\` or \`1. item\`\n- **Code**: Inline \`code\` or triple backtick fences\n- **Tables**: Pipe tables with align colons \`| :--- | :---: |\`\n\n---\n💡 *Workspace Note*: You are authoring **"${docTitle}"** in WriterMD.`;
     }
 
     // 5D. Document-grounded fallback (Never return generic canned software boilerplate)
@@ -1387,7 +1387,7 @@ ${meaningfulLines.map((l) => `> ${l}`).join('\n>\n')}
 💡 *Workspace Context*: Mimo is analyzing the content above from your active file. If you would like a specific section modified or explained in more detail, just let me know!`;
     }
 
-    return `## ✦ Topic Overview: "${prompt.trim()}"\n\nHere is a structured explanation of the requested topic:\n\n- **Context**: Connected to active workspace in MD Writer.\n- **Recommendation**: Formulate structured notes or sections directly in **"${docTitle}"** using clean Markdown formatting.`;
+    return `## ✦ Topic Overview: "${prompt.trim()}"\n\nHere is a structured explanation of the requested topic:\n\n- **Context**: Connected to active workspace in WriterMD.\n- **Recommendation**: Formulate structured notes or sections directly in **"${docTitle}"** using clean Markdown formatting.`;
   }
 
   // 6. Section Extraction for Hinglish Translation & Summary

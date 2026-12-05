@@ -38,7 +38,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
           Admin &amp; Moderation Overview
         </h2>
         <p className="text-xs text-neutral-400">
-          Live user activity metrics and pending editorial queues across MD Writer.
+          Live user activity metrics and pending editorial queues across WriterMD.
         </p>
       </div>
 

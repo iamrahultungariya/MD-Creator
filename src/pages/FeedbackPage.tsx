@@ -49,7 +49,7 @@ const CATEGORIES: CategoryOption[] = [
   {
     id: 'praise',
     title: 'Praise & Love',
-    desc: 'Share what you enjoy most about using MD Writer',
+    desc: 'Share what you enjoy most about using WriterMD',
     icon: Heart,
     badgeColor: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800'
   },
@@ -199,10 +199,10 @@ export const FeedbackPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center px-3 py-1 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/80 dark:border-brand-800/80 text-xs font-semibold mb-3"><span>Direct Maintainer Channel</span></div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight">
-            Your Voice Shapes MD Writer.
+            Your Voice Shapes WriterMD.
           </h1>
           <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Report bugs, propose new features, or share how MD Writer is helping your flow. Every submission is reviewed directly with care.
+            Report bugs, propose new features, or share how WriterMD is helping your flow. Every submission is reviewed directly with care.
           </p>
         </div>
 
@@ -249,7 +249,7 @@ export const FeedbackPage: React.FC = () => {
               {/* Sentiment Reaction Bar */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-3">
-                  2. How are you feeling about MD Writer right now?
+                  2. How are you feeling about WriterMD right now?
                 </label>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   {SENTIMENTS.map((s) => {
@@ -362,7 +362,7 @@ export const FeedbackPage: React.FC = () => {
                       <span>Include browser & platform specs for debugging</span>
                     </div>
                   </label>
-                  <span className="text-[10px] text-neutral-400">MD Writer {APP_VERSION_LABEL}</span>
+                  <span className="text-[10px] text-neutral-400">WriterMD {APP_VERSION_LABEL}</span>
                 </div>
               </div>
 
@@ -464,7 +464,7 @@ export const FeedbackPage: React.FC = () => {
                   Thank You for Your Feedback! {renderWithRichIcons('🙌✨')}
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 mt-2 max-w-md mx-auto leading-relaxed">
-                  Your thoughts have been logged directly into our product triage queue. We iterate daily to keep MD Writer the fastest markdown editor on the web.
+                  Your thoughts have been logged directly into our product triage queue. We iterate daily to keep WriterMD the fastest markdown editor on the web.
                 </p>
               </div>
 

@@ -49,7 +49,7 @@ export const BlogPage: React.FC = () => {
             status: 'published',
             content: a.content || '',
             author: {
-              name: a.author_name || 'MD Writer Team',
+              name: a.author_name || 'WriterMD Team',
               role: a.author_role || 'Contributor',
               avatar: a.author_avatar || '/logo.png',
             },
@@ -89,9 +89,9 @@ export const BlogPage: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2 select-none group">
-              <img src="/logo.png" alt="MD Writer" className="w-6 h-6 rounded-md object-contain" />
+              <img src="/logo.png" alt="WriterMD" className="w-6 h-6 rounded-md object-contain" />
               <span className="font-semibold text-sm tracking-tight text-neutral-950 dark:text-white">
-                MD Writer
+                WriterMD
               </span>
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
@@ -128,7 +128,7 @@ export const BlogPage: React.FC = () => {
             Technical writing, markdown engineering, and local-first guides.
           </h1>
           <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            In-depth architectural analyses, LaTeX formatting cheatsheets, Mermaid.js tutorials, and plain-text benchmarks from the MD Writer team.
+            In-depth architectural analyses, LaTeX formatting cheatsheets, Mermaid.js tutorials, and plain-text benchmarks from the WriterMD team.
           </p>
         </div>
 

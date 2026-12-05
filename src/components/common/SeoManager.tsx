@@ -1,61 +1,9 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { ROUTE_META, SITE_ORIGIN } from '../../config/seoRoutes';
 
-interface RouteMeta {
-  title: string;
-  description: string;
-}
-
-const ROUTE_META: Record<string, RouteMeta> = {
-  '/': {
-    title: 'MD Writer — Local-First Markdown Studio with Gemini 3.x AI',
-    description:
-      'A clean, distraction-free Markdown studio with instant offline persistence, KaTeX math, Mermaid diagrams, and Mimo Gemini 3.x AI pair writer.',
-  },
-  '/changelog': {
-    title: 'Changelog & Releases • MD Writer',
-    description:
-      'Explore official version releases, token economy updates, Mimo AI benchmarks, and feature upgrades in MD Writer.',
-  },
-  '/feedback': {
-    title: 'Product Feedback & Issue Tracker • MD Writer',
-    description:
-      'Share feature ideas, report software defects, and help steer MD Writer development with direct community feedback.',
-  },
-  '/privacy': {
-    title: 'Privacy Policy • MD Writer',
-    description:
-      'Our privacy commitment: 100% local-first IndexedDB storage, direct local disk access, zero third-party trackers, and AI privacy controls.',
-  },
-  '/terms': {
-    title: 'Terms of Service • MD Writer',
-    description:
-      'Clear, honest, and developer-friendly terms of service for MD Writer local studio and optional cloud sync.',
-  },
-  '/documents': {
-    title: 'My Documents • MD Writer',
-    description:
-      'Manage offline notes, browse local filesystem directories, and organize markdown documents in MD Writer.',
-  },
-  '/auth': {
-    title: 'Sign In & Cloud Sync • MD Writer',
-    description:
-      'Sign in to MD Writer to enable multi-device encrypted backup and continuous note synchronization.',
-  },
-  '/pricing': {
-    title: 'Pricing Architecture — Free Forever & Early-Bird Lifetime • MD Writer',
-    description:
-      'Transparent, developer-first pricing. 100% local-first core free forever, with early-bird lifetime license and pro cloud sync.',
-  },
-  '/blog': {
-    title: 'Engineering & Technical Writing Blog • MD Writer',
-    description:
-      'Deep architectural analyses, LaTeX formatting cheatsheets, Mermaid.js tutorials, and plain-text benchmarks from the MD Writer team.',
-  },
-};
-
-const DEFAULT_ORIGIN = 'https://writermd.vercel.app';
+const DEFAULT_ORIGIN = SITE_ORIGIN;
 
 export const SeoManager: React.FC = () => {
   const location = useLocation();

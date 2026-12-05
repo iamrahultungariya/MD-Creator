@@ -158,7 +158,7 @@ export const PublicDocumentPage: React.FC = () => {
   useEffect(() => {
     if (!doc) return;
     const originalTitle = document.title;
-    const pageTitle = `${doc.title || 'Published Document'} • MD Writer`;
+    const pageTitle = `${doc.title || 'Published Document'} • WriterMD`;
     document.title = pageTitle;
 
     const createdElements: Element[] = [];
@@ -175,7 +175,7 @@ export const PublicDocumentPage: React.FC = () => {
       el.setAttribute('content', content);
     };
 
-    const plainExcerpt = doc.content.replace(/[#*`_~[\]()-]/g, '').trim().slice(0, 160) || 'An expressive, distraction-free document published with MD Writer.';
+    const plainExcerpt = doc.content.replace(/[#*`_~[\]()-]/g, '').trim().slice(0, 160) || 'An expressive, distraction-free document published with WriterMD.';
     setMeta('og:title', pageTitle, true);
     setMeta('og:description', plainExcerpt, true);
     setMeta('og:type', 'article', true);
@@ -422,7 +422,7 @@ disabled={isVerifyingPassword}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition-colors"
           >
             <PenTool className="w-4 h-4" />
-            <span>Open MD Writer</span>
+            <span>Open WriterMD</span>
           </Link>
         </div>
       </div>
@@ -452,10 +452,10 @@ disabled={isVerifyingPassword}
           >
             <img 
               src="/logo.png" 
-              alt="MD Writer" 
+              alt="WriterMD" 
               className="w-6 h-6 rounded-lg object-contain shadow-xs" 
             />
-            <span className="hidden sm:inline font-bold tracking-tight">MD Writer</span>
+            <span className="hidden sm:inline font-bold tracking-tight">WriterMD</span>
           </Link>
 
           <span className="text-neutral-400 hidden sm:inline">/</span>
@@ -761,7 +761,7 @@ disabled={isVerifyingPassword}
 
       {/* Reader Footer */}
       <footer className={`py-8 text-center text-xs opacity-60 border-t ${currentTheme.border} font-mono select-none`}>
-        <p>Published with MD Writer • Fast, offline-first Markdown workstation</p>
+        <p>Published with WriterMD • Fast, offline-first Markdown workstation</p>
       </footer>
 
       {/* Difference Preview Modal in View-Edit */}

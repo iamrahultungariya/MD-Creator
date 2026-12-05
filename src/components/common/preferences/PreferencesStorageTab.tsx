@@ -21,7 +21,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
     try {
       const allDocs = await db.documents.toArray();
       const exportData = {
-        app: 'MD Writer',
+        app: 'WriterMD',
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
         documentsCount: allDocs.length,

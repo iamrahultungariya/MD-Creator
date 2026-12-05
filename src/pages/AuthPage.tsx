@@ -94,12 +94,12 @@ export const AuthPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <img 
                 src="/logo.png" 
-                alt="MD Writer" 
+                alt="WriterMD" 
                 className="w-11 h-11 rounded-xl object-contain shadow-md ring-1 ring-white/10" 
               />
               <div>
                 <div className="text-base font-black tracking-tight text-white flex items-center gap-1.5">
-                  <span>MD Writer</span>
+                  <span>WriterMD</span>
                   <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-500/20 text-brand-400 border border-brand-500/30">
                     Pro
                   </span>
@@ -147,7 +147,7 @@ export const AuthPage: React.FC = () => {
                 <span>{mode === 'signup' ? 'Get Started' : 'Welcome Back'}</span>
               </div>
               <h2 className="text-2xl font-black tracking-tight text-neutral-950 dark:text-white">
-                {mode === 'signup' ? 'Create your account' : 'Sign in to MD Writer'}
+                {mode === 'signup' ? 'Create your account' : 'Sign in to WriterMD'}
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                 {mode === 'signup'

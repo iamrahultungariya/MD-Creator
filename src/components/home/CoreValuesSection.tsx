@@ -13,7 +13,7 @@ export const CoreValuesSection: React.FC = () => {
             Engineered for permanence, privacy, and speed.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Three deliberate design choices that separate MD Writer from conventional cloud editors.
+            Three deliberate design choices that separate WriterMD from conventional cloud editors.
           </p>
         </div>
 

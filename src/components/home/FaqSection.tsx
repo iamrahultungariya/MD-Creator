@@ -11,17 +11,17 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Where are my documents saved?',
     answer:
-      'All your documents, folders, and preferences are saved locally inside your browser using IndexedDB. You can also connect local directories via the File System Access API (Ctrl+O). MD Writer never uploads or syncs your text to remote servers unless you explicitly sign in to optional cloud backup.',
+      'All your documents, folders, and preferences are saved locally inside your browser using IndexedDB. You can also connect local directories via the File System Access API (Ctrl+O). WriterMD never uploads or syncs your text to remote servers unless you explicitly sign in to optional cloud backup.',
   },
   {
     question: 'How does the Google Gemini 3.x BYOK connection work?',
     answer:
-      'MD Writer connects directly to the Google Gemini API (gemini-3.5-flash-lite, gemini-3.5-flash, gemini-3.8-flash) using your own Google AI Studio API key. Your key is stored in your private browser sandbox. All API requests go directly to Google with zero middleman proxy, zero markup, and zero prompt logging.',
+      'WriterMD connects directly to the Google Gemini API (gemini-3.5-flash-lite, gemini-3.5-flash, gemini-3.8-flash) using your own Google AI Studio API key. Your key is stored in your private browser sandbox. All API requests go directly to Google with zero middleman proxy, zero markup, and zero prompt logging.',
   },
   {
-    question: 'Do I need an account to write or use MD Writer?',
+    question: 'Do I need an account to write or use WriterMD?',
     answer:
-      'No. You can open MD Writer and start drafting immediately without signing up, entering an email, or creating a password. It operates completely offline.',
+      'No. You can open WriterMD and start drafting immediately without signing up, entering an email, or creating a password. It operates completely offline.',
   },
   {
     question: 'Does Mimo AI inspect my private notes?',

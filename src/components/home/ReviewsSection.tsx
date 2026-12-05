@@ -52,7 +52,7 @@ const FALLBACK_TESTIMONIALS: UserReview[] = [
     name: 'David Park',
     role: 'Junior Frontend Dev',
     rating: 5,
-    content: 'Everything runs locally in IndexedDB with 0ms typing latency. In an era where every simple note tool charges $15/month, MD Writer is refreshing.',
+    content: 'Everything runs locally in IndexedDB with 0ms typing latency. In an era where every simple note tool charges $15/month, WriterMD is refreshing.',
     date: '2026-09-22',
     verified: false,
     status: 'approved',
@@ -243,7 +243,7 @@ export const ReviewsSection: React.FC = () => {
             Loved by students, teachers, and everyday writers.
           </h2>
           <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            See why people make MD Writer their daily space for distraction-free notes.
+            See why people make WriterMD their daily space for distraction-free notes.
           </p>
         </div>
 

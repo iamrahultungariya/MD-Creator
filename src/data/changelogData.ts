@@ -293,7 +293,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
     version: '2.0.0',
     versionLabel: 'v2.0.0',
     date: 'October 12, 2026',
-    title: 'The All-New MD Writer — Offline First, Instant Backup & Built-In AI',
+    title: 'The All-New WriterMD — Offline First, Instant Backup & Built-In AI',
     summary:
       'A major milestone built from the ground up: complete offline writing freedom, automatic cloud sync, direct Google Gemini AI pair-writing, and visual math and table creators.',
     tag: 'Major',
@@ -342,7 +342,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
         type: 'added',
         title: 'Feedback & Ideas Portal',
         description:
-          'Share feedback, request new features, or report bugs directly inside the app to help shape the future of MD Writer.',
+          'Share feedback, request new features, or report bugs directly inside the app to help shape the future of WriterMD.',
         badge: 'Community',
       },
     ],

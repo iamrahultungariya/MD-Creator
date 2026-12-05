@@ -21,11 +21,11 @@ export const Footer: React.FC<FooterProps> = () => {
           <div className="flex items-center gap-3 select-none">
             <img
               src="/logo.png"
-              alt="MD Writer"
+              alt="WriterMD"
               className="w-6 h-6 rounded-md object-contain"
             />
             <span className="font-semibold text-sm tracking-tight text-neutral-950 dark:text-white">
-              MD Writer
+              WriterMD
             </span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
               v2.3.0
@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = () => {
         {/* Bottom Status & Copyright */}
         <div className="pt-6 border-t border-neutral-100 dark:border-neutral-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400 dark:text-neutral-500 font-mono">
           <div className="flex items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} MD Writer.</span>
+            <span>&copy; {new Date().getFullYear()} WriterMD.</span>
             <span className="text-neutral-300 dark:text-neutral-700">·</span>
             <a
               href="https://writermd.vercel.app"

@@ -94,7 +94,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({ isOpen, on
                 Choose Character Avatar
               </h3>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Distinctive MD Writer personas for your workspace profile
+                Distinctive WriterMD personas for your workspace profile
               </p>
             </div>
           </div>

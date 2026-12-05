@@ -281,7 +281,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
       const allDocs = await db.documents.toArray();
       const allRevisions = await db.revisions.toArray();
       const exportData = {
-        app: 'MD Writer',
+        app: 'WriterMD',
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
         documentsCount: allDocs.length,

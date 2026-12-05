@@ -32,7 +32,7 @@ export const InteractiveMarkdownSandbox: React.FC = () => {
   const handleInsertAlert = () => {
     setContent(
       (prev) =>
-        `${prev}\n\n> [!NOTE]\n> MD Writer auto-saves every keystroke to your local device.\n`
+        `${prev}\n\n> [!NOTE]\n> WriterMD auto-saves every keystroke to your local device.\n`
     );
   };
 

@@ -7,6 +7,6 @@ describe('Footer Technical Metadata', () => {
     const code = fs.readFileSync('src/components/home/Footer.tsx', 'utf-8');
     assert.ok(code.includes('v2.3.0'), 'Shows current release version');
     assert.ok(code.includes('MIT'), 'Shows license');
-    assert.ok(code.includes('writermd.vercel.app') || code.includes('MD Writer'), 'Brand identity');
+    assert.ok(code.includes('writermd.vercel.app') || code.includes('WriterMD'), 'Brand identity');
   });
 });
