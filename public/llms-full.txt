@@ -1,45 +1,52 @@
-# WriterMD — Full Technical Specification & Architecture
+# WriterMD — Full Technical Specification & Built-In Capabilities
 
 ## 1. System Architecture
-WriterMD is structured as a client-side reactive single-page progressive web application (PWA).
+WriterMD is a client-side reactive single-page progressive web application (PWA) with build-time static HTML prerendering for public marketing and blog routes.
 
 ### Technology Stack
 - **Frontend Framework:** React 19, TypeScript 5.7, Vite 6.
-- **Styling & Design System:** Tailwind CSS v4, Geist Variable Font family (`@fontsource-variable/geist` and `@fontsource-variable/geist-mono`).
-- **Core Editor Buffer:** CodeMirror 6 (`@codemirror/view`, `@codemirror/state`, `@codemirror/lang-markdown`) with optional Vim keybindings (`@replit/codemirror-vim`).
-- **Local Persistence Layer:** Dexie IndexedDB with LZString delta compression. Real-time sub-10ms auto-saving.
-- **Local Filesystem Access:** W3C File System Access API (`showDirectoryPicker`) allowing users to open and save `.md` files directly on their operating system storage.
-- **Cloud Infrastructure:** Supabase PostgreSQL with Row Level Security (RLS) policies, delta sync reconciliation queues, and WebSocket conflict detection.
-- **AI Engine:** Google GenAI SDK (`@google/genai`) interfacing with Google Gemini 3.x models exclusively.
+- **Styling & Design System:** Tailwind CSS v4, Geist & Literata Variable Fonts (`@fontsource-variable/geist`, `@fontsource-variable/geist-mono`, `@fontsource-variable/literata`).
+- **Core Editor Buffer:** CodeMirror 6 (`@codemirror/view`, `@codemirror/state`, `@codemirror/lang-markdown`) with `/` slash commands and optional Vim keybindings (`@replit/codemirror-vim`).
+- **Local Persistence Layer:** Dexie IndexedDB with LZ-String delta compression and sub-10ms auto-saving.
+- **Local Filesystem Access:** W3C File System Access API (`showDirectoryPicker`, `Ctrl+O`) for editing raw `.md` files directly on disk.
+- **Cloud Infrastructure (Optional):** Supabase PostgreSQL with Row Level Security (RLS), delta sync reconciliation queues, and password-protected public links.
+- **AI Engine (Optional BYOK):** Google GenAI SDK (`@google/genai`) interfacing directly with Google Gemini 3.x models.
 
-## 2. Artificial Intelligence Engine: Mimo
-Mimo is an embedded pair writer and document assistant.
+## 2. Document Experience & Typesetting (Built-In)
+- **Revision History & Checkpoints:** Manual checkpoints and saved revisions with line-by-line `DiffViewer` (`diff` and `raw` views) and automatic Pre-Rollback Backup before restoring older versions.
+- **Built-In Templates:** Reusable document templates accessible on document creation and via `/` slash commands.
+- **YAML Frontmatter Cards:** Parses `--- ... ---` metadata blocks (Author, Title, Dates, Tags, custom key-value fields) into expandable preview cards.
+- **Cross-Note Linking & Hover Previews:** Vault-wide analysis for `[[wiki-link]]` and markdown document links, unlinked mention detection, and hover preview cards (`LinkHoverCard`).
+- **Batch Operations:** Multi-select document mode with `Select All`, batch `.md` export, bulk bundle sharing, and batch delete.
+- **Mathematical Equations:** Standard LaTeX syntax via KaTeX (`$...$` inline and `$$...$$` display blocks) with currency-safe tokenization (`$20 and $50` remain plain text).
+- **Diagrams & Flowcharts:** Lazy-loaded client-side Mermaid 11.x rendering (flowcharts, sequence, class, state diagrams).
+- **Interactive Tables & GFM:** WYSIWYG spreadsheet table overlay with CSV paste, column/row controls, footnotes (`[^1]`), task lists, syntax-highlighted code blocks, and GitHub-style alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
 
-### Supported Model Tier
-WriterMD enforces strict model boundaries, supporting only the Gemini 3.x generation:
-1. `gemini-3.5-flash-lite`: Ultra-low latency (<400ms TTFT), high throughput, lowest quota consumption. Recommended for pair drafting and grammar corrections.
-2. `gemini-3.5-flash`: Balanced reasoning and synthesis.
-3. `gemini-3.8-flash`: Deep reasoning engine for complex research synthesis, structural analysis, and multi-chapter outlines.
+## 3. Publication & PDF Export Studio (Built-In)
+- **Live Interactive Print Preview:** Real-time browser preview with Light and Dark paper themes (`PdfTheme`).
+- **Design Presets & Typography:** 5 presets (`editorial`, `technical`, `academic`, `corporate`, `minimalist`), 3 font pairings (`sans`, `serif`, `mono`), and 7 brand accent colors.
+- **Page Layout Controls:** `A4` and `Letter` sizes, `compact` / `normal` / `wide` margins, standalone cover page (custom subtitle, author, organization), auto-generated TOC from H1–H3, running headers/footers with page numbers, and customizable watermarks.
+- **Export Formats:** Vector PDF, styled Microsoft Word (`.docx`), Markdown (`.md`), HTML/Clipboard, and keyboard-driven Presentation Slide Deck mode.
 
-### Token Economy & Engineering Guardrails
-- **Dynamic Intent Micro-Prompts:** Specialized prompt layers (~80 tokens) replace monolithic instructions, saving ~800 tokens per turn.
-- **Conceptual Query Isolation:** Prompts classified under `GENERAL_QA` never ingest the user's active document markdown, reducing prompt token costs by up to 90%.
-- **Thinking Token Budget Clamping:** `thinkingBudget: 0` is applied on direct edits and translation for instantaneous streaming, while complex queries receive a clamped 512–1024 token budget.
-- **Non-Destructive AST Diffs:** Mimo anchors changes to Markdown AST heading hashes and returns structured hunks that merge without formula corruption.
-- **Zero Platform Markup:** Users connect their personal Google AI Studio API key via BYOK (Bring Your Own Key). Keys are stored strictly on the user's local browser and never transmitted to WriterMD servers.
+## 4. Optional AI Engine: Mimo (Gemini 3.x BYOK)
+Mimo is an optional, non-destructive Markdown pair writer—not a generic chatbot.
+- **Supported Model Tier:** `gemini-3.5-flash-lite`, `gemini-3.5-flash`, and `gemini-3.8-flash` via direct user BYOK (Google AI Studio API key encrypted locally with Web Crypto AES-GCM, zero platform markup).
+- **Non-Destructive AST Section Diffs:** Proposes targeted, reviewable hunks anchored to Markdown AST headings without corrupting KaTeX formulas or rewriting unrelated sections.
+- **Token Economy Guardrails:** Local TF-IDF/AST context indexing (`contextEngine.ts`), `GENERAL_QA` query isolation, and clamped `thinkingBudget` (`0` for direct edits).
+- **Global StyleDNA:** Persistent custom AI instructions for tone (`crisp-technical`, `conversational`, `academic`, `executive`, `concise`), formatting (`bullet-heavy`, `prose-focused`, `balanced`), active voice bias, banned cliché rules, and custom prompt instructions.
 
-## 3. Typesetting & Visual Media
-- **Mathematical Equations:** Ingests standard LaTeX syntax and renders via KaTeX 0.18.5. Supports currency symbols (`$20 and $50`) alongside inline equations (`$x = y$`) without typesetting conflicts.
-- **Diagrams & Flowcharts:** Real-time client-side rendering of Mermaid 11.x diagrams.
-- **Interactive Tables:** WYSIWYG spreadsheet table overlay with column/row insertion, alignment controls, and CSV paste support.
-- **Alert Callouts:** GitHub Flavored Markdown alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
+## 5. Security & Privacy Guarantees (Built-In)
+- **Zero Tracking:** No tracking pixels, keystroke loggers, or advertisement beacons.
+- **6 Explicit Privacy Syntaxes:** Excluded before any AI call and restored locally after response:
+  1. `<private>...</private>`
+  2. `<secret>...</secret>`
+  3. `||...||`
+  4. `<privateDetail>...</privateDetail>`
+  5. `:::private-detail ... :::`
+  6. `/privateDetail ... /endprivate`
+- **Automatic Pattern Redaction:** Client-side Privacy Shield redacts key-value secrets, API keys (`sk-...`, `AIza...`, `ghp_...`), credit cards, emails, and phone numbers locally before AI requests, restoring placeholders after completion.
+- **Document-Level AI Exclusion:** `isAiExcluded` flag prevents marked documents from being scanned by cross-note linkers or AI context engines, and keeps local-only documents off cloud sync.
 
-## 4. Monetization & Pricing Tiers
-- **Starter & BYOK ($0 Forever):** 100% Local-first, offline Dexie database, direct local disk folder access, KaTeX, Mermaid, community blueprints, and direct Google Gemini 3.x BYOK.
-- **Pro Writer ($8/mo or $6/mo billed annually, or $49 Lifetime Early-Bird):** Encrypted multi-device sync, unlimited version snapshots, publication-grade Vector PDF & Microsoft Word export [Beta], password-protected links.
-- **Team Vault ($16/user/mo):** Shared team organization vaults, shared template library, unified billing, and workspace permissions.
-
-## 5. Security & Privacy Guarantees
-- No tracking pixels, keystroke loggers, or advertisement beacons.
-- Client-side Privacy Shield redacts sensitive patterns (passwords, auth tokens, phone numbers, private tags) prior to AI submission.
-- Password-protected public links verify access hashes on the server before transferring content.
+## 6. Pricing Tiers
+- **Starter & BYOK ($0 Forever):** Local-first editor, offline IndexedDB storage, local disk folder access, KaTeX, Mermaid, templates, and direct Google Gemini 3.x BYOK.
+- **Pro Studio ($8/month or $6/month billed annually, or $49 Early-Bird Lifetime):** Encrypted multi-device sync, revision history, publication PDF & Word exports, and password-protected shared links.

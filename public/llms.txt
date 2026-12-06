@@ -1,21 +1,23 @@
 # WriterMD
 
-> A free, offline-first Markdown editor and writing studio with instant browser persistence, KaTeX mathematical typesetting, Mermaid flowcharts, PDF/Word export, and optional Google Gemini 3.x AI intelligence.
+> A free, offline-first Markdown editor and writing studio in the browser with instant IndexedDB persistence, KaTeX math, Mermaid diagrams, PDF/Word export, revision diffs, and an optional BYOK Google Gemini 3.x co-pilot.
 
 ## Overview
-WriterMD is a publication-grade, local-first Markdown editor built for developers, researchers, and technical writers. It stores all documents locally on the user's machine using IndexedDB (Dexie) and direct filesystem access via the File System Access API (`Ctrl+O`). It features continuous offline capability, sub-80ms cold boot latency, and optional multi-device encrypted cloud sync via Supabase.
+WriterMD is a publication-grade, local-first Markdown editor built for developers, students, researchers, and technical writers. It stores documents locally using IndexedDB (Dexie) and supports direct local disk folder access via the File System Access API (`Ctrl+O`). It boots offline with zero sign-up required and offers optional multi-device encrypted cloud sync via Supabase.
 
-## Core Capabilities
-- **Local-First Architecture:** 100% offline persistence. Draft, edit, and organize notes without internet access or mandatory account creation.
-- **Mimo AI Companion:** An intelligent pair writer engineered exclusively for the Google Gemini 3.x model family (`gemini-3.5-flash-lite`, `gemini-3.5-flash`, and `gemini-3.8-flash`). Supports direct BYOK (Bring Your Own Key) with zero platform token markup.
-- **AST Section Surgeon:** Mimo executes scoped, non-destructive modifications anchored to specific markdown headings without rewriting or duplicating the rest of the document.
-- **Mathematical Typesetting:** Native KaTeX LaTeX math support for inline formulas (`$...$`) and display blocks (`$$...$$`).
-- **Interactive Visuals:** Built-in Mermaid.js diagramming (flowcharts, sequence diagrams, class diagrams, state machines) and interactive spreadsheet tables.
-- **Studio Export Suite [Beta]:** Vector PDF export with custom margins and headers, styled Microsoft Word (`.docx`) export, and keyboard-driven slide presentation mode.
-- **Pricing:** Core local editor and BYOK AI are free forever. Pro tier ($8/month or $49 Lifetime Early-Bird) unlocks multi-device encrypted sync, delta revision history, and publication studio exports.
+## Core Built-In Capabilities
+- **Local-First & Offline Storage:** 100% offline persistence in browser IndexedDB, plus direct local `.md` folder editing (`Ctrl+O`) and batch `.md` export / bulk bundle sharing.
+- **Revision History & Line-by-Line Diffs:** Manual checkpoints and saved revisions with a toggleable `diff` / `raw` viewer and automatic Pre-Rollback Backups.
+- **Structured Metadata & Linking:** YAML Frontmatter cards (author, dates, tags, custom fields), built-in document templates, `/` slash commands, and `[[wiki-link]]` cross-note hover previews with unlinked mention detection.
+- **Technical Typesetting & Visuals:** Native KaTeX LaTeX math (`$...$` and `$$...$$`, currency-safe), Mermaid 11.x diagrams, syntax-highlighted code blocks, GFM footnotes & alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), and a WYSIWYG spreadsheet table editor with CSV paste.
+- **PDF & Publication Export Studio:** Live print preview with Light/Dark themes, 5 design presets (`editorial`, `technical`, `academic`, `corporate`, `minimalist`), 3 font families, 7 accent colors, A4/Letter sizing, margin presets, standalone cover page, auto TOC, running headers/footers, and watermarks—plus `.md`, `.html`, `.docx`, and slide presentation mode.
+- **Optional BYOK Gemini Co-Pilot (Mimo):** Connects directly to Google Gemini 3.x (`gemini-3.5-flash-lite`, `gemini-3.5-flash`, `gemini-3.8-flash`) with your own API key (zero markup), AST-anchored non-destructive diffs, global `StyleDNA` custom instructions, and 6 privacy syntaxes (`<private>`, `<secret>`, `||...||`, `<privateDetail>`, `:::private-detail`, `/privateDetail`) with local placeholder restoration.
+- **Pricing:** Core local editor, offline storage, and BYOK AI are free forever. Pro ($8/month or $6/month annual) and Early-Bird Lifetime ($49) unlock encrypted cloud sync, revision history, and studio exports.
 
 ## Key Links
-- [Application Landing Page](https://writermd.vercel.app/): Official studio homepage, live interactive markdown sandbox, and pricing details.
+- [WriterMD Homepage](https://writermd.vercel.app/): Studio overview, live interactive sandbox, and FAQ.
 - [Web Editor](https://writermd.vercel.app/editor): Distraction-free browser workspace.
-- [Changelog](https://writermd.vercel.app/changelog): Detailed release history and performance metrics.
-- [Full Documentation](https://writermd.vercel.app/llms-full.txt): Comprehensive technical specifications and architecture.
+- [Pricing](https://writermd.vercel.app/pricing): Free Forever & Early-Bird Lifetime tiers.
+- [Blog](https://writermd.vercel.app/blog): KaTeX, Mermaid, and local-first architecture guides.
+- [Changelog](https://writermd.vercel.app/changelog): Release history and performance metrics.
+- [Full Technical Spec](https://writermd.vercel.app/llms-full.txt): Detailed architecture and built-in capabilities.

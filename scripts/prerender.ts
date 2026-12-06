@@ -87,10 +87,12 @@ function buildHomeBody(): string {
   <section>
     <h2>Core Capabilities</h2>
     <ul>
-      <li><strong>100% Local-First Persistence:</strong> Draft and organize notes offline in browser IndexedDB or open local folders directly via the File System Access API (Ctrl+O).</li>
-      <li><strong>KaTeX &amp; Mermaid.js:</strong> Real-time mathematical formulas and architectural flowcharts without external plugins.</li>
-      <li><strong>Vector PDF &amp; Word Export:</strong> Export publication-ready PDF, Microsoft Word (.docx), HTML, and Markdown (.md) files directly in the browser.</li>
-      <li><strong>Optional BYOK Gemini Co-Pilot (Mimo):</strong> Bring your own Google Gemini API key for non-destructive AST section diffs with zero markup.</li>
+      <li><strong>100% Local-First Persistence:</strong> Draft and organize notes offline in browser IndexedDB or open local folders directly via the File System Access API (Ctrl+O), with batch .md export and bulk sharing.</li>
+      <li><strong>Revision History &amp; Diffs:</strong> Saved checkpoints with a line-by-line diff viewer and automatic Pre-Rollback Backups.</li>
+      <li><strong>Metadata, Templates &amp; Linking:</strong> YAML frontmatter cards, built-in templates, slash commands (/), and [[wiki-link]] cross-note hover previews.</li>
+      <li><strong>KaTeX &amp; Mermaid.js:</strong> Real-time mathematical formulas, Mermaid 11.x flowcharts, GFM footnotes, alert callouts, and interactive CSV-paste tables.</li>
+      <li><strong>PDF &amp; Word Export Studio:</strong> 5 design presets, A4/Letter layouts, cover pages, auto TOC, watermarks, Microsoft Word (.docx), HTML, and slide presentation mode.</li>
+      <li><strong>Optional BYOK Gemini Co-Pilot (Mimo):</strong> Bring your own Google Gemini API key for non-destructive AST section diffs, StyleDNA instructions, and 6 client-side privacy redaction syntaxes.</li>
     </ul>
   </section>
   <section>
