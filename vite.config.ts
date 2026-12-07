@@ -47,7 +47,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'logo.png', 'MD Writer logo.png'],
       manifest: {
         name: 'WriterMD — Offline-First Markdown Editor',

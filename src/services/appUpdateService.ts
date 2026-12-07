@@ -86,8 +86,8 @@ export const appUpdateService = {
   },
 
   /**
-   * Flushes any in-flight local notes, activates the waiting service worker,
-   * and refreshes the application seamlessly.
+   * Flushes any in-flight local notes, ensures the newest service worker is
+   * installed and activated, purges stale caches if needed, and reloads cleanly.
    */
   async applyAppUpdate(): Promise<void> {
     // 1. Notify open editors to flush unsaved text to Dexie
@@ -96,32 +96,93 @@ export const appUpdateService = {
     // Allow 80ms for synchronous IndexedDB transactions to queue
     await new Promise((resolve) => setTimeout(resolve, 80));
 
-    // Activate waiting SW if present, then reload immediately without waiting on autoUpdate no-op
-    if (swRegistration?.waiting) {
-      let reloaded = false;
-      const reloadOnce = () => {
-        if (reloaded) return;
-        reloaded = true;
-        window.location.reload();
-      };
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
-      }
-      swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-      setTimeout(reloadOnce, 350);
-      return;
-    }
-
-    if (updateSWFn) {
+    const cacheBustedReload = () => {
       try {
-        await updateSWFn(true);
-      } catch (err) {
-        console.warn('[AppUpdateService] SW update error, falling back to window.location.reload:', err);
+        const url = new URL(window.location.href);
+        url.searchParams.set('_u', String(Date.now()));
+        window.location.replace(url.toString());
+      } catch {
+        window.location.reload();
       }
+    };
+
+    const purgeOldCaches = async () => {
+      if (!('caches' in window)) return;
+      try {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((k) => k.includes('workbox') || k.includes('heavy-dynamic-chunks'))
+            .map((k) => caches.delete(k))
+        );
+      } catch {
+        // Ignore cache storage errors
+      }
+    };
+
+    try {
+      // 2. Ensure SW registration has checked for the latest sw.js
+      if (swRegistration && typeof swRegistration.update === 'function') {
+        await Promise.race([
+          swRegistration.update().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
+      }
+
+      // 3. If a new SW is currently installing, wait for it to finish installing
+      if (swRegistration?.installing) {
+        const installingWorker = swRegistration.installing;
+        await new Promise<void>((resolve) => {
+          const timeout = setTimeout(resolve, 6000);
+          const onStateChange = () => {
+            if (
+              installingWorker.state === 'installed' ||
+              installingWorker.state === 'activated' ||
+              installingWorker.state === 'redundant'
+            ) {
+              clearTimeout(timeout);
+              installingWorker.removeEventListener('statechange', onStateChange);
+              resolve();
+            }
+          };
+          installingWorker.addEventListener('statechange', onStateChange);
+        });
+      }
+
+      // 4. Activate waiting SW if present and wait for controllerchange before reloading
+      if (swRegistration?.waiting) {
+        let reloaded = false;
+        const reloadOnce = () => {
+          if (reloaded) return;
+          reloaded = true;
+          cacheBustedReload();
+        };
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+        }
+        swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+        setTimeout(reloadOnce, 1500);
+        return;
+      }
+
+      // 5. Try vite-plugin-pwa helper if available
+      if (updateSWFn) {
+        try {
+          await Promise.race([
+            updateSWFn(true),
+            new Promise((resolve) => setTimeout(resolve, 1500)),
+          ]);
+        } catch (err) {
+          console.warn('[AppUpdateService] SW update error, purging caches:', err);
+        }
+      }
+    } catch (err) {
+      console.warn('[AppUpdateService] Update lifecycle error:', err);
     }
 
-    // Always reload (vite-plugin-pwa registerType:'autoUpdate' makes updateSWFn a no-op)
-    window.location.reload();
+    // 6. Fallback: purge stale precache/chunk caches and force cache-busted navigation
+    await purgeOldCaches();
+    cacheBustedReload();
   },
 };

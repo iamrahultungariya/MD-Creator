@@ -15,6 +15,17 @@ import { requestPersistentStorage } from './services/vaultProtectionService';
 
 // Suppress benign browser extension runtime errors and Workbox offline/CSP font cache misses
 if (typeof window !== 'undefined') {
+  // Clean cache-busting query param added by appUpdateService after hard update reload
+  try {
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has('_u')) {
+      currentUrl.searchParams.delete('_u');
+      window.history.replaceState(null, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
+    }
+  } catch {
+    // Ignore URL parsing errors
+  }
+
   window.addEventListener('unhandledrejection', (event) => {
     const msg = event?.reason?.message || String(event?.reason || '');
     if (
