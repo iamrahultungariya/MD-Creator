@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import { fastCountWords } from '../utils/textCounters';
 import { queryClient } from '../lib/queryClient';
 import { markDocLocalOnly, removeDocLocalOnly } from '../stores/useCrossDeviceConflictStore';
+import { scheduleMirrorDocument } from '../services/vaultProtectionService';
 import { 
   compressText, 
   decompressText, 
@@ -66,12 +67,20 @@ export interface StoredImage {
   createdAt: number;
 }
 
+export interface SyncQueueEntry {
+  docId: string;
+  op: 'upsert' | 'delete';
+  updatedAt: number;
+  attempts: number;
+}
+
 // Database declaration extending Dexie
 export class MdWriterDB extends Dexie {
   documents!: EntityTable<DocumentMetadata, 'id'>;
   document_cache!: EntityTable<CachedContent, 'id'>;
   revisions!: EntityTable<DocumentRevision, 'id'>;
   images!: EntityTable<StoredImage, 'id'>;
+  sync_queue!: EntityTable<SyncQueueEntry, 'docId'>;
 
   constructor() {
     super('MdWriterDB');
@@ -95,6 +104,13 @@ export class MdWriterDB extends Dexie {
       document_cache: 'id, cachedAt',
       revisions: '++id, documentId, timestamp',
       images: 'id, name, createdAt'
+    });
+    this.version(5).stores({
+      documents: 'id, title, updatedAt, createdAt, isPinned, isFavorite, openCount, isDeleted, deletedAt, *tags',
+      document_cache: 'id, cachedAt',
+      revisions: '++id, documentId, timestamp',
+      images: 'id, name, createdAt',
+      sync_queue: 'docId, op, updatedAt'
     });
   }
 }
@@ -325,6 +341,10 @@ export async function saveDocument(
   });
 
   notifyDocumentStoreChanged(id, 'save');
+  scheduleMirrorDocument(id, title, content);
+  if (typeof navigator !== 'undefined' && !navigator.onLine && !isLocalOnly) {
+    void db.sync_queue.put({ docId: id, op: 'upsert', updatedAt: now, attempts: 0 }).catch(() => {});
+  }
 }
 
 /**

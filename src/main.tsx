@@ -10,6 +10,8 @@ import 'katex/dist/katex.min.css';
 import './index.css';
 import { registerSW } from 'virtual:pwa-register';
 import { appUpdateService } from './services/appUpdateService';
+import { scheduleIdleWarmup } from './services/offlineWarmupService';
+import { requestPersistentStorage } from './services/vaultProtectionService';
 
 // Suppress benign browser extension runtime errors and Workbox offline/CSP font cache misses
 if (typeof window !== 'undefined') {
@@ -45,7 +47,24 @@ if (typeof window !== 'undefined') {
     // Allow at most one reload every 60 seconds to strictly prevent infinite reload loops
     if (now - lastReload > 60000) {
       sessionStorage.setItem('md_writer_preload_reload', String(now));
-      window.location.reload();
+      // Purge stale runtime/precache entries before reloading so corrupted or evicted chunks don't loop
+      const clearStaleCaches =
+        'caches' in window
+          ? caches
+              .keys()
+              .then((keys) =>
+                Promise.all(
+                  keys
+                    .filter((k) => k.includes('workbox') || k.includes('heavy-dynamic-chunks'))
+                    .map((k) => caches.delete(k))
+                )
+              )
+              .catch(() => {})
+          : Promise.resolve();
+
+      clearStaleCaches.finally(() => {
+        window.location.reload();
+      });
     } else {
       console.warn('Vite preload error detected but reload throttled to prevent loop:', event);
     }
@@ -97,3 +116,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </React.StrictMode>
 );
+
+// Warm up heavy export/diagram chunks during idle time when on a fast, non-metered connection
+scheduleIdleWarmup();
+// Request persistent browser storage so IndexedDB is protected from automatic eviction
+void requestPersistentStorage();

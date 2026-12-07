@@ -17,6 +17,7 @@ import { SOFT_LIMIT_MB, SOFT_LIMIT_BYTES } from './StorageLimitRing';
 import { APP_VERSION } from '../../config/version';
 import { isSupabaseConfigured, deleteDocumentFromSupabase } from '../../lib/supabase';
 import { markTombstoneResolved } from '../../stores/useCrossDeviceConflictStore';
+import { getStoragePersistenceStatus, type StoragePersistenceStatus } from '../../services/vaultProtectionService';
 
 interface StorageDetailsModalProps {
   isOpen: boolean;
@@ -83,6 +84,12 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
   const [exportSuccess, setExportSuccess] = useState(false);
   const [isPurgingTrash, setIsPurgingTrash] = useState(false);
   const [trashPurgedSuccess, setTrashPurgedSuccess] = useState(false);
+  const [persistence, setPersistence] = useState<StoragePersistenceStatus>({ supported: false, persisted: false });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    getStoragePersistenceStatus().then(setPersistence);
+  }, [isOpen]);
 
   const fetchBreakdown = async () => {
     try {
@@ -633,6 +640,12 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
           {Boolean(breakdown.browserEstimateBytes && breakdown.browserEstimateBytes > breakdown.totalBytes) && (
             <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">
               Total browser origin footprint: {formatBytes(breakdown.browserEstimateBytes!)}
+            </div>
+          )}
+
+          {persistence.supported && (
+            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">
+              Browser persistence shield: {persistence.persisted ? 'Active (exempt from auto-eviction)' : 'Best-effort'}
             </div>
           )}
 

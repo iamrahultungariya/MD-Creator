@@ -5,14 +5,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 import fs from 'fs';
 
+const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
+const APP_VERSION: string = pkg.version || '2.3.0';
+
 function versionJsonPlugin(): Plugin {
   return {
     name: 'generate-version-json',
     buildStart() {
       try {
-        const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
         const versionData = {
-          version: pkg.version || '2.2.1',
+          version: APP_VERSION,
           builtAt: Date.now(),
         };
         const pubPath = path.resolve(__dirname, 'public/version.json');
@@ -46,7 +48,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'logo.png', 'MD Writer logo.png'],
+      includeAssets: ['favicon.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'logo.png', 'MD Writer logo.png'],
       manifest: {
         name: 'WriterMD — Offline-First Markdown Editor',
         short_name: 'WriterMD',
@@ -60,13 +62,19 @@ export default defineConfig({
         icons: [
           {
             src: '/logo.png',
-            sizes: '192x192 512x512',
+            sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
             src: '/logo.png',
-            sizes: '192x192 512x512',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: '/logo.png',
+            sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'
           }
@@ -77,6 +85,7 @@ export default defineConfig({
         enabled: false,
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,woff,ttf}'],
         globIgnores: [
           '**/vendor-mermaid*',
@@ -109,7 +118,7 @@ export default defineConfig({
             urlPattern: /.*(vendor-(mermaid|pdf|docx|genai|katex|codemirror-vim|codemirror-languages)|KaTeX_).*\.(js|woff2|woff|ttf)$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'heavy-dynamic-chunks',
+              cacheName: `heavy-dynamic-chunks-v${APP_VERSION}`,
               expiration: {
                 maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days

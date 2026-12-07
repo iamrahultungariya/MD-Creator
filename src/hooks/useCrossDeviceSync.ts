@@ -6,6 +6,7 @@ import {
   pullLatestCloudChanges,
 } from '../lib/supabase';
 import { notifyDocumentStoreChanged } from '../db';
+import { drainSyncQueue } from '../services/offlineSyncService';
 
 /**
  * Global Cross-Device & Multi-Tab Realtime Sync Engine.
@@ -23,8 +24,10 @@ export function useCrossDeviceSync() {
     // 1. Establish persistent Supabase Realtime WebSocket subscription
     const unsubscribeRealtime = subscribeToUserDocumentChanges(userId);
 
-    // 2. Perform initial background delta pull
-    pullLatestCloudChanges(true).catch(() => {});
+    // 2. Drain any queued offline edits first, then perform initial background delta pull
+    drainSyncQueue()
+      .then(() => pullLatestCloudChanges(true))
+      .catch(() => {});
 
     // 3. Foreground / Focus Synchronization (<500ms)
     const handleForeground = () => {
@@ -33,9 +36,11 @@ export function useCrossDeviceSync() {
       if (now - lastForegroundSyncRef.current < 1500) return;
       lastForegroundSyncRef.current = now;
 
-      pullLatestCloudChanges(true).catch((err) => {
-        console.warn('[useCrossDeviceSync] Foreground pull warning:', err);
-      });
+      drainSyncQueue()
+        .then(() => pullLatestCloudChanges(true))
+        .catch((err) => {
+          console.warn('[useCrossDeviceSync] Foreground pull warning:', err);
+        });
     };
 
     const handleVisibility = () => {
