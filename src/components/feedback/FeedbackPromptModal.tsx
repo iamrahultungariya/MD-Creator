@@ -160,7 +160,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
         next_feature: nextFeature || null,
         is_guest: !user,
         dwell_seconds: 30,
-        app_version: '2.3.0',
+        app_version: '3.1.0',
         platform: typeof navigator !== 'undefined' ? navigator.platform : 'Unknown'
       }
     };

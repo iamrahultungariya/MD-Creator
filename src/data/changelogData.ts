@@ -21,13 +21,54 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.1.0',
+    versionLabel: 'v3.1.0',
+    date: 'December 7, 2026',
+    title: 'Resilient PWA Architecture, Three-Layer Local Vault & Hybrid Offline Sync',
+    summary:
+      'v3.1.0 hardens WriterMD as a local-first progressive web app with cache-busting deployment safety, network-aware offline export warming, a three-layer data protection vault, and queued cloud synchronization.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Data Protection', value: '3-Layer Vault' },
+      { label: 'Offline Readiness', value: 'PDF / DOCX / Mermaid / KaTeX' },
+      { label: 'Sync Recovery', value: 'Auto-Drain Queue' },
+    ],
+    items: [
+      {
+        type: 'added',
+        title: 'Three-Layer Zero-Data-Loss Vault',
+        description:
+          'Combines Browser Persistent Storage Shield, debounced Local Disk Auto-Mirroring to real .md files via the File System Access API, and full portable JSON vault backup and restore including embedded images.',
+        badge: 'Storage',
+      },
+      {
+        type: 'performance',
+        title: 'Network-Aware Offline Export & Diagram Pack',
+        description:
+          'Warms KaTeX, Mermaid, jsPDF, and DOCX modules during browser idle time only on fast, non-Data-Saver connections, plus a manual Offline Pack control in Storage Preferences.',
+      },
+      {
+        type: 'added',
+        title: 'Persistent Offline Sync Queue & Graceful AI State',
+        description:
+          'Offline document edits coalesce in an IndexedDB sync_queue and automatically push to Supabase upon reconnect, while Mimo displays a clear offline status banner without failing requests.',
+      },
+      {
+        type: 'fixed',
+        title: 'Cache Hardening & Self-Healing Preload Recovery',
+        description:
+          'Adds strict no-cache headers for entrypoints, immutable asset caching, Workbox outdated cache cleanup, and automatic stale-cache purging on Vite preload errors.',
+      },
+    ],
+  },
+  {
     version: '3.0.0',
     versionLabel: 'v3.0.0',
     date: 'December 5, 2026',
     title: 'WriterMD 3.0 — Unified Brand, Cleaner Workspace & Refined Controls',
     summary:
       'Welcome to WriterMD v3.0.0. This major release unifies the WriterMD name across your entire writing space, introduces a calmer and more consistent interface, and refines how you organize, rename, and manage your notes.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Brand Identity', value: 'WriterMD' },
       { label: 'Interface Polish', value: 'Unified Controls' },
