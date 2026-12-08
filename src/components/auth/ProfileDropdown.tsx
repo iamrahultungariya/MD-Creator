@@ -1,11 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  Plus, 
   LogOut, 
   ChevronDown, 
   ShieldCheck,
-  FolderOpen,
   SlidersHorizontal,
   Database
 } from 'lucide-react';
@@ -16,7 +14,6 @@ import { useConfirm } from '../../stores/useConfirmStore';
 import { isCurrentUserAdmin } from '../../utils/adminAuth';
 import { AvatarPickerModal } from './AvatarPickerModal';
 import { usePreferencesStore } from '../../stores/usePreferencesStore';
-import { CreateDocumentModal } from '../document/CreateDocumentModal';
 import { useWorkspaceStorage, SOFT_LIMIT_MB } from '../common/StorageLimitRing';
 import { StorageDetailsModal } from '../common/StorageDetailsModal';
 
@@ -25,7 +22,6 @@ export const ProfileDropdown: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isStorageModalOpen, setIsStorageModalOpen] = useState(false);
   const storage = useWorkspaceStorage();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -54,11 +50,6 @@ export const ProfileDropdown: React.FC = () => {
 
   if (!user) return null;
 
-  const handleCreateNew = () => {
-    setIsOpen(false);
-    setIsCreateModalOpen(true);
-  };
-
   const handleSignOut = async () => {
     setIsOpen(false);
     const ok = await confirm({
@@ -81,12 +72,12 @@ export const ProfileDropdown: React.FC = () => {
       {/* Profile Trigger Button in Navbar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors duration-150 cursor-pointer border border-neutral-200/80 dark:border-neutral-700 select-none group"
+        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors duration-150 cursor-pointer border border-neutral-200/80 dark:border-neutral-700 select-none group"
       >
         <img
           src={user.avatarUrl}
           alt={user.displayName}
-          className="w-7 h-7 rounded-full object-cover ring-1 ring-neutral-300 dark:ring-neutral-600"
+          className="w-7 h-7 rounded-md object-cover ring-1 ring-neutral-300 dark:ring-neutral-600"
         />
         <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 max-w-[100px] truncate hidden sm:inline">
           {user.displayName}
@@ -153,25 +144,6 @@ export const ProfileDropdown: React.FC = () => {
 
           {/* Navigation Links - Unified Monochrome Aesthetic */}
           <div className="space-y-0.5 text-xs text-neutral-700 dark:text-neutral-300">
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                navigate('/documents');
-              }}
-              className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center gap-2.5 transition-colors cursor-pointer group"
-            >
-              <FolderOpen className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
-              <span>My Documents</span>
-            </button>
-
-            <button
-              onClick={handleCreateNew}
-              className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center gap-2.5 transition-colors cursor-pointer group"
-            >
-              <Plus className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
-              <span>New Document</span>
-            </button>
-
             {!isUserPro(user) && (
               <button
                 onClick={() => {
@@ -280,12 +252,6 @@ export const ProfileDropdown: React.FC = () => {
       <AvatarPickerModal 
         isOpen={isAvatarModalOpen} 
         onClose={() => setIsAvatarModalOpen(false)} 
-      />
-
-      {/* New Document & Note Creation Flow Modal */}
-      <CreateDocumentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
       />
     </div>
   );

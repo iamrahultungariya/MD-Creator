@@ -23,7 +23,6 @@ import { useStyleDnaStore } from '../../stores/useStyleDnaStore';
 import { StyleTone, StyleFormatting } from '../../types/styleDnaTypes';
 import { MimoAvatar } from '../MimoAvatar';
 import { validateGeminiApiKey, fetchLiveGeminiHealthAndQuota } from '../../services/mimoGeminiService';
-import { usePreferencesStore } from '../../../../stores/usePreferencesStore';
 
 interface MimoSettingsPopoverProps {
   isOpen: boolean;
@@ -640,17 +639,6 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
               </div>
             )}
 
-          {/* Quick link to Preferences AI settings */}
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              usePreferencesStore.getState().openPreferences('ai');
-            }}
-            className="w-full h-8 px-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/80 hover:bg-neutral-200/70 dark:bg-neutral-800/70 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <span>Open All AI &amp; Model Preferences (Ctrl+,)</span>
-          </button>
         </div>
       )}
 

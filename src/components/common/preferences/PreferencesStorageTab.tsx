@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Database, Download, CheckCircle2, WifiOff, RefreshCw, ShieldCheck, FolderSync, Upload } from 'lucide-react';
+import { Download, CheckCircle2, RefreshCw, ShieldCheck, FolderSync, Upload } from 'lucide-react';
 import { usePreferencesStore } from '../../../stores/usePreferencesStore';
 import { StorageLimitRing } from '../StorageLimitRing';
 import { isOfflinePackReady, warmOfflinePack } from '../../../services/offlineWarmupService';
@@ -25,7 +25,7 @@ interface PreferencesStorageTabProps {
 }
 
 export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ docCount }) => {
-  const { resetPreferences } = usePreferencesStore();
+  const resetPreferences = usePreferencesStore((s) => s.resetPreferences);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
   const [resetConfirm, setResetConfirm] = useState(false);
@@ -43,19 +43,32 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
 
   useEffect(() => {
     let mounted = true;
-    isOfflinePackReady().then((ready) => {
-      if (mounted) setOfflinePackReady(ready);
-    });
-    getStoragePersistenceStatus().then((status) => {
-      if (mounted) setPersistence(status);
-    });
-    if (isFileSystemAccessSupported()) {
-      getStoredDirectoryHandle().then((handle) => {
-        if (mounted && handle) setMirrorFolderName(handle.name);
+    const runChecks = () => {
+      isOfflinePackReady().then((ready) => {
+        if (mounted) setOfflinePackReady(ready);
       });
+      getStoragePersistenceStatus().then((status) => {
+        if (mounted) setPersistence(status);
+      });
+      if (isFileSystemAccessSupported()) {
+        getStoredDirectoryHandle().then((handle) => {
+          if (mounted && handle) setMirrorFolderName(handle.name);
+        });
+      }
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(runChecks, { timeout: 250 });
+      return () => {
+        mounted = false;
+        window.cancelIdleCallback(idleId);
+      };
     }
+
+    const timer = setTimeout(runChecks, 0);
     return () => {
       mounted = false;
+      clearTimeout(timer);
     };
   }, []);
 
@@ -139,7 +152,6 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
     }
   };
 
-  // Handle Export Complete Vault Backup (metadata + full markdown content + images)
   const handleExportAll = async () => {
     setIsExporting(true);
     try {
@@ -167,252 +179,240 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
   };
 
   return (
-    <div className="space-y-3.5">
-      {/* 300 MB Workspace Storage Limit Ring Card */}
+    <div className="space-y-4">
+      {/* 300 MB Workspace Storage Limit Ring */}
       <StorageLimitRing variant="card" />
 
-      {/* Local Storage Card */}
-      <div className="p-4 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Database className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-            <span className="font-semibold text-neutral-900 dark:text-white">
-              Offline Local Storage
-            </span>
-          </div>
-          <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-            {docCount} Document{docCount !== 1 ? 's' : ''}
-          </span>
-        </div>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-          Your writing is stored 100% locally and privately on this device. No tracking, no external storage leaks.
-        </p>
-
-        <div className="pt-1.5 flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleExportAll}
-            disabled={isExporting}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors duration-150 shadow-xs cursor-pointer disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{isExporting ? 'Exporting...' : 'Export Full Vault (JSON)'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => restoreInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Restore Vault</span>
-          </button>
-          <input
-            ref={restoreInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleRestoreFileChange}
-            className="hidden"
-          />
-
-          {exportSuccess && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Downloaded!</span>
-            </span>
-          )}
-
-          {restoreStatusMsg && (
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              {restoreStatusMsg}
-            </span>
-          )}
-        </div>
-
-        {persistence.supported && (
-          <div className="pt-2 border-t border-neutral-200/60 dark:border-neutral-800 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-400">
-              <ShieldCheck className={`w-3.5 h-3.5 ${persistence.persisted ? 'text-emerald-500' : 'text-amber-500'}`} />
-              <span>
-                Browser Persistence:{' '}
-                <strong className="text-neutral-800 dark:text-neutral-200">
-                  {persistence.persisted ? 'Protected (No Auto-Eviction)' : 'Best-Effort'}
-                </strong>
-              </span>
-            </div>
-            {!persistence.persisted && (
-              <button
-                type="button"
-                onClick={handleRequestPersistence}
-                className="px-2 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer"
-              >
-                Enable Shield
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Local Disk Auto-Mirror Vault Card (Chromium File System Access API) */}
-      {isFileSystemAccessSupported() && (
-        <div className="p-4 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 space-y-2.5 text-xs">
+      {/* Flat Scannable Rows */}
+      <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)] text-xs">
+        {/* Offline Local Storage & Vault Backup */}
+        <div className="py-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <FolderSync className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-              <span className="font-semibold text-neutral-900 dark:text-white">
-                Local Disk Mirror Vault
-              </span>
-            </div>
-            <span
-              className={`px-2 py-0.5 rounded-md font-mono text-[11px] ${
-                mirrorFolderName
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
-              }`}
-            >
-              {mirrorFolderName ? mirrorFolderName : 'Not Linked'}
+            <span className="font-semibold text-[var(--text)]">Offline Local Vault</span>
+            <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--elevated)] text-[var(--text-secondary)] border border-[var(--border)]">
+              {docCount} Document{docCount !== 1 ? 's' : ''}
             </span>
           </div>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-            Auto-mirrors notes as real <code className="font-mono">.md</code> files to a folder on your drive so your writing survives even if browser cookies or site data are wiped.
+          <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+            Your writing is stored 100% locally on this device. Export a full JSON snapshot or restore anytime.
           </p>
 
           <div className="pt-1 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleLinkMirrorFolder}
-              disabled={isSyncingMirror}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+              onClick={handleExportAll}
+              disabled={isExporting}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--text)] text-[var(--surface)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
             >
-              <FolderSync className={`w-3.5 h-3.5 ${isSyncingMirror ? 'animate-spin' : ''}`} />
-              <span>{mirrorFolderName ? 'Change Folder' : 'Link Backup Folder'}</span>
+              <Download className="w-3.5 h-3.5" />
+              <span>{isExporting ? 'Exporting...' : 'Export Vault (JSON)'}</span>
             </button>
 
-            {mirrorFolderName && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleSyncMirrorNow}
-                  disabled={isSyncingMirror}
-                  className="px-2.5 py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-medium cursor-pointer disabled:opacity-50"
-                >
-                  {isSyncingMirror ? 'Syncing...' : 'Sync All Now'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleToggleAutoMirror}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${
-                    autoMirror
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                      : 'border-neutral-200/80 dark:border-neutral-700 text-neutral-500'
-                  }`}
-                >
-                  Auto-Mirror: {autoMirror ? 'ON' : 'OFF'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleUnlinkMirror}
-                  className="px-2 py-1.5 text-[11px] text-neutral-500 hover:text-rose-600 cursor-pointer"
-                >
-                  Unlink
-                </button>
-              </>
+            <button
+              type="button"
+              onClick={() => restoreInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] font-medium text-xs transition-colors cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Restore Vault</span>
+            </button>
+            <input
+              ref={restoreInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleRestoreFileChange}
+              className="hidden"
+            />
+
+            {exportSuccess && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Downloaded</span>
+              </span>
             )}
 
-            {mirrorStatusMsg && (
+            {restoreStatusMsg && (
               <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                {mirrorStatusMsg}
+                {restoreStatusMsg}
               </span>
             )}
           </div>
-        </div>
-      )}
 
-      {/* Offline Export & Diagram Pack Card */}
-      <div className="p-4 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <WifiOff className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-            <span className="font-semibold text-neutral-900 dark:text-white">
-              Offline Export & Diagram Pack
-            </span>
-          </div>
-          <span
-            className={`px-2 py-0.5 rounded-md font-mono text-[11px] ${
-              offlinePackReady
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                : 'bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
-            }`}
-          >
-            {isWarmingPack && warmupProgress
-              ? `Caching ${warmupProgress.loaded}/${warmupProgress.total}`
-              : offlinePackReady
-                ? 'Ready'
-                : 'Not Cached'}
-          </span>
-        </div>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-          Caches KaTeX math, Mermaid diagrams, and PDF/DOCX exporters (~4.5 MB) locally so every feature works without internet.
-        </p>
-
-        <div className="pt-1 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => handleDownloadOfflinePack(offlinePackReady)}
-            disabled={isWarmingPack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isWarmingPack ? 'animate-spin' : ''}`} />
-            <span>
-              {isWarmingPack
-                ? 'Downloading...'
-                : offlinePackReady
-                  ? 'Refresh Offline Pack'
-                  : 'Download Offline Pack'}
-            </span>
-          </button>
-
-          {warmupError && (
-            <span className="text-[11px] text-amber-600 dark:text-amber-400">{warmupError}</span>
+          {persistence.supported && (
+            <div className="pt-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+                <ShieldCheck className={`w-3.5 h-3.5 ${persistence.persisted ? 'text-emerald-500' : 'text-amber-500'}`} />
+                <span>
+                  Browser Persistence:{' '}
+                  <strong className="text-[var(--text)]">
+                    {persistence.persisted ? 'Protected' : 'Best-Effort'}
+                  </strong>
+                </span>
+              </div>
+              {!persistence.persisted && (
+                <button
+                  type="button"
+                  onClick={handleRequestPersistence}
+                  className="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--elevated)] text-[11px] font-medium text-[var(--text)] cursor-pointer"
+                >
+                  Enable Shield
+                </button>
+              )}
+            </div>
           )}
         </div>
-      </div>
 
-      {/* Reset Defaults Card */}
-      <div className="p-4 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 flex items-center justify-between text-xs">
-        <div>
-          <span className="font-semibold text-neutral-900 dark:text-white">Reset Editor Preferences</span>
-          <p className="text-[10px] text-neutral-500">Restore typography, size, and line height to default settings</p>
-        </div>
-        {resetConfirm ? (
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                resetPreferences();
-                setResetConfirm(false);
-              }}
-              className="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 cursor-pointer"
-            >
-              Confirm
-            </button>
-            <button
-              type="button"
-              onClick={() => setResetConfirm(false)}
-              className="px-2 py-1 rounded-md text-neutral-500 hover:text-neutral-900 dark:hover:text-white text-[11px] cursor-pointer"
-            >
-              Cancel
-            </button>
+        {/* Local Disk Auto-Mirror Vault (Chromium File System Access API) */}
+        {isFileSystemAccessSupported() && (
+          <div className="py-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-[var(--text)]">Local Disk Mirror Vault</span>
+              <span
+                className={`px-2 py-0.5 rounded-md font-mono text-[11px] border ${
+                  mirrorFolderName
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--muted)]'
+                }`}
+              >
+                {mirrorFolderName ? mirrorFolderName : 'Not Linked'}
+              </span>
+            </div>
+            <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+              Auto-mirrors notes as <code className="font-mono">.md</code> files to a folder on your drive.
+            </p>
+
+            <div className="pt-1 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLinkMirrorFolder}
+                disabled={isSyncingMirror}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <FolderSync className={`w-3.5 h-3.5 ${isSyncingMirror ? 'animate-spin' : ''}`} />
+                <span>{mirrorFolderName ? 'Change Folder' : 'Link Backup Folder'}</span>
+              </button>
+
+              {mirrorFolderName && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleSyncMirrorNow}
+                    disabled={isSyncingMirror}
+                    className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text-secondary)] text-xs font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    {isSyncingMirror ? 'Syncing...' : 'Sync All Now'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleAutoMirror}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${
+                      autoMirror
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                        : 'border-[var(--border)] text-[var(--muted)]'
+                    }`}
+                  >
+                    Auto-Mirror: {autoMirror ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleUnlinkMirror}
+                    className="px-2 py-1.5 text-[11px] text-[var(--muted)] hover:text-rose-600 cursor-pointer"
+                  >
+                    Unlink
+                  </button>
+                </>
+              )}
+
+              {mirrorStatusMsg && (
+                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                  {mirrorStatusMsg}
+                </span>
+              )}
+            </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setResetConfirm(true)}
-            className="px-3 py-1.5 rounded-md border border-neutral-200/80 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-medium transition-colors cursor-pointer"
-          >
-            Reset Defaults
-          </button>
         )}
+
+        {/* Offline Export & Diagram Pack */}
+        <div className="py-3.5 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-[var(--text)]">Offline Export &amp; Diagram Pack</span>
+            <span
+              className={`px-2 py-0.5 rounded-md font-mono text-[11px] border ${
+                offlinePackReady
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--muted)]'
+              }`}
+            >
+              {isWarmingPack && warmupProgress
+                ? `Caching ${warmupProgress.loaded}/${warmupProgress.total}`
+                : offlinePackReady
+                  ? 'Ready'
+                  : 'Not Cached'}
+            </span>
+          </div>
+          <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+            Caches KaTeX math, Mermaid diagrams, and PDF/DOCX exporters (~4.5 MB) locally for offline use.
+          </p>
+
+          <div className="pt-1 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleDownloadOfflinePack(offlinePackReady)}
+              disabled={isWarmingPack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isWarmingPack ? 'animate-spin' : ''}`} />
+              <span>
+                {isWarmingPack
+                  ? 'Downloading...'
+                  : offlinePackReady
+                    ? 'Refresh Offline Pack'
+                    : 'Download Offline Pack'}
+              </span>
+            </button>
+
+            {warmupError && (
+              <span className="text-[11px] text-amber-600 dark:text-amber-400">{warmupError}</span>
+            )}
+          </div>
+        </div>
+
+        {/* Reset Defaults */}
+        <div className="py-3.5 flex items-center justify-between gap-3">
+          <div>
+            <span className="font-semibold text-[var(--text)]">Reset Editor Preferences</span>
+            <p className="text-[11px] text-[var(--muted)]">Restore typography, size, and line height to defaults</p>
+          </div>
+          {resetConfirm ? (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  resetPreferences();
+                  setResetConfirm(false);
+                }}
+                className="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 cursor-pointer"
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                onClick={() => setResetConfirm(false)}
+                className="px-2 py-1 rounded-md text-[var(--muted)] hover:text-[var(--text)] text-[11px] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setResetConfirm(true)}
+              className="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] text-xs font-medium transition-colors cursor-pointer shrink-0"
+            >
+              Reset Defaults
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -7,53 +7,52 @@ import {
 } from '../../../stores/usePreferencesStore';
 import { ToggleSwitch } from './ToggleSwitch';
 
+const FONT_OPTIONS: { id: EditorFontFamily; label: string; desc: string }[] = [
+  { id: 'Geist Mono', label: 'Geist Mono', desc: 'Modern geometric monospace' },
+  { id: 'JetBrains Mono', label: 'JetBrains Mono', desc: 'High-legibility code font' },
+  { id: 'Consolas', label: 'Consolas', desc: 'Classic programming font' },
+  { id: 'monospace', label: 'System Mono', desc: 'Native OS monospace stack' },
+];
+
+const FONT_SIZE_OPTIONS = [13, 14, 15, 16, 18];
+
+const LINE_HEIGHT_OPTIONS: { id: EditorLineHeight; label: string }[] = [
+  { id: 'compact', label: 'Compact' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'relaxed', label: 'Relaxed' },
+];
+
 export const PreferencesEditorTab: React.FC = () => {
-  const {
-    fontFamily,
-    setFontFamily,
-    fontSize,
-    setFontSize,
-    lineHeight,
-    setLineHeight,
-    wordWrap,
-    setWordWrap,
-    tabSize,
-    setTabSize,
-    lineNumbers,
-    setLineNumbers,
-    autoCloseBrackets,
-    setAutoCloseBrackets,
-    typewriterMode,
-    setTypewriterMode,
-    focusMode,
-    setFocusMode,
-    keymapMode,
-    setKeymapMode,
-  } = usePreferencesStore();
-
-  const fontOptions: { id: EditorFontFamily; label: string; desc: string }[] = [
-    { id: 'Geist Mono', label: 'Geist Mono', desc: 'Modern geometric monospace' },
-    { id: 'JetBrains Mono', label: 'JetBrains Mono', desc: 'High-legibility code font' },
-    { id: 'Consolas', label: 'Consolas', desc: 'Classic programming font' },
-    { id: 'monospace', label: 'System Mono', desc: 'Native OS monospace stack' },
-  ];
-
-  const fontSizeOptions = [13, 14, 15, 16, 18];
-  const lineHeightOptions: { id: EditorLineHeight; label: string; value: string }[] = [
-    { id: 'compact', label: 'Compact', value: '1.4' },
-    { id: 'normal', label: 'Normal', value: '1.6' },
-    { id: 'relaxed', label: 'Relaxed', value: '1.8' },
-  ];
+  const fontFamily = usePreferencesStore((s) => s.fontFamily);
+  const setFontFamily = usePreferencesStore((s) => s.setFontFamily);
+  const fontSize = usePreferencesStore((s) => s.fontSize);
+  const setFontSize = usePreferencesStore((s) => s.setFontSize);
+  const lineHeight = usePreferencesStore((s) => s.lineHeight);
+  const setLineHeight = usePreferencesStore((s) => s.setLineHeight);
+  const wordWrap = usePreferencesStore((s) => s.wordWrap);
+  const setWordWrap = usePreferencesStore((s) => s.setWordWrap);
+  const tabSize = usePreferencesStore((s) => s.tabSize);
+  const setTabSize = usePreferencesStore((s) => s.setTabSize);
+  const lineNumbers = usePreferencesStore((s) => s.lineNumbers);
+  const setLineNumbers = usePreferencesStore((s) => s.setLineNumbers);
+  const autoCloseBrackets = usePreferencesStore((s) => s.autoCloseBrackets);
+  const setAutoCloseBrackets = usePreferencesStore((s) => s.setAutoCloseBrackets);
+  const typewriterMode = usePreferencesStore((s) => s.typewriterMode);
+  const setTypewriterMode = usePreferencesStore((s) => s.setTypewriterMode);
+  const focusMode = usePreferencesStore((s) => s.focusMode);
+  const setFocusMode = usePreferencesStore((s) => s.setFocusMode);
+  const keymapMode = usePreferencesStore((s) => s.keymapMode);
+  const setKeymapMode = usePreferencesStore((s) => s.setKeymapMode);
 
   return (
-    <div className="space-y-4">
-      {/* 1. Font Family Selection */}
+    <div className="space-y-5">
+      {/* 1. Monospace Font Grid */}
       <div>
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block mb-2">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
           Editor Monospace Font
-        </label>
+        </div>
         <div className="grid grid-cols-2 gap-2">
-          {fontOptions.map((f) => {
+          {FONT_OPTIONS.map((f) => {
             const isSelected = fontFamily === f.id;
             return (
               <button
@@ -62,17 +61,17 @@ export const PreferencesEditorTab: React.FC = () => {
                 onClick={() => setFontFamily(f.id)}
                 className={`p-2.5 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
                   isSelected
-                    ? 'border-[#8257F5] bg-[#8257F5]/5 dark:bg-[#8257F5]/10 text-neutral-950 dark:text-white shadow-xs ring-1 ring-[#8257F5]/30'
-                    : 'border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 text-neutral-600 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700'
+                    ? 'border-[#8257F5] bg-[#8257F5]/8 text-[var(--text)] ring-1 ring-[#8257F5]/25'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-xs tracking-tight text-neutral-900 dark:text-white">
+                  <span className="font-semibold text-xs tracking-tight text-[var(--text)]">
                     {f.label}
                   </span>
                   {isSelected && <Check className="w-3.5 h-3.5 text-[#8257F5]" />}
                 </div>
-                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 mt-0.5 block truncate">
+                <span className="text-[11px] text-[var(--muted)] mt-0.5 block truncate">
                   {f.desc}
                 </span>
               </button>
@@ -81,24 +80,24 @@ export const PreferencesEditorTab: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Type Size & Line Height & Tab Size */}
-      <div className="p-3.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 space-y-3">
+      {/* 2. Flat Scannable Typography & Behavior Rows */}
+      <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)] text-xs">
         {/* Font Size */}
-        <div className="flex items-center justify-between gap-3 text-xs">
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">Font Size</span>
-            <p className="text-[10px] text-neutral-500">Current: {fontSize}px</p>
+            <span className="font-medium text-[var(--text)]">Font Size</span>
+            <p className="text-[11px] text-[var(--muted)] font-mono">{fontSize}px</p>
           </div>
-          <div className="flex items-center gap-1 p-0.5 rounded-md bg-neutral-200/60 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80">
-            {fontSizeOptions.map((sz) => (
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--elevated)] border border-[var(--border)]">
+            {FONT_SIZE_OPTIONS.map((sz) => (
               <button
                 key={sz}
                 type="button"
                 onClick={() => setFontSize(sz)}
-                className={`px-2 py-1 rounded text-xs font-mono font-medium transition-colors duration-150 cursor-pointer ${
+                className={`px-2 py-1 rounded-md text-xs font-mono transition-colors duration-150 cursor-pointer ${
                   fontSize === sz
-                    ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-bold shadow-xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                    ? 'bg-[var(--surface)] text-[var(--text)] font-semibold shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {sz}
@@ -107,22 +106,22 @@ export const PreferencesEditorTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Line Height */}
-        <div className="flex items-center justify-between gap-3 text-xs pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        {/* Line Spacing */}
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">Line Spacing</span>
-            <p className="text-[10px] text-neutral-500">Vertical reading cadence</p>
+            <span className="font-medium text-[var(--text)]">Line Spacing</span>
+            <p className="text-[11px] text-[var(--muted)]">Vertical reading cadence</p>
           </div>
-          <div className="flex items-center gap-1 p-0.5 rounded-md bg-neutral-200/60 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80">
-            {lineHeightOptions.map((lh) => (
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--elevated)] border border-[var(--border)]">
+            {LINE_HEIGHT_OPTIONS.map((lh) => (
               <button
                 key={lh.id}
                 type="button"
                 onClick={() => setLineHeight(lh.id)}
-                className={`px-2 py-1 rounded text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   lineHeight === lh.id
-                    ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-bold shadow-xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                    ? 'bg-[var(--surface)] text-[var(--text)] font-semibold shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {lh.label}
@@ -132,21 +131,21 @@ export const PreferencesEditorTab: React.FC = () => {
         </div>
 
         {/* Tab Width */}
-        <div className="flex items-center justify-between gap-3 text-xs pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">Tab Indentation</span>
-            <p className="text-[10px] text-neutral-500">Spaces per tab key</p>
+            <span className="font-medium text-[var(--text)]">Tab Indentation</span>
+            <p className="text-[11px] text-[var(--muted)]">Spaces per tab key</p>
           </div>
-          <div className="flex items-center gap-1 p-0.5 rounded-md bg-neutral-200/60 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80">
-            {[2, 4].map((sz) => (
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--elevated)] border border-[var(--border)]">
+            {([2, 4] as const).map((sz) => (
               <button
                 key={sz}
                 type="button"
-                onClick={() => setTabSize(sz as 2 | 4)}
-                className={`px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors duration-150 cursor-pointer ${
+                onClick={() => setTabSize(sz)}
+                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors duration-150 cursor-pointer ${
                   tabSize === sz
-                    ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-bold shadow-xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                    ? 'bg-[var(--surface)] text-[var(--text)] font-semibold shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {sz} spaces
@@ -155,20 +154,20 @@ export const PreferencesEditorTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Keymap Mode: Standard vs Vim */}
-        <div className="flex items-center justify-between gap-3 text-xs pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        {/* Keymap Mode */}
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">Editor Keybindings</span>
-            <p className="text-[10px] text-neutral-500">Standard shortcuts vs modal Vim editing</p>
+            <span className="font-medium text-[var(--text)]">Editor Keybindings</span>
+            <p className="text-[11px] text-[var(--muted)]">Standard shortcuts or modal Vim</p>
           </div>
-          <div className="flex items-center gap-1 p-0.5 rounded-md bg-neutral-200/60 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--elevated)] border border-[var(--border)]">
             <button
               type="button"
               onClick={() => setKeymapMode('default')}
-              className={`px-3 py-1 rounded text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
                 keymapMode === 'default'
-                  ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white font-bold shadow-xs'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                  ? 'bg-[var(--surface)] text-[var(--text)] font-semibold shadow-2xs'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
               }`}
             >
               Standard
@@ -176,66 +175,64 @@ export const PreferencesEditorTab: React.FC = () => {
             <button
               type="button"
               onClick={() => setKeymapMode('vim')}
-              className={`px-3 py-1 rounded text-xs font-mono font-medium transition-colors duration-150 cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors duration-150 cursor-pointer ${
                 keymapMode === 'vim'
-                  ? 'bg-white dark:bg-neutral-900 text-brand-600 dark:text-brand-400 font-bold shadow-xs'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                  ? 'bg-[var(--surface)] text-[#8257F5] font-semibold shadow-2xs'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
               }`}
             >
-              Vim Mode
+              Vim
             </button>
           </div>
         </div>
-      </div>
 
-      {/* 3. Editor Toggles */}
-      <div className="p-3.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 space-y-3 text-xs">
-        <div className="flex items-center justify-between">
+        {/* Toggles */}
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-900 dark:text-white">Word Wrap</span>
-            <p className="text-[10px] text-neutral-500">Wrap long lines to fit the editor pane width</p>
+            <span className="font-medium text-[var(--text)]">Word Wrap</span>
+            <p className="text-[11px] text-[var(--muted)]">Wrap long lines to fit the editor pane</p>
           </div>
           <ToggleSwitch checked={wordWrap} onChange={setWordWrap} />
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-900 dark:text-white">Gutter Line Numbers</span>
-            <p className="text-[10px] text-neutral-500">Display discreet line numbering on the left margin</p>
+            <span className="font-medium text-[var(--text)]">Gutter Line Numbers</span>
+            <p className="text-[11px] text-[var(--muted)]">Display line numbers on the left margin</p>
           </div>
           <ToggleSwitch checked={lineNumbers} onChange={setLineNumbers} />
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-900 dark:text-white">Auto-Close Brackets &amp; Quotes</span>
-            <p className="text-[10px] text-neutral-500">Automatically pair (), [], {}, &quot;&quot;, and ``</p>
+            <span className="font-medium text-[var(--text)]">Auto-Close Brackets &amp; Quotes</span>
+            <p className="text-[11px] text-[var(--muted)]">Pair (), [], {}, &quot;&quot;, and `` automatically</p>
           </div>
           <ToggleSwitch checked={autoCloseBrackets} onChange={setAutoCloseBrackets} />
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-900 dark:text-white">Typewriter Centering</span>
-            <p className="text-[10px] text-neutral-500">Keep the active writing line centered on the screen</p>
+            <span className="font-medium text-[var(--text)]">Typewriter Centering</span>
+            <p className="text-[11px] text-[var(--muted)]">Keep the active line centered vertically</p>
           </div>
           <ToggleSwitch checked={typewriterMode} onChange={setTypewriterMode} />
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        <div className="flex items-center justify-between gap-3 py-3">
           <div>
-            <span className="font-medium text-neutral-900 dark:text-white">Paragraph Focus Mode</span>
-            <p className="text-[10px] text-neutral-500">Dim surrounding text to isolate the current paragraph</p>
+            <span className="font-medium text-[var(--text)]">Paragraph Focus Mode</span>
+            <p className="text-[11px] text-[var(--muted)]">Dim surrounding text to isolate the current paragraph</p>
           </div>
           <ToggleSwitch checked={focusMode} onChange={setFocusMode} />
         </div>
       </div>
 
-      {/* 4. Live Specimen Card */}
-      <div className="p-3 rounded-lg bg-neutral-100/70 dark:bg-neutral-900/60 border border-neutral-200/70 dark:border-neutral-800 text-xs">
-        <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-neutral-200/50 dark:border-neutral-800/50 text-[10px] text-neutral-400 font-mono">
+      {/* 3. Live Specimen */}
+      <div className="p-3.5 rounded-lg bg-[var(--elevated)] border border-[var(--border)] text-xs">
+        <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-[var(--border-subtle)] text-[10px] text-[var(--muted)] font-mono">
           <span>PREVIEW // {fontFamily}</span>
-          <span>{fontSize}px • {lineHeight}</span>
+          <span>{fontSize}px · {lineHeight}</span>
         </div>
         <div
           style={{
@@ -243,10 +240,10 @@ export const PreferencesEditorTab: React.FC = () => {
             fontSize: `${fontSize}px`,
             lineHeight: lineHeight === 'compact' ? '1.4' : lineHeight === 'relaxed' ? '1.8' : '1.6',
           }}
-          className="text-neutral-800 dark:text-neutral-200 select-none"
+          className="text-[var(--text)] select-none"
         >
-          <span className="text-[#8257F5] dark:text-[#9E7EFF] font-bold"># Focus &amp; Simplicity</span>
-          <p className="text-neutral-600 dark:text-neutral-400 mt-1">
+          <span className="text-[#8257F5] font-semibold"># Focus &amp; Simplicity</span>
+          <p className="text-[var(--text-secondary)] mt-1">
             A distraction-free writing environment built for clarity and speed.
           </p>
         </div>
