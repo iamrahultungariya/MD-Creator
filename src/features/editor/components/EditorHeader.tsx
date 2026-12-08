@@ -14,6 +14,7 @@ import {
   Check,
   Cloud,
   CloudOff,
+  HardDrive,
 } from 'lucide-react';
 import { ViewMode } from '../types';
 import { DocumentMetadata, setDocumentLocalOnly } from '../../../db';
@@ -82,7 +83,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   title: _title,
   setTitle: _setTitle,
   content: _content,
-  isSaved: _isSaved,
+  isSaved,
   isSaving,
   isOffline = false,
   executeSave: _executeSave,
@@ -193,26 +194,44 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
 
           <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 shrink-0" />
 
-          {/* Compact Status Indicator (Green = Cloud Synced/Saved, Orange = Local) */}
+          {/* Compact 3-State Status Indicator: Cloud (Green), Local Saved (Green), Unsaved/Saving (Orange) */}
           {user?.id && !docMetadata?.isLocalOnly ? (
             <button
               type="button"
               onClick={handleToggleLocalOnly}
-              className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors font-sans cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
-              title={`Green: Saved & Cloud Synced (${user.email}) • Click to switch to Local Only`}
-              aria-label="Saved and cloud synced"
+              className={`h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold transition-colors font-sans cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 border ${
+                isSaving || !isSaved
+                  ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/20'
+                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/20'
+              }`}
+              title={
+                isSaving || !isSaved
+                  ? `Saving & syncing to cloud (${user.email})...`
+                  : `Cloud Synced (${user.email}) • Click to switch to Local Only`
+              }
+              aria-label={isSaving || !isSaved ? 'Syncing to cloud' : 'Cloud synced'}
             >
-              <span className={`w-2 h-2 rounded-full shrink-0 bg-emerald-500 ${isSaving ? 'animate-pulse' : ''}`} />
-              <span className="hidden md:inline">{isSaving ? 'Saving' : 'Saved'}</span>
+              <Cloud className={`w-3.5 h-3.5 shrink-0 ${isSaving || !isSaved ? 'animate-pulse' : ''}`} />
+              <span className="hidden md:inline">{isSaving || !isSaved ? 'Syncing' : 'Synced'}</span>
             </button>
           ) : (
             <div
-              className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 font-sans shrink-0 inline-flex items-center justify-center gap-1.5"
-              title={isOffline ? 'Orange: Local (Offline storage active)' : isSaving ? 'Orange: Saving locally...' : 'Orange: Local (Saved on this device only)'}
-              aria-label={isSaving ? 'Saving locally' : 'Saved locally'}
+              className={`h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold transition-colors font-sans shrink-0 inline-flex items-center justify-center gap-1.5 border ${
+                isSaving || !isSaved
+                  ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
+                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+              }`}
+              title={
+                isSaving || !isSaved
+                  ? 'Unsaved changes — saving locally...'
+                  : isOffline
+                    ? 'Offline storage active — Saved locally'
+                    : 'Saved locally on this device'
+              }
+              aria-label={isSaving || !isSaved ? 'Saving locally' : 'Saved locally'}
             >
-              <span className={`w-2 h-2 rounded-full shrink-0 bg-amber-500 ${isSaving ? 'animate-pulse' : ''}`} />
-              <span className="hidden md:inline">{isSaving ? 'Saving' : 'Local'}</span>
+              <HardDrive className={`w-3.5 h-3.5 shrink-0 ${isSaving || !isSaved ? 'animate-pulse' : ''}`} />
+              <span className="hidden md:inline">{isSaving || !isSaved ? 'Saving' : 'Local'}</span>
             </div>
           )}
         </div>
