@@ -6,6 +6,7 @@ import { useAuthStore } from '../../stores/useAuthStore';
 import { ProfileDropdown } from '../auth/ProfileDropdown';
 import { PwaInstallButton } from '../common/PwaInstallButton';
 import { isCurrentUserAdmin } from '../../utils/adminAuth';
+import { APP_VERSION_LABEL } from '../../config/version';
 
 interface NavbarProps {
   onOpenTemplates?: () => void;
@@ -158,9 +159,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           <button
             onClick={() => navigate('/changelog')}
             className="font-mono text-[11px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer"
-            title="Release v3.0 Changelog"
+            title={`Release ${APP_VERSION_LABEL} Changelog`}
           >
-            v3.0
+            {APP_VERSION_LABEL}
           </button>
         </div>
 

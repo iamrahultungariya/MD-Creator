@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 export type EditorFontFamily = 'Geist Mono' | 'JetBrains Mono' | 'Consolas' | 'monospace';
 export type EditorLineHeight = 'compact' | 'normal' | 'relaxed';
 export type EditorKeymapMode = 'default' | 'vim';
-export type PreferencesTab = 'editor' | 'toolbar' | 'storage' | 'ai';
+export type PreferencesTab = 'editor' | 'toolbar' | 'storage';
 
 interface PreferencesState {
   // Typography
@@ -78,10 +78,17 @@ export const usePreferencesStore = create<PreferencesState>()(
       setActiveTab: (activeTab) => set({ activeTab }),
 
       openPreferences: (tab) =>
-        set((state) => ({
-          isOpen: true,
-          activeTab: tab || state.activeTab || 'editor',
-        })),
+        set((state) => {
+          const candidate = tab || state.activeTab;
+          const nextTab: PreferencesTab =
+            candidate === 'editor' || candidate === 'toolbar' || candidate === 'storage'
+              ? candidate
+              : 'editor';
+          return {
+            isOpen: true,
+            activeTab: nextTab,
+          };
+        }),
       closePreferences: () => set({ isOpen: false }),
       togglePreferences: () => set((state) => ({ isOpen: !state.isOpen })),
 

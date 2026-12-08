@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, WifiOff } from 'lucide-react';
 import { useMimoStore } from '../stores/useMimoStore';
+import { useOnlineStatus } from '../../../hooks/useOnlineStatus';
 import { MimoChatMessage } from './MimoChatMessage';
 import { MimoApiKeyModal } from './MimoApiKeyModal';
 import { MimoPrivacyModal } from './MimoPrivacyModal';
@@ -36,6 +37,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
   getSelectedText,
   onInsertSnippet,
 }) => {
+  const isOnline = useOnlineStatus();
   const isOpen = useMimoStore((s) => s.isOpen);
   const setIsOpen = useMimoStore((s) => s.setIsOpen);
   const syncActiveDocument = useMimoStore((s) => s.syncActiveDocument);
@@ -115,6 +117,14 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
     setInputPrompt,
   });
 
+  const sendPromptIfOnline = (promptOverride?: string) => {
+    if (!isOnline) {
+      onToast('You are offline. Mimo AI requires an internet connection.');
+      return;
+    }
+    return handleSendPrompt(promptOverride);
+  };
+
   const handleClarificationSubmit = (formattedPrompt: string, messageId: string, answers: any) => {
     // Mark the message clarification as submitted with the chosen answers
     useMimoStore.getState().updateLastMessage((m) =>
@@ -123,7 +133,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
         : m
     );
     // Submit the formatted clarification answers to trigger the final output
-    handleSendPrompt(formattedPrompt);
+    sendPromptIfOnline(formattedPrompt);
   };
 
   if (!isOpen) return null;
@@ -166,7 +176,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
               mascotState={mascotState}
               isGenerating={isGenerating}
               isAiExcluded={isAiExcluded}
-              onSendPrompt={handleSendPrompt}
+              onSendPrompt={sendPromptIfOnline}
             />
           ) : (
             messages.map((msg) => (
@@ -180,13 +190,21 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
                 onDiscardToolCall={handleDiscardToolCall}
                 onUndoToolCall={handleUndoToolCall}
                 onSubmitClarification={handleClarificationSubmit}
-                onExecuteSuggestedAction={handleSendPrompt}
+                onExecuteSuggestedAction={sendPromptIfOnline}
               />
             ))
           )}
 
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Offline Notice Banner */}
+        {!isOnline && (
+          <div className="mx-3 mb-2 px-3 py-2 rounded-lg border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/30 flex items-center gap-2 text-[11px] text-amber-800 dark:text-amber-300">
+            <WifiOff className="w-3.5 h-3.5 shrink-0" />
+            <span>Offline Mode — Mimo AI is paused until your internet reconnects.</span>
+          </div>
+        )}
 
         {/* Input Dock */}
         <MimoInputDock
@@ -202,7 +220,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
           setSelectedModel={setSelectedModel}
           thinkingLevel={thinkingLevel}
           setThinkingLevel={setThinkingLevel}
-          onSend={handleSendPrompt}
+          onSend={sendPromptIfOnline}
           onStop={handleStop}
           onFocusTextarea={() => {
             if (getSelectedText && !activeSelection) {

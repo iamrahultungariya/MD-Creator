@@ -7,28 +7,26 @@ import {
 import { ACTION_ICON_MAP } from '../../../features/editor/components/FloatingFormattingDock';
 
 export const PreferencesToolbarTab: React.FC = () => {
-  const {
-    enabledActions,
-    enableAction,
-    disableAction,
-    resetDefaults: resetToolbarDefaults,
-  } = useToolbarSettingsStore();
+  const enabledActions = useToolbarSettingsStore((s) => s.enabledActions);
+  const enableAction = useToolbarSettingsStore((s) => s.enableAction);
+  const disableAction = useToolbarSettingsStore((s) => s.disableAction);
+  const resetToolbarDefaults = useToolbarSettingsStore((s) => s.resetDefaults);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
         <div>
-          <span className="text-xs font-semibold text-neutral-900 dark:text-white">
+          <span className="text-xs font-semibold text-[var(--text)]">
             Selection Formatting Bar
           </span>
-          <p className="text-[10px] text-neutral-500">
+          <p className="text-[11px] text-[var(--muted)]">
             Choose which quick actions appear when you select text in the editor
           </p>
         </div>
         <button
           type="button"
           onClick={resetToolbarDefaults}
-          className="text-[11px] text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+          className="text-[11px] text-[var(--muted)] hover:text-[var(--text)] flex items-center gap-1 cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3 h-3" />
           <span>Reset</span>
@@ -53,12 +51,12 @@ export const PreferencesToolbarTab: React.FC = () => {
               }}
               className={`p-2.5 rounded-lg border flex items-center justify-between text-left transition-colors duration-150 cursor-pointer ${
                 isEnabled
-                  ? 'border-[#8257F5] bg-[#8257F5]/5 dark:bg-[#8257F5]/10 text-neutral-950 dark:text-white shadow-xs font-medium'
-                  : 'border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700'
+                  ? 'border-[#8257F5] bg-[#8257F5]/8 text-[var(--text)] font-medium'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-4 h-4 flex items-center justify-center shrink-0 text-neutral-700 dark:text-neutral-300">
+                <span className="w-4 h-4 flex items-center justify-center shrink-0 text-[var(--text-secondary)]">
                   {actionMeta?.icon || <Sparkles className="w-3.5 h-3.5" />}
                 </span>
                 <span className="text-xs truncate">{action.label}</span>
