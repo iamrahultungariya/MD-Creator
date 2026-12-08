@@ -208,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           </button>
         </nav>
 
-        {/* Right: Search indicator, Theme toggle, Open Studio */}
+        {/* Right: Search indicator, Theme toggle, Account */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Quick search indicator (always accessible on mobile & desktop) */}
           <button
