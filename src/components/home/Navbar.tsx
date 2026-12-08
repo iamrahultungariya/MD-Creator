@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sun, Moon, Search, Home, FileText, PenTool, LayoutGrid, X, Compass, Cpu, DollarSign, HelpCircle, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, Compass, Cpu, DollarSign, HelpCircle, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useThemeStore } from '../../stores/useThemeStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { ProfileDropdown } from '../auth/ProfileDropdown';
@@ -252,20 +252,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           {user ? (
             <ProfileDropdown />
           ) : (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => navigate('/auth')}
-                className="hidden sm:inline-flex items-center h-8 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white px-3 rounded-lg transition-colors cursor-pointer"
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => navigate('/editor')}
-                className="inline-flex items-center h-8 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium px-3.5 rounded-lg active:translate-y-[1px] transition-colors cursor-pointer shadow-xs"
-              >
-                Open Studio
-              </button>
-            </div>
+            <button
+              onClick={() => navigate('/auth')}
+              className="inline-flex items-center h-8 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-3 rounded-lg transition-colors cursor-pointer"
+            >
+              Sign In
+            </button>
           )}
 
         </div>
@@ -316,16 +308,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
             type="button"
             onClick={() => {
               setIsMobileMenuOpen(false);
-              navigate('/editor');
+              handleNavClick('pricing');
             }}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
-              location.pathname.startsWith('/editor') && !isMobileMenuOpen
+              (activeSection === 'pricing' || location.pathname === '/pricing') && !isMobileMenuOpen
                 ? 'text-brand-600 dark:text-brand-400 font-semibold'
                 : 'text-neutral-500 dark:text-neutral-400'
             }`}
           >
-            <PenTool className="w-4 h-4" />
-            <span>Studio</span>
+            <DollarSign className="w-4 h-4" />
+            <span>Pricing</span>
           </button>
 
           <button

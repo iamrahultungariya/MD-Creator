@@ -7,7 +7,7 @@ describe('Navbar Anti-AI Slop Compliance', () => {
     const code = fs.readFileSync('src/components/home/Navbar.tsx', 'utf-8');
     assert.ok(!code.includes('backdrop-blur'), 'Should not use glassmorphism backdrop-blur');
     assert.ok(!code.includes('bg-gradient-to-r'), 'Should not use text gradients');
-    assert.ok(code.includes('v3.0'), 'Should display v3.0 version indicator');
-    assert.ok(code.includes('Open Studio'), 'Should provide tactile Open Studio button');
+    assert.ok(code.includes('WriterMD'), 'Should display WriterMD brand');
+    assert.ok(!code.includes('Open Studio'), 'Should not display Open Studio button');
   });
 });
