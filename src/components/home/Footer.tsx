@@ -27,7 +27,7 @@ export const Footer: React.FC<FooterProps> = () => {
               WriterMD
             </span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
-              v3.1.5
+              v3.1.6
             </span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
               MIT

@@ -109,10 +109,11 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onTriggerSlash}
-          className="min-w-[44px] min-h-[44px] rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-sans font-bold active:scale-95 transition-colors duration-150 flex items-center justify-center shadow-xs cursor-pointer"
+          className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
           title="Slash Commands (/)"
         >
-          <span className="text-sm font-bold">/</span>
+          <span className="w-4 h-4 rounded bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-[11px] font-mono font-bold leading-none flex items-center justify-center">/</span>
+          <span className="text-[9px] font-bold">Slash</span>
         </button>
 
         {/* 6. More Overflow */}

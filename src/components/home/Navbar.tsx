@@ -23,7 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
   const [isAdmin, setIsAdmin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
-  const isDocumentsPage = location.pathname.startsWith('/documents');
+  const isEditorRoute = location.pathname.startsWith('/editor');
 
   useEffect(() => {
     if (location.pathname.startsWith('/blog')) {
@@ -272,7 +272,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
       </div>
     </header>
 
-    {!isDocumentsPage && typeof document !== 'undefined' && createPortal(
+    {!isEditorRoute && typeof document !== 'undefined' && createPortal(
       <>
         {/* Mobile Fixed Bottom Navigation (3 Primary + 4th More Drawer) */}
         <nav
