@@ -21,13 +21,91 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.1.6',
+    versionLabel: 'v3.1.6',
+    date: 'December 8, 2026',
+    title: 'Centered Editor Mode Switcher, Compact Header & Mobile Bar Polish',
+    summary:
+      'v3.1.6 refines the editor header with uniform button sizing, a truly centered workspace mode switcher, a compact save status indicator, and cleaner mobile navigation routing.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Header Controls', value: 'Uniform 32px' },
+      { label: 'Mode Switcher', value: 'True Center Grid' },
+      { label: 'Save Indicator', value: 'Compact Status' },
+    ],
+    items: [
+      {
+        type: 'changed',
+        title: 'Centered Mode Switcher & Uniform Editor Header Buttons',
+        description:
+          'Switched the editor navbar to a 3-column grid so the Split/Write/Read/Present mode selector stays mathematically centered across all screen sizes, with all header buttons standardized to 32px height.',
+        badge: 'Editor UI',
+      },
+      {
+        type: 'changed',
+        title: 'Compact Save Status Indicator',
+        description:
+          'Replaced the verbose Local Saved / Cloud Synced pill with a compact status indicator that saves horizontal space on mobile and desktop.',
+      },
+      {
+        type: 'fixed',
+        title: 'Mobile Bottom Nav Routing & Editor Slash Trigger',
+        description:
+          'Kept the mobile bottom navigation visible on Documents Vault while hiding it on Editor routes, aligned the mobile editor "/" slash trigger button to match adjacent toolbar controls, and removed the redundant Studio button from navigation.',
+        badge: 'Hotfix',
+      },
+    ],
+  },
+  {
+    version: '3.1.5',
+    versionLabel: 'v3.1.5',
+    date: 'December 8, 2026',
+    title: 'Mobile Bottom Navigation, Skill Blueprint & Vault Refinements',
+    summary:
+      'v3.1.5 introduces a fixed mobile bottom navigation bar with a More drawer, adds the Agent Skill Blueprint template, eliminates dark-to-light theme switching lag, and tightens Documents Vault mobile usability.',
+    tag: 'Stable',
+    metrics: [
+      { label: 'Mobile Nav', value: 'Bottom Bar + Drawer' },
+      { label: 'Theme Switch', value: 'Zero-Lag 200ms' },
+      { label: 'New Template', value: 'SKILL.md Base' },
+    ],
+    items: [
+      {
+        type: 'added',
+        title: 'Mobile Bottom Navigation & More Drawer',
+        description:
+          'Added a viewport-anchored mobile bottom navigation bar with quick access to Home, Documents, Pricing, and a More bottom sheet for remaining links and command search.',
+        badge: 'Navigation',
+      },
+      {
+        type: 'added',
+        title: 'Agent Skill Blueprint (SKILL.md) Template',
+        description:
+          'Added a dedicated Skill template category and starter blueprint with YAML frontmatter, trigger conditions, execution steps, and verification checklists.',
+        badge: 'Templates',
+      },
+      {
+        type: 'performance',
+        title: 'Instant Dark-to-Light Theme Switching',
+        description:
+          'Disabled competing CSS color transitions during active theme swaps and streamlined the radial view transition to eliminate dark-to-light frame drops.',
+      },
+      {
+        type: 'changed',
+        title: 'Documents Vault Grouping, Mobile Pagination & Typography Polish',
+        description:
+          'Locked mobile Documents Vault pagination to 6 notes per page, hid the desktop per-page selector on mobile, grouped Select/Import/Tools controls, fixed Tools menu alignment, standardized profile trigger height, modernized active nav indicators, and refined global typography.',
+      },
+    ],
+  },
+  {
     version: '3.1.0',
     versionLabel: 'v3.1.0',
     date: 'December 7, 2026',
     title: 'Resilient PWA Architecture, Three-Layer Local Vault & Hybrid Offline Sync',
     summary:
       'v3.1.0 hardens WriterMD as a local-first progressive web app with cache-busting deployment safety, network-aware offline export warming, a three-layer data protection vault, and queued cloud synchronization.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Data Protection', value: '3-Layer Vault' },
       { label: 'Offline Readiness', value: 'PDF / DOCX / Mermaid / KaTeX' },
@@ -321,122 +399,6 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
         description:
           'Type "/" inside Mimo\'s prompt box or the editor to instantly see shortcuts for summarizing, generating tables, cleaning markdown notes, and polishing prose.',
         badge: 'Shortcuts',
-      },
-    ],
-  },
-  {
-    version: '2.1.0',
-    versionLabel: 'v2.1.0',
-    date: 'October 31, 2026',
-    title: 'Clearer AI Suggestions, Focused Edits & Conversation Cleanup',
-    summary:
-      'Mimo now asks clarifying questions before writing so you get exactly what you want, edits specific sections without altering the rest of your note, and lets you clean up chat history with a single command.',
-    tag: 'Stable',
-    metrics: [
-      { label: 'Prompt Clarity', value: 'Zero Guesswork' },
-      { label: 'Edit Precision', value: 'Section by Section' },
-      { label: 'Idle AI State', value: 'Sleeps When Idle' },
-    ],
-    items: [
-      {
-        type: 'added',
-        title: 'Helpful Clarification Questions',
-        description:
-          'When a request could be interpreted in multiple ways, Mimo asks a quick multiple-choice question to confirm your preferred tone, audience, and detail level before writing.',
-        badge: 'Clear Results',
-      },
-      {
-        type: 'added',
-        title: 'Section-Only Editing',
-        description:
-          'Ask Mimo to revise just a specific heading or paragraph without worrying that it will change or re-write the rest of your document.',
-        badge: 'Safe Edits',
-      },
-      {
-        type: 'added',
-        title: 'Quiet Presence When Inactive',
-        description:
-          'Mimo gently rests when you pause writing and wakes up the moment you move your mouse or start typing, keeping your screen peaceful while you focus.',
-        badge: 'Quiet Presence',
-      },
-      {
-        type: 'added',
-        title: 'One-Click Chat Cleanup (/compact)',
-        description:
-          'Type /compact anytime to condense long conversations into a neat summary, keeping Mimo fast, responsive, and lightweight during long writing sessions.',
-        badge: 'Chat Cleanup',
-      },
-      {
-        type: 'changed',
-        title: 'Side-by-Side Change Review',
-        description:
-          'Inspect proposed text edits with clear green and red highlighted lines so you can review every change before accepting it into your note.',
-        badge: 'Visual Preview',
-      },
-      {
-        type: 'added',
-        title: 'Quick Generation Settings',
-        description:
-          'Easily adjust how deeply Mimo reasons and toggle live web search on or off right from a tidy popover directly above the input bar.',
-        badge: 'Customizable',
-      },
-    ],
-  },
-  {
-    version: '2.0.0',
-    versionLabel: 'v2.0.0',
-    date: 'October 12, 2026',
-    title: 'The All-New WriterMD — Offline First, Instant Backup & Built-In AI',
-    summary:
-      'A major milestone built from the ground up: complete offline writing freedom, automatic cloud sync, direct Google Gemini AI pair-writing, and visual math and table creators.',
-    tag: 'Major',
-    metrics: [
-      { label: 'Typing Feel', value: 'Zero Lag' },
-      { label: 'Offline Access', value: '100% Free & Local' },
-      { label: 'AI Models', value: 'Gemini 3.5 & 3.8' },
-    ],
-    items: [
-      {
-        type: 'added',
-        title: 'Write Anywhere Offline',
-        description:
-          'Every keystroke saves immediately on your computer. You can write on a train, plane, or without internet, and your notes will automatically backup to the cloud as soon as you reconnect.',
-        badge: 'Offline Capable',
-      },
-      {
-        type: 'added',
-        title: 'Direct Google Gemini Writing Assistant',
-        description:
-          'Fast, real-time AI assistance built right in. Choose between fast pair-writing or deeper reflection for complex essays and technical docs.',
-        badge: 'Direct Streaming',
-      },
-      {
-        type: 'added',
-        title: 'Interactive Math & Equation Editor',
-        description:
-          'Write beautiful mathematical formulas and scientific symbols with live visual previews as you type.',
-        badge: 'Math & Science',
-      },
-      {
-        type: 'added',
-        title: 'Spreadsheet-Friendly Table Creator',
-        description:
-          'Create clean formatted tables with a visual grid, or paste data directly from Excel or Google Sheets.',
-        badge: 'Tables',
-      },
-      {
-        type: 'added',
-        title: 'Automatic Multi-Device Backup',
-        description:
-          'Your notes, revisions, and favorites automatically sync across all your devices, so you can pick up right where you left off.',
-        badge: 'Cloud Backup',
-      },
-      {
-        type: 'added',
-        title: 'Feedback & Ideas Portal',
-        description:
-          'Share feedback, request new features, or report bugs directly inside the app to help shape the future of WriterMD.',
-        badge: 'Community',
       },
     ],
   },

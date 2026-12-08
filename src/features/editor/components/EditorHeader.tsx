@@ -177,46 +177,48 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   return (
     <div className="shrink-0 select-none z-30 no-print">
       {/* Primary Header Row */}
-      <header className="h-14 sm:h-15 border-b border-neutral-200/80 dark:border-neutral-800/80 px-2 sm:px-6 flex items-center justify-between bg-white dark:bg-neutral-900">
+      <header className="h-14 border-b border-neutral-200/80 dark:border-neutral-800/80 px-3 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-white dark:bg-neutral-900">
         
-        {/* Zone 1 (Left): Back to Documents & Status Badge */}
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        {/* Zone 1 (Left): Back to Documents & Compact Status Indicator */}
+        <div className="justify-self-start flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             onClick={() => navigate('/documents')}
-            className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 shadow-2xs font-sans"
+            className="h-8 px-2.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 shadow-2xs font-sans"
             title="Back to Documents Library"
             aria-label="Back to Documents Library"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Docs</span>
           </button>
 
           <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 shrink-0" />
 
-          {/* Clean Navbar Status Badge (Local Saved / Cloud Synced) */}
+          {/* Compact Status Indicator (Cloud Synced / Saved) */}
           {user?.id && !docMetadata?.isLocalOnly ? (
             <button
               type="button"
               onClick={handleToggleLocalOnly}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors font-sans cursor-pointer shrink-0"
+              className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors font-sans cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
               title={`Cloud sync active for ${user.email}. Click to toggle local-only.`}
+              aria-label="Cloud synced"
             >
-              <Cloud className="w-3.5 h-3.5" />
-              <span>Cloud Synced</span>
+              <Cloud className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline">Synced</span>
             </button>
           ) : (
             <div
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/60 font-sans shrink-0"
+              className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/60 font-sans shrink-0 inline-flex items-center justify-center gap-1.5"
               title={isOffline ? 'Offline storage active' : isSaving ? 'Saving changes...' : 'Saved locally in browser'}
+              aria-label={isSaving ? 'Saving locally' : 'Saved locally'}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${isSaving ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
-              <span>{isSaving ? 'Saving...' : 'Local Saved'}</span>
+              <span className={`w-2 h-2 rounded-full shrink-0 ${isSaving ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
+              <span className="hidden md:inline">{isSaving ? 'Saving' : 'Saved'}</span>
             </div>
           )}
         </div>
 
-        {/* Zone 2 (Center/Primary): Prominent Mode Selector Dropdown */}
-        <div className="relative">
+        {/* Zone 2 (Center): Centered Mode Selector Dropdown */}
+        <div className="justify-self-center relative">
           <button
             onClick={() => {
               setIsModeMenuOpen((prev) => !prev);
@@ -224,16 +226,16 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
               setIsToolsMenuOpen(false);
               setIsOverflowMenuOpen(false);
             }}
-            className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/90 hover:bg-neutral-100 dark:bg-neutral-800/80 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-900 dark:text-neutral-100 shadow-2xs transition-colors duration-150 cursor-pointer flex items-center gap-2 font-sans select-none active:translate-y-[1px]"
+            className="h-8 px-2.5 sm:px-3 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/90 hover:bg-neutral-100 dark:bg-neutral-800/80 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-900 dark:text-neutral-100 shadow-2xs transition-colors duration-150 cursor-pointer flex items-center gap-1.5 font-sans select-none active:translate-y-[1px]"
             title="Switch Active Mode (Ctrl+M or Alt+M)"
             aria-label="Switch Active Workspace Mode"
           >
-            <CurrentModeIcon className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
-            <span className="font-bold text-xs sm:text-sm tracking-tight">
+            <CurrentModeIcon className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+            <span className="font-semibold text-xs tracking-tight">
               <span className="sm:hidden">{currentModeLabel}</span>
               <span className="hidden sm:inline">{viewMode === 'split' ? 'Split View' : `${currentModeLabel} Mode`}</span>
             </span>
-            <kbd className="hidden md:inline-block text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.5 rounded-md shadow-2xs font-mono">
+            <kbd className="hidden md:inline-block text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.2 rounded-md shadow-2xs font-mono">
               Ctrl+M
             </kbd>
             <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-150 ${isModeMenuOpen ? 'rotate-180' : ''}`} />
@@ -293,7 +295,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
         </div>
 
         {/* Zone 3 (Right): Consolidated Desktop Cluster OR Mobile Overflow Button */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="justify-self-end flex items-center gap-1.5 sm:gap-2">
           {/* Mobile-Only Overflow Menu */}
           <EditorMobileOverflowMenu
             isOpen={isOverflowMenuOpen}
@@ -328,7 +330,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                   setIsModeMenuOpen(false);
                   setIsToolsMenuOpen(false);
                 }}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs font-sans ${
+                className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs font-sans ${
                   isFilesMenuOpen
                     ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 border-transparent shadow-xs'
                     : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200'
@@ -459,7 +461,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
             {onOpenExportModal && (
               <button
                 onClick={onOpenExportModal}
-                className="hidden lg:flex p-2 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-xs font-semibold cursor-pointer items-center justify-center shadow-2xs"
+                className="hidden lg:flex w-8 h-8 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-xs font-semibold cursor-pointer items-center justify-center shadow-2xs"
                 title="Export Document — PDF, Word (.docx), Markdown, HTML (Ctrl+E)"
               >
                 <Download className="w-3.5 h-3.5" />
