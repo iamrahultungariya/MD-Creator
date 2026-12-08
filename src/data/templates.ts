@@ -1,4 +1,4 @@
-export type TemplateCategory = 'Engineering' | 'Product';
+export type TemplateCategory = 'Engineering' | 'Product' | 'Skill';
 
 export interface MarkdownTemplate {
   id: string;
@@ -232,6 +232,84 @@ Provide a high-impact overview of this product initiative. Why is this feature e
 - [x] **Milestone 2**: Raycast/Linear card redesign and dark mode contrast fix deployed.
 - [ ] **Milestone 3**: End-to-end user testing with 50 beta engineering leads.
 - [ ] **Milestone 4**: v1.0 Public Production Release.
+`
+  },
+
+  // ── 3. AGENT SKILL BLUEPRINT (SKILL.md) ─────────────────────────
+  {
+    id: 'agent-skill-blueprint',
+    title: 'Agent Skill Blueprint (SKILL.md)',
+    category: 'Skill',
+    desc: 'Reusable base template for authoring AI Agent SKILL.md files with YAML frontmatter, triggers, workflow steps, and verification rules.',
+    badge: 'Agent Skill Base',
+    content: `---
+name: [skill-kebab-case-name]
+description: >-
+  [Concise 1-2 sentence summary of what this skill does and the exact situations
+  when the agent should load and follow it.]
+---
+
+# [Skill Title]
+
+> [!NOTE]
+> **Scope**: [Define the exact domain, files, or workflows this skill governs.]  
+> **When to Load**: [List specific user intents, file types, or trigger conditions.]
+
+---
+
+## 1. Outcome & Objective
+State in one clear sentence what will be true once this skill's workflow completes:
+- **Primary Outcome**: [e.g., Target module is updated with minimal diff and verified by tests.]
+
+---
+
+## 2. Trigger Conditions
+Load and apply this skill whenever:
+1. The user asks to **[primary action / keyword]**.
+2. A task touches **[specific directory, config, or file pattern]**.
+3. **[Edge case or quality gate]** must be enforced before completion.
+
+---
+
+## 3. Core Workflow Steps
+
+### Step 1: Ground & Inspect
+- Locate the owning files before proposing or writing edits.
+- Read existing callers, types, and tests to preserve contracts.
+
+### Step 2: Plan & Execute Minimal Changes
+- Keep changes strictly scoped to the requested outcome.
+- Reuse existing project helpers, tokens, and patterns rather than duplicating logic.
+
+### Step 3: Verify Before Reporting
+- Run the narrowest failing-capable check (unit tests, typecheck, linter, or UI flow).
+- Confirm zero regressions on adjacent features.
+
+---
+
+## 4. Rules & Guardrails (Do Not Skip)
+- **Rule 1**: Never fabricate file paths, symbol names, or test results.
+- **Rule 2**: Do not introduce unrequested refactors or extra dependencies.
+- **Rule 3**: [Add domain-specific constraint here.]
+
+---
+
+## 5. Output & Completion Checklist
+- [ ] Owning files read and verified before editing
+- [ ] Minimal, clean diff applied
+- [ ] Typecheck / targeted tests executed and passing
+- [ ] Final summary cites only observed files and verified results
+
+---
+
+## 6. Example Usage
+\`\`\`markdown
+User: "Use @[skill-kebab-case-name] to [example task]."
+Agent:
+1. Reads owning files -> identifies exact lines.
+2. Applies scoped change -> runs verification check.
+3. Reports exact files changed and test output.
+\`\`\`
 `
   }
 ];

@@ -72,12 +72,12 @@ export const ProfileDropdown: React.FC = () => {
       {/* Profile Trigger Button in Navbar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors duration-150 cursor-pointer border border-neutral-200/80 dark:border-neutral-700 select-none group"
+        className="h-8 flex items-center gap-2 px-1.5 sm:pr-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors duration-150 cursor-pointer border border-neutral-200/80 dark:border-neutral-700 select-none group"
       >
         <img
           src={user.avatarUrl}
           alt={user.displayName}
-          className="w-7 h-7 rounded-md object-cover ring-1 ring-neutral-300 dark:ring-neutral-600"
+          className="w-5 h-5 rounded-md object-cover ring-1 ring-neutral-300 dark:ring-neutral-600"
         />
         <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 max-w-[100px] truncate hidden sm:inline">
           {user.displayName}

@@ -22,8 +22,8 @@ export const DocumentPagination: React.FC<DocumentPaginationProps> = React.memo(
   pageSizeOptions = [6, 12, 24],
   className = '',
 }) => {
-  // If no items exist, omit pagination completely
-  if (totalCount === 0 || totalPages <= 1 && totalCount <= pageSizeOptions[0]) {
+  // If no items exist, omit pagination completely; otherwise show page controls whenever > 1 page or > 6 items
+  if (totalCount === 0 || (totalPages <= 1 && totalCount <= 6)) {
     return null;
   }
 
@@ -146,8 +146,8 @@ export const DocumentPagination: React.FC<DocumentPaginationProps> = React.memo(
         </button>
       </div>
 
-      {/* Right: Page Size Selector */}
-      <div className="flex items-center gap-2">
+      {/* Right: Page Size Selector (hidden on mobile; locked to 6/page on mobile) */}
+      <div className="hidden md:flex items-center gap-2">
         <span className="text-neutral-400 dark:text-neutral-500 text-[11px]">Per page:</span>
         <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-900 p-0.5 rounded-lg border border-neutral-200/60 dark:border-neutral-800/80">
           {pageSizeOptions.map((opt) => (

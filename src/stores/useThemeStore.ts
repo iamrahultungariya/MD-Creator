@@ -25,8 +25,10 @@ const applyThemeClass = (isDark: boolean) => {
   if (typeof document === 'undefined') return;
   if (isDark) {
     document.documentElement.classList.add('dark');
+    document.documentElement.style.colorScheme = 'dark';
   } else {
     document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
   }
 };
 
@@ -141,7 +143,7 @@ const runThemeTransition = (
     if (typeof transition.finished?.then === 'function') {
       transition.finished.then(cleanup).catch(cleanup);
     } else {
-      setTimeout(cleanup, 320);
+      setTimeout(cleanup, 220);
     }
 
     if (typeof transition.ready?.then === 'function') {
@@ -152,13 +154,13 @@ const runThemeTransition = (
               `circle(0px at ${x}px ${y}px)`,
               `circle(${endRadius}px at ${x}px ${y}px)`,
             ];
-            // Highly optimized 300ms deceleration curve for 60/120fps hardware acceleration
+            // Fast 200ms deceleration curve for 60/120fps hardware acceleration without dark->light lag
             document.documentElement.animate(
               {
                 clipPath,
               },
               {
-                duration: 300,
+                duration: 200,
                 easing: 'cubic-bezier(0.19, 1, 0.22, 1)',
                 pseudoElement: '::view-transition-new(root)',
               }

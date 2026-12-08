@@ -5,7 +5,7 @@ import fs from 'node:fs';
 describe('Footer Technical Metadata', () => {
   it('displays version, license, and system status', () => {
     const code = fs.readFileSync('src/components/home/Footer.tsx', 'utf-8');
-    assert.ok(code.includes('v3.1.0'), 'Shows current release version');
+    assert.ok(code.includes('v3.1.5'), 'Shows current release version');
     assert.ok(!code.includes('github.com'), 'GitHub link removed');
     assert.ok(!code.includes('Benchmarks'), 'Benchmarks link removed');
     assert.ok(!code.includes('Preferences'), 'Preferences link removed');

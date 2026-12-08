@@ -134,6 +134,10 @@
   padding-bottom: 42vh !important;
 }
 
+html {
+  font-size: 14.5px;
+}
+
 body {
   font-family: var(--font-sans);
   overflow-x: hidden;
@@ -186,11 +190,14 @@ h1, h2, h3, h4, h5, h6 {
   will-change: clip-path;
 }
 
-/* Suppress pointer event layout recalculations & hover thrashing during active transition */
+/* Suppress pointer event layout recalculations, hover thrashing & competing CSS transitions during active theme swap */
 .theme-transitioning,
-.theme-transitioning * {
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
   pointer-events: none !important;
   user-select: none !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

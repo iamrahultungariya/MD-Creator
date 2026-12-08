@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = () => {
   const [isLegalOpen, setIsLegalOpen] = useState(false);
 
   return (
-    <footer className="py-10 bg-white dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800 transition-colors font-sans">
+    <footer className="pt-10 pb-24 md:py-10 bg-white dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800 transition-colors font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Minimal Bar: Brand & Quick Navigation */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -23,11 +23,11 @@ export const Footer: React.FC<FooterProps> = () => {
               alt="WriterMD"
               className="w-6 h-6 rounded-md object-contain"
             />
-            <span className="font-semibold text-sm tracking-tight text-neutral-950 dark:text-white">
+            <span className="font-semibold text-[14px] tracking-tight text-neutral-950 dark:text-white">
               WriterMD
             </span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
-              v3.1.0
+              v3.1.5
             </span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
               MIT
@@ -35,7 +35,7 @@ export const Footer: React.FC<FooterProps> = () => {
           </div>
 
           {/* Clean Navigation Links */}
-          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] font-medium text-neutral-600 dark:text-neutral-400">
             <button
               onClick={() => navigate('/documents')}
               className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
@@ -82,7 +82,7 @@ export const Footer: React.FC<FooterProps> = () => {
         </div>
 
         {/* Bottom Status & Copyright */}
-        <div className="pt-6 border-t border-neutral-100 dark:border-neutral-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400 dark:text-neutral-500 font-mono">
+        <div className="pt-6 border-t border-neutral-100 dark:border-neutral-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-neutral-400 dark:text-neutral-500 font-mono">
           <div className="flex items-center gap-2">
             <span>&copy; {new Date().getFullYear()} WriterMD.</span>
             <span className="text-neutral-300 dark:text-neutral-700">·</span>
