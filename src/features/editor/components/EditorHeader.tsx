@@ -193,26 +193,26 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
 
           <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 shrink-0" />
 
-          {/* Compact Status Indicator (Cloud Synced / Saved) */}
+          {/* Compact Status Indicator (Green = Cloud Synced/Saved, Orange = Local) */}
           {user?.id && !docMetadata?.isLocalOnly ? (
             <button
               type="button"
               onClick={handleToggleLocalOnly}
               className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors font-sans cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
-              title={`Cloud sync active for ${user.email}. Click to toggle local-only.`}
-              aria-label="Cloud synced"
+              title={`Green: Saved & Cloud Synced (${user.email}) • Click to switch to Local Only`}
+              aria-label="Saved and cloud synced"
             >
-              <Cloud className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden md:inline">Synced</span>
+              <span className={`w-2 h-2 rounded-full shrink-0 bg-emerald-500 ${isSaving ? 'animate-pulse' : ''}`} />
+              <span className="hidden md:inline">{isSaving ? 'Saving' : 'Saved'}</span>
             </button>
           ) : (
             <div
-              className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/60 font-sans shrink-0 inline-flex items-center justify-center gap-1.5"
-              title={isOffline ? 'Offline storage active' : isSaving ? 'Saving changes...' : 'Saved locally in browser'}
+              className="h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 font-sans shrink-0 inline-flex items-center justify-center gap-1.5"
+              title={isOffline ? 'Orange: Local (Offline storage active)' : isSaving ? 'Orange: Saving locally...' : 'Orange: Local (Saved on this device only)'}
               aria-label={isSaving ? 'Saving locally' : 'Saved locally'}
             >
-              <span className={`w-2 h-2 rounded-full shrink-0 ${isSaving ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
-              <span className="hidden md:inline">{isSaving ? 'Saving' : 'Saved'}</span>
+              <span className={`w-2 h-2 rounded-full shrink-0 bg-amber-500 ${isSaving ? 'animate-pulse' : ''}`} />
+              <span className="hidden md:inline">{isSaving ? 'Saving' : 'Local'}</span>
             </div>
           )}
         </div>
@@ -244,10 +244,10 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
           {isModeMenuOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setIsModeMenuOpen(false)} />
-              <div className="absolute left-1/2 -translate-x-1/2 mt-2 w-72 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-1 font-sans">
-                <div className="px-3 py-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 font-sans flex items-center justify-between">
+              <div className="absolute left-1/2 -translate-x-1/2 mt-1.5 w-56 sm:w-64 max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
+                <div className="px-2.5 py-1 text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 font-sans flex items-center justify-between">
                   <span>Workspace Modes</span>
-                  <kbd className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.5 rounded-md shadow-2xs font-sans">
+                  <kbd className="hidden sm:inline-block text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.2 rounded-md shadow-2xs font-sans">
                     Alt+M
                   </kbd>
                 </div>
@@ -260,32 +260,32 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                     <button
                       key={opt.id}
                       onClick={() => handleSelectMode(opt)}
-                      className={`w-full text-left p-2 rounded-lg flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${
+                      className={`w-full text-left px-2 py-1.5 rounded-lg flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${
                         isSelected
                           ? 'bg-brand-50/80 dark:bg-brand-950/40 text-neutral-950 dark:text-white font-semibold border border-brand-200/70 dark:border-brand-800/60 shadow-2xs'
                           : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 border border-transparent'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                             isSelected
                               ? 'bg-brand-500 text-white shadow-2xs'
                               : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400'
                           }`}
                         >
-                          <Icon className="w-4 h-4 shrink-0" />
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
                         </div>
                         <div className="min-w-0">
-                          <div className={`font-semibold text-xs truncate ${isSelected ? 'text-brand-900 dark:text-brand-100' : ''}`}>
+                          <div className={`font-semibold text-[11px] sm:text-xs truncate ${isSelected ? 'text-brand-900 dark:text-brand-100' : ''}`}>
                             {opt.label}
                           </div>
-                          <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal truncate">
+                          <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal truncate">
                             {opt.desc}
                           </div>
                         </div>
                       </div>
-                      {isSelected && <Check className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0 ml-1.5" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0 ml-1.5" />}
                     </button>
                   );
                 })}
