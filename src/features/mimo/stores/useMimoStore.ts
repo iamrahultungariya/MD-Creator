@@ -608,6 +608,19 @@ export const useMimoStore = create<MimoStoreState>()(
                   useMimoStore.setState((s) => ({
                     quota: { ...s.quota, userApiKey: plain },
                   }));
+                  // Re-encrypt with stable origin seed if needed
+                  encryptApiKey(plain).then((freshEnc) => {
+                    if (freshEnc && freshEnc !== encKey) {
+                      try {
+                        localStorage.setItem('md_writer_secure_gemini_key', freshEnc);
+                      } catch {}
+                    }
+                  });
+                } else {
+                  // Purge stale unrecoverable ciphertext (e.g., after UA update or wiped salt)
+                  try {
+                    localStorage.removeItem('md_writer_secure_gemini_key');
+                  } catch {}
                 }
               });
             } else if (state.quota?.userApiKey && !state.quota.userApiKey.startsWith('enc:')) {

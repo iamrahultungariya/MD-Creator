@@ -58,13 +58,24 @@ function getOrGenerateDeviceSalt(): Uint8Array {
   return salt;
 }
 
-async function deriveVaultKey(subtle: SubtleCrypto): Promise<CryptoKey> {
+function getStableVaultSeed(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}_md_writer_vault`;
+  }
+  return 'md_writer_universal_secure_vault_seed';
+}
+
+function getLegacyNavigatorSeed(): string | null {
+  if (typeof navigator !== 'undefined') {
+    return `${navigator.userAgent}_${navigator.language}_md_writer_vault`;
+  }
+  return null;
+}
+
+async function deriveVaultKey(subtle: SubtleCrypto, seedOverride?: string): Promise<CryptoKey> {
   const salt = getOrGenerateDeviceSalt();
-  // Derive key from domain + local browser fingerprint baseline
-  const deviceSeed =
-    typeof navigator !== 'undefined'
-      ? `${navigator.userAgent}_${navigator.language}_md_writer_vault`
-      : 'md_writer_universal_secure_vault_seed';
+  // Derive key from stable origin seed (immune to browser UA updates / mobile emulation)
+  const deviceSeed = seedOverride ?? getStableVaultSeed();
 
   const enc = new TextEncoder();
   const baseKey = await subtle.importKey(
@@ -152,20 +163,27 @@ export async function decryptApiKey(storedValue: string): Promise<string> {
     if (!hexIv || !hexCipher) return '';
 
     const subtle = getCryptoSubtle();
-    const key = await deriveVaultKey(subtle);
     const iv = hexToBuffer(hexIv);
     const ciphertext = hexToBuffer(hexCipher);
-
-    const decryptedBuffer = await subtle.decrypt(
-      { name: 'AES-GCM', iv },
-      key,
-      ciphertext
-    );
-
     const dec = new TextDecoder();
-    return dec.decode(decryptedBuffer);
-  } catch (err) {
-    console.warn('[apiKeyVault] Could not decrypt stored API key:', err);
+
+    // 1. Try stable origin-bound seed
+    try {
+      const key = await deriveVaultKey(subtle);
+      const decryptedBuffer = await subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+      return dec.decode(decryptedBuffer);
+    } catch {
+      // 2. Fallback: try legacy UA-based seed for keys encrypted before v3.1.6
+      const legacySeed = getLegacyNavigatorSeed();
+      if (legacySeed) {
+        const legacyKey = await deriveVaultKey(subtle, legacySeed);
+        const decryptedBuffer = await subtle.decrypt({ name: 'AES-GCM', iv }, legacyKey, ciphertext);
+        return dec.decode(decryptedBuffer);
+      }
+      return '';
+    }
+  } catch {
+    // Salt wiped or UA changed since encryption; return empty so caller can purge stale ciphertext quietly
     return '';
   }
 }
