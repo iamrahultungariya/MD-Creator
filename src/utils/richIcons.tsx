@@ -174,6 +174,12 @@ export function renderWithRichIcons(text: string): React.ReactNode {
 
   return parts.map((part, index) => {
     if (index % 2 === 1 && part) {
+      if (part.startsWith(':') && part.endsWith(':')) {
+        const code = part.slice(1, -1).toLowerCase();
+        if (!SHORTCODE_MAP[code]) {
+          return part;
+        }
+      }
       return <RichIcon key={`icon_${index}_${part}`} icon={part} />;
     }
     return part;
