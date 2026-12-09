@@ -17,6 +17,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { Navbar } from '../components/home/Navbar';
+import { prepareImportedDocument } from '../utils/txtToMarkdown';
 import { DocumentGridCard } from '../components/documents/DocumentGridCard';
 import { DocumentListItem } from '../components/documents/DocumentListItem';
 import { DocumentsFilterToolbar } from '../components/documents/DocumentsFilterToolbar';
@@ -208,8 +209,8 @@ export const DocumentsPage: React.FC = () => {
 
     const reader = new FileReader();
     reader.onload = async (event) => {
-      const content = (event.target?.result as string) || '';
-      const title = file.name.endsWith('.md') ? file.name : `${file.name}.md`;
+      const raw = (event.target?.result as string) || '';
+      const { title, content } = prepareImportedDocument(raw, file.name);
       const id = `doc_${Date.now()}_import`;
       await saveDocument(id, title, content, ['Imported']);
       navigate(`/editor/${id}`);

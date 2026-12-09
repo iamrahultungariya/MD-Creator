@@ -4,6 +4,7 @@ import { Search, FileText, Plus, Pin, Clock, X, Upload, FolderTree } from 'lucid
 import { useDocuments, useCreateDocument } from '../../hooks/useDocuments';
 import { saveDocument } from '../../db';
 import { ModalPortal } from '../common/ModalPortal';
+import { prepareImportedDocument } from '../../utils/txtToMarkdown';
 
 interface DocumentSwitcherModalProps {
   isOpen: boolean;
@@ -49,15 +50,15 @@ export const DocumentSwitcherModal: React.FC<DocumentSwitcherModalProps> = ({
     navigate(`/editor/${id}`);
   };
 
-  // Import local .md file
+  // Import local .md or .txt file
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = async (event) => {
-      const content = (event.target?.result as string) || '';
-      const title = file.name.endsWith('.md') ? file.name : `${file.name}.md`;
+      const raw = (event.target?.result as string) || '';
+      const { title, content } = prepareImportedDocument(raw, file.name);
       const id = `doc_${Date.now()}_import`;
       await saveDocument(id, title, content, ['Imported']);
       onClose();

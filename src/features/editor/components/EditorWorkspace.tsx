@@ -1,5 +1,8 @@
-import React, { useState, useCallback } from 'react';
-import { PenTool, Eye, ArrowUpDown } from 'lucide-react';
+import React, { useState, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PenTool, Eye, ArrowUpDown, FileUp } from 'lucide-react';
+import { saveDocument } from '../../../db';
+import { isSupportedImportFile, prepareImportedDocument } from '../../../utils/txtToMarkdown';
 import { ViewMode } from '../types';
 import { SlashCommandMenu } from '../../../components/editor/SlashCommandMenu';
 import { MobileEditorToolbar } from './MobileEditorToolbar';
@@ -119,6 +122,102 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
   const [internalMobileTab, setInternalMobileTab] = useState<'edit' | 'preview'>('edit');
   const mobileTab = propMobileTab !== undefined ? propMobileTab : internalMobileTab;
   const setMobileTab = onSelectMobileTab || setInternalMobileTab;
+  const navigate = useNavigate();
+  const [isFileDragOver, setIsFileDragOver] = useState(false);
+  const dragDepthRef = useRef(0);
+
+  const hasImportableFile = useCallback((dt: DataTransfer | null): boolean => {
+    if (!dt) return false;
+    if (dt.files && dt.files.length > 0) {
+      return Array.from(dt.files).some((f) => isSupportedImportFile(f));
+    }
+    if (dt.items && dt.items.length > 0) {
+      return Array.from(dt.items).some((item) => {
+        if (item.kind !== 'file') return false;
+        if (item.type.startsWith('image/')) return false;
+        return item.type === 'text/plain' || item.type === 'text/markdown' || item.type === '';
+      });
+    }
+    return false;
+  }, []);
+
+  const handleWorkspaceDragEnter = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      if (!hasImportableFile(e.dataTransfer)) return;
+      e.preventDefault();
+      dragDepthRef.current += 1;
+      setIsFileDragOver(true);
+    },
+    [hasImportableFile]
+  );
+
+  const handleWorkspaceDragOver = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      if (!hasImportableFile(e.dataTransfer)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    },
+    [hasImportableFile]
+  );
+
+  const handleWorkspaceDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsFileDragOver(false);
+    }
+  }, []);
+
+  const handleWorkspaceDrop = useCallback(
+    async (e: React.DragEvent<HTMLDivElement>) => {
+      dragDepthRef.current = 0;
+      setIsFileDragOver(false);
+
+      const files = e.dataTransfer?.files;
+      if (!files || files.length === 0) return;
+
+      const importFile = Array.from(files).find((f) => isSupportedImportFile(f));
+      if (!importFile) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      try {
+        const rawText = await importFile.text();
+        const { title: nextTitle, content: nextContent, wasFormattedFromTxt } =
+          prepareImportedDocument(rawText, importFile.name);
+
+        const trimmedCurrent = content.trim();
+        const isStarterTemplate =
+          trimmedCurrent === '' ||
+          trimmedCurrent === '# Untitled Document\n\nStart writing with Markdown...';
+
+        if (isStarterTemplate && setContent && setTitle) {
+          setTitle(nextTitle);
+          setContent(nextContent);
+          executeSave?.(nextContent, nextTitle);
+          onToast?.(
+            wasFormattedFromTxt
+              ? 'Imported & formatted .txt as Markdown'
+              : `Imported ${nextTitle}`
+          );
+        } else {
+          const newId = `doc_${Date.now()}_drop`;
+          await saveDocument(newId, nextTitle, nextContent, ['Imported']);
+          onToast?.(
+            wasFormattedFromTxt
+              ? `Opened formatted .txt as ${nextTitle}`
+              : `Opened ${nextTitle} in a new document`
+          );
+          navigate(`/editor/${newId}`);
+        }
+      } catch (err) {
+        console.error('Failed to import dropped file:', err);
+        onToast?.('Failed to read dropped file');
+      }
+    },
+    [content, executeSave, navigate, onToast, setContent, setTitle]
+  );
   // Reader Mode Eye-Comfort Appearance
   const {
     readerThemeClasses,
@@ -352,7 +451,27 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
       )}
 
       {/* Main Split / Single Pane Viewport */}
-      <div className={`flex-1 flex overflow-hidden relative ${viewMode === 'read' ? 'pb-0' : 'pb-14 md:pb-0'}`}>
+      <div
+        onDragEnter={handleWorkspaceDragEnter}
+        onDragOver={handleWorkspaceDragOver}
+        onDragLeave={handleWorkspaceDragLeave}
+        onDrop={handleWorkspaceDrop}
+        className={`flex-1 flex overflow-hidden relative ${viewMode === 'read' ? 'pb-0' : 'pb-14 md:pb-0'}`}
+      >
+        {/* Drag & Drop .md / .txt Import Overlay */}
+        {isFileDragOver && (
+          <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/35 pointer-events-none p-6">
+            <div className="px-6 py-5 rounded-xl bg-[var(--surface)] border-2 border-dashed border-[#8257F5] shadow-2xl flex items-center gap-3 text-[var(--text)]">
+              <FileUp className="w-5 h-5 text-[#8257F5]" />
+              <div>
+                <div className="text-sm font-semibold">Drop .md or .txt file to import</div>
+                <div className="text-xs text-[var(--muted)]">
+                  Plain .txt files are automatically formatted into clean Markdown
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         {/* Left Pane: Editor */}
         <div
           className={`editor-pane-container flex-col h-full bg-neutral-50/70 dark:bg-[#18181c] text-neutral-800 dark:text-neutral-200 transition-colors ${
