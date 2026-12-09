@@ -184,16 +184,16 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
       <StorageLimitRing variant="card" />
 
       {/* Flat Scannable Rows */}
-      <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)] text-xs">
+      <div className="divide-y divide-neutral-200/70 dark:divide-neutral-800/80 border-t border-b border-neutral-200/70 dark:border-neutral-800/80 text-xs">
         {/* Offline Local Storage & Vault Backup */}
         <div className="py-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-[var(--text)]">Offline Local Vault</span>
-            <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--elevated)] text-[var(--text-secondary)] border border-[var(--border)]">
+            <span className="font-semibold text-neutral-900 dark:text-neutral-100">Offline Local Vault</span>
+            <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">
               {docCount} Document{docCount !== 1 ? 's' : ''}
             </span>
           </div>
-          <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
             Your writing is stored 100% locally on this device. Export a full JSON snapshot or restore anytime.
           </p>
 
@@ -202,7 +202,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
               type="button"
               onClick={handleExportAll}
               disabled={isExporting}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--text)] text-[var(--surface)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isExporting ? 'Exporting...' : 'Export Vault (JSON)'}</span>
@@ -211,7 +211,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
             <button
               type="button"
               onClick={() => restoreInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] font-medium text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Restore Vault</span>
@@ -240,11 +240,11 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
 
           {persistence.supported && (
             <div className="pt-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+              <div className="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
                 <ShieldCheck className={`w-3.5 h-3.5 ${persistence.persisted ? 'text-emerald-500' : 'text-amber-500'}`} />
                 <span>
                   Browser Persistence:{' '}
-                  <strong className="text-[var(--text)]">
+                  <strong className="text-neutral-900 dark:text-neutral-100">
                     {persistence.persisted ? 'Protected' : 'Best-Effort'}
                   </strong>
                 </span>
@@ -253,7 +253,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                 <button
                   type="button"
                   onClick={handleRequestPersistence}
-                  className="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--elevated)] text-[11px] font-medium text-[var(--text)] cursor-pointer"
+                  className="px-2.5 py-1 rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-[11px] font-medium text-neutral-900 dark:text-neutral-100 cursor-pointer"
                 >
                   Enable Shield
                 </button>
@@ -266,18 +266,18 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
         {isFileSystemAccessSupported() && (
           <div className="py-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-[var(--text)]">Local Disk Mirror Vault</span>
+              <span className="font-semibold text-neutral-900 dark:text-neutral-100">Local Disk Mirror Vault</span>
               <span
                 className={`px-2 py-0.5 rounded-md font-mono text-[11px] border ${
                   mirrorFolderName
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--muted)]'
+                    : 'border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400'
                 }`}
               >
                 {mirrorFolderName ? mirrorFolderName : 'Not Linked'}
               </span>
             </div>
-            <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
               Auto-mirrors notes as <code className="font-mono">.md</code> files to a folder on your drive.
             </p>
 
@@ -286,7 +286,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                 type="button"
                 onClick={handleLinkMirrorFolder}
                 disabled={isSyncingMirror}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 <FolderSync className={`w-3.5 h-3.5 ${isSyncingMirror ? 'animate-spin' : ''}`} />
                 <span>{mirrorFolderName ? 'Change Folder' : 'Link Backup Folder'}</span>
@@ -298,7 +298,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                     type="button"
                     onClick={handleSyncMirrorNow}
                     disabled={isSyncingMirror}
-                    className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text-secondary)] text-xs font-medium cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-600 dark:text-neutral-300 text-xs font-medium cursor-pointer disabled:opacity-50"
                   >
                     {isSyncingMirror ? 'Syncing...' : 'Sync All Now'}
                   </button>
@@ -308,7 +308,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${
                       autoMirror
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                        : 'border-[var(--border)] text-[var(--muted)]'
+                        : 'border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400'
                     }`}
                   >
                     Auto-Mirror: {autoMirror ? 'ON' : 'OFF'}
@@ -316,7 +316,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                   <button
                     type="button"
                     onClick={handleUnlinkMirror}
-                    className="px-2 py-1.5 text-[11px] text-[var(--muted)] hover:text-rose-600 cursor-pointer"
+                    className="px-2 py-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 hover:text-rose-600 cursor-pointer"
                   >
                     Unlink
                   </button>
@@ -335,12 +335,12 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
         {/* Offline Export & Diagram Pack */}
         <div className="py-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-[var(--text)]">Offline Export &amp; Diagram Pack</span>
+            <span className="font-semibold text-neutral-900 dark:text-neutral-100">Offline Export &amp; Diagram Pack</span>
             <span
               className={`px-2 py-0.5 rounded-md font-mono text-[11px] border ${
                 offlinePackReady
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                  : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--muted)]'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400'
               }`}
             >
               {isWarmingPack && warmupProgress
@@ -350,7 +350,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                   : 'Not Cached'}
             </span>
           </div>
-          <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
             Caches KaTeX math, Mermaid diagrams, and PDF/DOCX exporters (~4.5 MB) locally for offline use.
           </p>
 
@@ -359,7 +359,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
               type="button"
               onClick={() => handleDownloadOfflinePack(offlinePackReady)}
               disabled={isWarmingPack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isWarmingPack ? 'animate-spin' : ''}`} />
               <span>
@@ -380,8 +380,8 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
         {/* Reset Defaults */}
         <div className="py-3.5 flex items-center justify-between gap-3">
           <div>
-            <span className="font-semibold text-[var(--text)]">Reset Editor Preferences</span>
-            <p className="text-[11px] text-[var(--muted)]">Restore typography, size, and line height to defaults</p>
+            <span className="font-semibold text-neutral-900 dark:text-neutral-100">Reset Editor Preferences</span>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Restore typography, size, and line height to defaults</p>
           </div>
           {resetConfirm ? (
             <div className="flex items-center gap-1.5 shrink-0">
@@ -398,7 +398,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
               <button
                 type="button"
                 onClick={() => setResetConfirm(false)}
-                className="px-2 py-1 rounded-md text-[var(--muted)] hover:text-[var(--text)] text-[11px] cursor-pointer"
+                className="px-2 py-1 rounded-md text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-[11px] cursor-pointer"
               >
                 Cancel
               </button>
@@ -407,7 +407,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
             <button
               type="button"
               onClick={() => setResetConfirm(true)}
-              className="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--elevated)] text-[var(--text)] text-xs font-medium transition-colors cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 text-xs font-medium transition-colors cursor-pointer shrink-0"
             >
               Reset Defaults
             </button>

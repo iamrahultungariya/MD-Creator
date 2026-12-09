@@ -111,6 +111,12 @@
     color: inherit !important;
   }
 
+  /* CodeMirror draws its own .cm-selectionLayer; keep native ::selection transparent inside .cm-editor to avoid double selection layers */
+  .cm-editor .cm-content ::selection,
+  .cm-editor .cm-content::selection {
+    background-color: transparent !important;
+  }
+
   *, ::after, ::before {
     border-color: var(--border, var(--color-neutral-200, #e5e5e5));
   }

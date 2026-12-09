@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, Compass, Cpu, DollarSign, HelpCircle, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck, Sparkles } from 'lucide-react';
+import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, DollarSign, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useThemeStore } from '../../stores/useThemeStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { ProfileDropdown } from '../auth/ProfileDropdown';
@@ -38,32 +38,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
       setActiveSection('pricing');
       return;
     }
-    if (location.pathname !== '/') {
-      setActiveSection('');
+    if (location.pathname === '/') {
+      setActiveSection('home');
       return;
     }
-
-    const sectionIds = ['features', 'mimo', 'architecture', 'faq'];
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 140;
-      let current = '';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            current = id;
-            break;
-          }
-        }
-      }
-      setActiveSection(current);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    setActiveSection('');
   }, [location.pathname]);
 
   useEffect(() => {
@@ -83,20 +62,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       navigate('/');
-    }
-  };
-
-  const handleNavClick = (sectionId: string) => {
-    setIsMobileMenuOpen(false);
-    if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        const el = document.getElementById(sectionId);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
-      const el = document.getElementById(sectionId);
-      el?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -171,34 +136,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
         {/* Center: Plain text navigation with active highlight */}
         <nav className="hidden md:flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
           <button
-            onClick={() => handleNavClick('features')}
-            className={getNavClass('features')}
+            onClick={() => navigate('/')}
+            className={getNavClass('home')}
           >
-            Features
-          </button>
-          <button
-            onClick={() => handleNavClick('mimo')}
-            className={getNavClass('mimo')}
-          >
-            Mimo
-          </button>
-          <button
-            onClick={() => handleNavClick('architecture')}
-            className={getNavClass('architecture')}
-          >
-            Architecture
+            Home
           </button>
           <button
             onClick={() => navigate('/pricing')}
             className={getNavClass('pricing')}
           >
             Pricing
-          </button>
-          <button
-            onClick={() => handleNavClick('faq')}
-            className={getNavClass('faq')}
-          >
-            FAQ
           </button>
           <button
             onClick={() => navigate('/blog')}
@@ -371,30 +318,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
             <div className="grid grid-cols-2 gap-2 text-xs font-medium">
               <button
                 type="button"
-                onClick={() => handleNavClick('features')}
-                className={`${getMobileNavClass('features')} flex items-center gap-2`}
-              >
-                <Compass className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                <span>Features</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('mimo')}
-                className={`${getMobileNavClass('mimo')} flex items-center gap-2`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                <span>Mimo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('architecture')}
-                className={`${getMobileNavClass('architecture')} flex items-center gap-2`}
-              >
-                <Cpu className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                <span>Architecture</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   navigate('/pricing');
@@ -403,14 +326,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
               >
                 <DollarSign className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                 <span>Pricing</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('faq')}
-                className={`${getMobileNavClass('faq')} flex items-center gap-2`}
-              >
-                <HelpCircle className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                <span>FAQ</span>
               </button>
               <button
                 type="button"

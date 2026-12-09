@@ -5,7 +5,6 @@ import { Button } from '../components/common/Button';
 import { Navbar } from '../components/home/Navbar';
 import { Hero } from '../components/home/Hero';
 import { StudioWorkspaceDemo } from '../components/home/StudioWorkspaceDemo';
-import { CoreValuesSection } from '../components/home/CoreValuesSection';
 import { MimoShowcaseSection } from '../components/home/MimoShowcaseSection';
 import { BenchmarkSection } from '../components/home/BenchmarkSection';
 import { FaqSection } from '../components/home/FaqSection';
@@ -72,13 +71,10 @@ export const HomePage: React.FC = () => {
           onOpenEditor={() => navigate('/editor')}
         />
 
-        {/* 3-Column Core Architecture Pillars */}
-        <CoreValuesSection />
-
         {/* Flagship AI Markdown Companion Showcase */}
         {FEATURE_FLAGS.mimo && <MimoShowcaseSection />}
 
-        {/* Speed & Architecture Benchmark Matrix */}
+        {/* Combined Architecture & Benchmark Matrix */}
         <BenchmarkSection />
 
         {/* Developer & Researcher FAQ Accordion */}

@@ -28,8 +28,11 @@ export const proseTheme = EditorView.theme({
     borderLeftColor: '#6D3FE0',
     borderLeftWidth: '2.5px',
   },
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': {
     backgroundColor: 'var(--selection-bg, rgba(130, 87, 245, 0.25)) !important',
+  },
+  '.cm-content ::selection, .cm-content::selection': {
+    backgroundColor: 'transparent !important',
   },
   '.cm-activeLine': {
     backgroundColor: 'transparent',
@@ -58,7 +61,7 @@ export const darkProseTheme = EditorView.theme(
     '.cm-cursor': {
       borderLeftColor: '#9E7EFF',
     },
-    '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+    '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': {
       backgroundColor: 'var(--selection-bg, rgba(158, 126, 255, 0.3)) !important',
     },
     '.cm-gutters': {

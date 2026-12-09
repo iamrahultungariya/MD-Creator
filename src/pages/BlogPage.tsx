@@ -99,21 +99,6 @@ export const BlogPage: React.FC = () => {
               Blog &amp; Architecture
             </span>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              to="/pricing"
-              className="text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white font-medium px-2 py-1"
-            >
-              Pricing
-            </Link>
-            <Link
-              to="/editor"
-              className="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition-colors"
-            >
-              Open Studio
-            </Link>
-          </div>
         </div>
       </header>
 
