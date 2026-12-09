@@ -76,18 +76,6 @@ export interface MimoInputDockProps {
 
 const EMPTY_PINNED_ARRAY: string[] = [];
 
-const SNOW_PARTICLES = [
-  { kind: 'orb', left: '5%', size: 4, duration: '6.8s', delay: '-1.1s', swayA: '5px', swayB: '-4px', drift: '3px', opacity: 0.35, blur: true },
-  { kind: 'crystal', left: '13%', size: 11, duration: '5.2s', delay: '-2.6s', swayA: '-6px', swayB: '7px', drift: '-3px', opacity: 0.62, blur: false },
-  { kind: 'orb', left: '23%', size: 3, duration: '7.4s', delay: '-4.2s', swayA: '4px', swayB: '-5px', drift: '2px', opacity: 0.28, blur: true },
-  { kind: 'orb', left: '34%', size: 5, duration: '5.9s', delay: '-0.7s', swayA: '-5px', swayB: '6px', drift: '-4px', opacity: 0.45, blur: false },
-  { kind: 'crystal', left: '47%', size: 9, duration: '6.1s', delay: '-3.4s', swayA: '7px', swayB: '-5px', drift: '5px', opacity: 0.52, blur: false },
-  { kind: 'orb', left: '59%', size: 3.5, duration: '7.1s', delay: '-1.9s', swayA: '-4px', swayB: '4px', drift: '-2px', opacity: 0.3, blur: true },
-  { kind: 'orb', left: '70%', size: 4.5, duration: '5.5s', delay: '-4.8s', swayA: '6px', swayB: '-6px', drift: '4px', opacity: 0.48, blur: false },
-  { kind: 'crystal', left: '82%', size: 10, duration: '5.7s', delay: '-1.4s', swayA: '-7px', swayB: '5px', drift: '-4px', opacity: 0.58, blur: false },
-  { kind: 'orb', left: '93%', size: 3.5, duration: '6.6s', delay: '-3.1s', swayA: '5px', swayB: '-4px', drift: '3px', opacity: 0.34, blur: true },
-] as const;
-
 export const MimoInputDock: React.FC<MimoInputDockProps> = ({
   docId,
   docContent,
@@ -494,136 +482,251 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
       )}
 
       {/* Text Area & Action */}
-      <div className="relative flex items-end gap-2 bg-neutral-50 dark:bg-neutral-900 border border-sky-200/80 dark:border-sky-800/50 rounded-xl p-2.5 shadow-[inset_0_2px_10px_rgba(186,230,253,0.22)] dark:shadow-[inset_0_2px_12px_rgba(125,211,252,0.10)] focus-within:border-sky-400 dark:focus-within:border-sky-600 transition-colors">
-        {/* Volumetric Snow-Cap Draping Across Full Top Edge */}
+      <div className="relative flex items-end gap-2 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-2.5 focus-within:border-neutral-400 dark:focus-within:border-neutral-600 transition-colors">
         <svg
-          aria-hidden="true"
-          viewBox="0 0 400 20"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 560 116"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute -top-[9px] left-0 right-0 h-5 w-full z-10 drop-shadow-[0_2px_3px_rgba(14,116,144,0.16)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
-        >
-          <defs>
-            <linearGradient id="mimo-snow-drift-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="58%" stopColor="#f0f9ff" />
-              <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.92" />
-            </linearGradient>
-          </defs>
-          {/* Main volumetric snowdrift wrapping corners */}
-          <path
-            d="M0,15 C1,7 6,4 16,5 C30,6 42,2 62,4 C84,6 98,1 124,4 C150,7 172,2 200,4 C228,6 254,1 282,4 C308,7 330,2 356,4 C374,6 392,3 398,10 C399,12 400,14 400,16 C392,11 380,13 366,11 C348,9 332,14 312,11 C292,8 272,13 248,10 C226,8 206,13 182,11 C158,9 138,14 114,11 C90,8 70,13 46,11 C28,9 14,12 0,15 Z"
-            fill="url(#mimo-snow-drift-grad)"
-          />
-          {/* Crisp top specular snow rim */}
-          <path
-            d="M4,11 C10,5 24,5 40,5 C66,5 86,2 114,4 C146,6 172,2 200,4 C230,6 258,2 288,4 C318,6 344,3 372,5 C386,6 393,6 397,10"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            opacity="0.9"
-          />
-        </svg>
-
-        {/* Crisp Non-Stretched Glassy Icicle Clusters (Left & Right) */}
-        <svg
+          role="presentation"
           aria-hidden="true"
-          viewBox="0 0 42 18"
-          width="42"
-          height="18"
-          className="pointer-events-none absolute top-[1px] left-3 z-10 drop-shadow-[0_1px_2px_rgba(56,189,248,0.22)]"
+          className="pointer-events-none absolute -inset-x-[2px] -top-[6px] -bottom-[2px] w-[calc(100%+4px)] h-[calc(100%+8px)] z-10"
         >
-          <defs>
-            <linearGradient id="mimo-icicle-grad-l" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f0f9ff" stopOpacity="0.95" />
-              <stop offset="60%" stopColor="#bae6fd" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.45" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M2,0 Q5,12 6,15 Q7,12 9.5,0 Z M13,0 Q14.5,7 15.5,9 Q16.5,7 18,0 Z M25,0 Q27,10 28.5,12.5 Q30,10 32,0 Z"
-            fill="url(#mimo-icicle-grad-l)"
-          />
-          <path
-            d="M5,1.5 L5.8,12 M27.5,1.5 L28.2,10"
-            stroke="#ffffff"
-            strokeWidth="0.75"
-            strokeLinecap="round"
-            opacity="0.85"
-          />
-        </svg>
+          <title>Frosted Winter Input Overlay</title>
+          <desc>Realistic frosted glass border, corner ice ferns, sculpted 3D snow cap, translucent icicles, and depth-of-field snowfall.</desc>
 
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 38 16"
-          width="38"
-          height="16"
-          className="pointer-events-none absolute top-[1px] right-4 z-10 drop-shadow-[0_1px_2px_rgba(56,189,248,0.22)]"
-        >
           <defs>
-            <linearGradient id="mimo-icicle-grad-r" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f0f9ff" stopOpacity="0.95" />
-              <stop offset="60%" stopColor="#bae6fd" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.45" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M4,0 Q6,8 7,10.5 Q8,8 10,0 Z M19,0 Q21.5,11 23,14.5 Q24.5,11 27,0 Z M30,0 Q31,6 32,7.5 Q33,6 34,0 Z"
-            fill="url(#mimo-icicle-grad-r)"
-          />
-          <path
-            d="M22,1.5 L22.8,12"
-            stroke="#ffffff"
-            strokeWidth="0.75"
-            strokeLinecap="round"
-            opacity="0.85"
-          />
-        </svg>
+            <clipPath id="clip-input-interior">
+              <rect x="2" y="6" width="556" height="108" rx="14" ry="14" />
+            </clipPath>
 
-        {/* 2-Layer Parallax Falling Snow (Soft Bokeh Orbs + 6-Branch Crystal Flakes) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl z-0"
-        >
-          {SNOW_PARTICLES.map((p, idx) => (
-            <svg
-              key={idx}
-              viewBox="0 0 24 24"
-              width={p.size}
-              height={p.size}
-              style={
-                {
-                  left: p.left,
-                  top: '-12px',
-                  filter: p.blur ? 'blur(0.6px)' : undefined,
-                  '--snow-duration': p.duration,
-                  '--snow-delay': p.delay,
-                  '--snow-sway-a': p.swayA,
-                  '--snow-sway-b': p.swayB,
-                  '--snow-drift': p.drift,
-                  '--snow-opacity': p.opacity,
-                } as React.CSSProperties
+            <linearGradient id="grad-ice-border" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#E6F4FF" stopOpacity="0.85" />
+              <stop offset="30%" stopColor="#93C5FD" stopOpacity="0.45" />
+              <stop offset="65%" stopColor="#BAE6FD" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#E0F2FE" stopOpacity="0.8" />
+            </linearGradient>
+
+            <linearGradient id="grad-frost-top" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#CBE7FF" stopOpacity="0.34" />
+              <stop offset="40%" stopColor="#93C5FD" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#93C5FD" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="grad-frost-bottom" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.28" />
+              <stop offset="45%" stopColor="#7DD3FC" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#7DD3FC" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="grad-frost-left" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.36" />
+              <stop offset="50%" stopColor="#93C5FD" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#93C5FD" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="grad-frost-right" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.36" />
+              <stop offset="50%" stopColor="#93C5FD" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#93C5FD" stopOpacity="0" />
+            </linearGradient>
+
+            <radialGradient id="grad-corner-bloom" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.42" />
+              <stop offset="55%" stopColor="#93C5FD" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#93C5FD" stopOpacity="0" />
+            </radialGradient>
+
+            <linearGradient id="grad-snow-cap" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+              <stop offset="45%" stopColor="#E6F2FC" stopOpacity="0.95" />
+              <stop offset="78%" stopColor="#B0CEE8" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#739AC0" stopOpacity="0.88" />
+            </linearGradient>
+
+            <linearGradient id="grad-snow-ao" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#09131F" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#09131F" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="grad-icicle-body" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#F0F9FF" stopOpacity="0.92" />
+              <stop offset="35%" stopColor="#BAE6FD" stopOpacity="0.72" />
+              <stop offset="75%" stopColor="#7DD3FC" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#E0F2FE" stopOpacity="0.22" />
+            </linearGradient>
+
+            <linearGradient id="grad-icicle-spec" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+              <stop offset="65%" stopColor="#E0F2FE" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.1" />
+            </linearGradient>
+
+            <radialGradient id="grad-bokeh" cx="45%" cy="40%" r="55%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+              <stop offset="50%" stopColor="#DBEAFE" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#93C5FD" stopOpacity="0" />
+            </radialGradient>
+
+            <g id="part-crystal-flake" stroke="#E2F1FF" strokeLinecap="round" fill="none">
+              <line x1="0" y1="-5" x2="0" y2="5" strokeWidth="0.75" />
+              <line x1="-4.33" y1="-2.5" x2="4.33" y2="2.5" strokeWidth="0.75" />
+              <line x1="-4.33" y1="2.5" x2="4.33" y2="-2.5" strokeWidth="0.75" />
+              <path d="M-1.3,-3.6 L0,-2.4 L1.3,-3.6 M-1.3,3.6 L0,2.4 L1.3,3.6" strokeWidth="0.55" />
+              <path d="M-3.5,-0.8 L-2.1,-1.2 L-2.4,-2.6 M3.5,0.8 L2.1,1.2 L2.4,2.6" strokeWidth="0.55" />
+              <path d="M3.5,-0.8 L2.1,-1.2 L2.4,-2.6 M-3.5,0.8 L-2.1,1.2 L-2.4,2.6" strokeWidth="0.55" />
+              <circle cx="0" cy="0" r="0.8" fill="#FFFFFF" stroke="none" />
+            </g>
+
+            <g id="part-frost-fern" stroke="#CBE7FF" strokeLinecap="round" fill="none">
+              <path d="M0,0 Q14,-10 34,-26 M8,-6 L10,-16 M14,-10 L24,-10 M20,-15 L21,-24 M25,-19 L34,-18" strokeWidth="0.75" opacity="0.5" />
+              <path d="M0,0 Q20,-4 46,-10 M12,-3 L18,-9 M22,-5 L30,-1 M32,-7 L38,-12" strokeWidth="0.65" opacity="0.4" />
+              <path d="M0,0 Q6,-18 14,-38 M4,-12 L11,-17 M7,-20 L2,-26 M10,-28 L16,-31" strokeWidth="0.65" opacity="0.38" />
+            </g>
+
+            <style>{`
+              .snow-fall {
+                animation: frost-fall var(--d, 7s) cubic-bezier(0.37, 0.08, 0.63, 0.92) var(--delay, 0s) infinite;
+                will-change: transform, opacity;
               }
-              className="mimo-snowflake absolute text-sky-400/80 dark:text-sky-100/80"
-            >
-              {p.kind === 'orb' ? (
-                <circle cx="12" cy="12" r="8" fill="currentColor" />
-              ) : (
-                <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none">
-                  <line x1="12" y1="2" x2="12" y2="22" />
-                  <line x1="3.34" y1="7" x2="20.66" y2="17" />
-                  <line x1="20.66" y1="7" x2="3.34" y2="17" />
-                  <polyline points="9.5,4.5 12,7 14.5,4.5" />
-                  <polyline points="9.5,19.5 12,17 14.5,19.5" />
-                  <polyline points="4.8,10.5 7.5,9.5 6.8,6.8" />
-                  <polyline points="17.2,17.2 16.5,14.5 19.2,13.5" />
-                  <polyline points="17.2,6.8 16.5,9.5 19.2,10.5" />
-                  <polyline points="4.8,13.5 7.5,14.5 6.8,17.2" />
-                </g>
-              )}
-            </svg>
-          ))}
-        </div>
+              .snow-sway {
+                animation: frost-sway var(--sd, 3.6s) cubic-bezier(0.45, 0, 0.55, 1) var(--sdelay, 0s) infinite;
+                transform-box: fill-box;
+                transform-origin: center;
+                will-change: transform;
+              }
+              .snow-sway-rev {
+                animation: frost-sway-rev var(--sd, 4.1s) cubic-bezier(0.45, 0, 0.55, 1) var(--sdelay, 0s) infinite;
+                transform-box: fill-box;
+                transform-origin: center;
+                will-change: transform;
+              }
+              @keyframes frost-fall {
+                0% { transform: translateY(-8px); opacity: 0; }
+                12% { opacity: 1; }
+                85% { opacity: 1; }
+                100% { transform: translateY(118px); opacity: 0; }
+              }
+              @keyframes frost-sway {
+                0%, 100% { transform: translateX(-6px) rotate(-20deg); }
+                50% { transform: translateX(6px) rotate(20deg); }
+              }
+              @keyframes frost-sway-rev {
+                0%, 100% { transform: translateX(7px) rotate(25deg); }
+                50% { transform: translateX(-7px) rotate(-25deg); }
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .snow-fall, .snow-sway, .snow-sway-rev {
+                  animation: none;
+                  opacity: 0.45;
+                  transform: translateY(48px);
+                }
+              }
+            `}</style>
+          </defs>
+
+          <g id="layer-frost-vignette" clipPath="url(#clip-input-interior)">
+            <rect x="2" y="6" width="556" height="28" fill="url(#grad-frost-top)" />
+            <rect x="2" y="88" width="556" height="26" fill="url(#grad-frost-bottom)" />
+            <rect x="2" y="6" width="46" height="108" fill="url(#grad-frost-left)" />
+            <rect x="512" y="6" width="46" height="108" fill="url(#grad-frost-right)" />
+
+            <ellipse cx="14" cy="104" rx="48" ry="34" fill="url(#grad-corner-bloom)" />
+            <ellipse cx="546" cy="104" rx="52" ry="36" fill="url(#grad-corner-bloom)" />
+            <ellipse cx="18" cy="16" rx="42" ry="26" fill="url(#grad-corner-bloom)" opacity="0.7" />
+            <ellipse cx="542" cy="16" rx="46" ry="28" fill="url(#grad-corner-bloom)" opacity="0.75" />
+
+            <g id="layer-corner-ferns">
+              <use href="#part-frost-fern" transform="translate(4, 112) scale(1.1)" />
+              <use href="#part-frost-fern" transform="translate(556, 112) scale(-1.15, 1.1)" />
+              <use href="#part-frost-fern" transform="translate(6, 12) scale(0.8, -0.75)" opacity="0.65" />
+              <use href="#part-frost-fern" transform="translate(554, 12) scale(-0.85, -0.75)" opacity="0.65" />
+            </g>
+
+            <g id="layer-snow-far">
+              <g transform="translate(36, 0)"><g className="snow-fall" style={{ '--d': '9.4s', '--delay': '-2.1s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '4.6s' } as React.CSSProperties}><circle r="4.8" fill="url(#grad-bokeh)" /></g></g></g>
+              <g transform="translate(118, 0)"><g className="snow-fall" style={{ '--d': '10.2s', '--delay': '-6.4s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '5.1s' } as React.CSSProperties}><circle r="5.4" fill="url(#grad-bokeh)" /></g></g></g>
+              <g transform="translate(212, 0)"><g className="snow-fall" style={{ '--d': '8.9s', '--delay': '-1.3s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '4.4s' } as React.CSSProperties}><circle r="4.2" fill="url(#grad-bokeh)" /></g></g></g>
+              <g transform="translate(310, 0)"><g className="snow-fall" style={{ '--d': '9.8s', '--delay': '-5.2s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '4.9s' } as React.CSSProperties}><circle r="5.0" fill="url(#grad-bokeh)" /></g></g></g>
+              <g transform="translate(418, 0)"><g className="snow-fall" style={{ '--d': '9.1s', '--delay': '-7.8s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '4.5s' } as React.CSSProperties}><circle r="4.6" fill="url(#grad-bokeh)" /></g></g></g>
+              <g transform="translate(508, 0)"><g className="snow-fall" style={{ '--d': '10.5s', '--delay': '-3.6s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '5.0s' } as React.CSSProperties}><circle r="5.2" fill="url(#grad-bokeh)" /></g></g></g>
+            </g>
+
+            <g id="layer-snow-mid" fill="#E0F2FE" opacity="0.72">
+              <g transform="translate(24, 0)"><g className="snow-fall" style={{ '--d': '6.8s', '--delay': '-1.1s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.4s' } as React.CSSProperties}><circle r="1.2" /></g></g></g>
+              <g transform="translate(76, 0)"><g className="snow-fall" style={{ '--d': '7.4s', '--delay': '-4.3s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '3.8s' } as React.CSSProperties}><circle r="1.6" /></g></g></g>
+              <g transform="translate(148, 0)"><g className="snow-fall" style={{ '--d': '6.3s', '--delay': '-2.7s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.2s' } as React.CSSProperties}><circle r="1.1" /></g></g></g>
+              <g transform="translate(194, 0)"><g className="snow-fall" style={{ '--d': '7.1s', '--delay': '-5.8s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '3.6s' } as React.CSSProperties}><circle r="1.4" /></g></g></g>
+              <g transform="translate(268, 0)"><g className="snow-fall" style={{ '--d': '6.5s', '--delay': '-0.9s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.3s' } as React.CSSProperties}><circle r="1.5" /></g></g></g>
+              <g transform="translate(342, 0)"><g className="snow-fall" style={{ '--d': '7.6s', '--delay': '-3.9s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '3.9s' } as React.CSSProperties}><circle r="1.2" /></g></g></g>
+              <g transform="translate(396, 0)"><g className="snow-fall" style={{ '--d': '6.9s', '--delay': '-6.1s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.5s' } as React.CSSProperties}><circle r="1.6" /></g></g></g>
+              <g transform="translate(462, 0)"><g className="snow-fall" style={{ '--d': '7.2s', '--delay': '-2.2s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '3.7s' } as React.CSSProperties}><circle r="1.3" /></g></g></g>
+              <g transform="translate(534, 0)"><g className="snow-fall" style={{ '--d': '6.6s', '--delay': '-4.8s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.1s' } as React.CSSProperties}><circle r="1.4" /></g></g></g>
+            </g>
+
+            <g id="layer-snow-near" opacity="0.82">
+              <g transform="translate(88, 0)"><g className="snow-fall" style={{ '--d': '5.4s', '--delay': '-1.7s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '3.0s' } as React.CSSProperties}><use href="#part-crystal-flake" transform="scale(0.8)" /></g></g></g>
+              <g transform="translate(278, 0)"><g className="snow-fall" style={{ '--d': '5.9s', '--delay': '-3.8s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.3s' } as React.CSSProperties}><use href="#part-crystal-flake" transform="scale(0.95)" /></g></g></g>
+              <g transform="translate(376, 0)"><g className="snow-fall" style={{ '--d': '5.2s', '--delay': '-0.6s' } as React.CSSProperties}><g className="snow-sway" style={{ '--sd': '2.9s' } as React.CSSProperties}><use href="#part-crystal-flake" transform="scale(1.05)" /></g></g></g>
+              <g transform="translate(486, 0)"><g className="snow-fall" style={{ '--d': '5.7s', '--delay': '-2.9s' } as React.CSSProperties}><g className="snow-sway-rev" style={{ '--sd': '3.2s' } as React.CSSProperties}><use href="#part-crystal-flake" transform="scale(0.75)" /></g></g></g>
+            </g>
+          </g>
+
+          <rect id="layer-ice-border" x="2" y="6" width="556" height="108" rx="14" ry="14" fill="none" stroke="url(#grad-ice-border)" strokeWidth="1.35" />
+
+          <path id="layer-snow-ao" d="M8,13 C42,18 78,15 118,12 C180,10 265,10 355,10 C425,10 475,14 514,15 C532,16 544,15 552,13 L552,20 C520,22 465,18 400,15 C310,14 215,15 125,18 C70,21 30,22 8,18 Z" fill="url(#grad-snow-ao)" />
+
+          <g id="layer-icicles">
+            <g id="part-icicle-l1">
+              <path d="M18,12 C19.5,20 21,29 22.8,33 C24.2,28 25.5,20 26.8,12 Z" fill="url(#grad-icicle-body)" />
+              <path d="M20.2,12.5 L22.6,31.2" stroke="url(#grad-icicle-spec)" strokeWidth="1" strokeLinecap="round" />
+              <path d="M25.2,12.5 L23,31.5" stroke="#5E85A8" strokeWidth="0.65" opacity="0.5" strokeLinecap="round" />
+            </g>
+            <g id="part-icicle-l2">
+              <path d="M29,12 C29.8,17 30.6,21 31.4,24 C32.3,20.5 33,16.5 33.8,12 Z" fill="url(#grad-icicle-body)" opacity="0.88" />
+              <path d="M30.5,12.5 L31.4,22.5" stroke="url(#grad-icicle-spec)" strokeWidth="0.75" strokeLinecap="round" />
+            </g>
+            <g id="part-icicle-l3">
+              <path d="M35.5,12 C37.2,22 39.2,34 41.2,41 C43.2,33.5 45,22 46.8,12 Z" fill="url(#grad-icicle-body)" />
+              <path d="M38.4,12.5 L41,38.8" stroke="url(#grad-icicle-spec)" strokeWidth="1.25" strokeLinecap="round" />
+              <path d="M44.4,12.5 L41.5,39.2" stroke="#557B9E" strokeWidth="0.7" opacity="0.55" strokeLinecap="round" />
+            </g>
+            <g id="part-icicle-l4">
+              <path d="M49.5,12 C50.5,18 51.6,23.5 52.6,26.5 C53.8,23 54.8,18 55.8,12 Z" fill="url(#grad-icicle-body)" opacity="0.85" />
+              <path d="M51.2,12.5 L52.5,24.8" stroke="url(#grad-icicle-spec)" strokeWidth="0.8" strokeLinecap="round" />
+            </g>
+            <g id="part-icicle-mid">
+              <path d="M126,10 C126.8,14.5 127.6,18.5 128.4,21 C129.2,18.2 130,14.5 130.8,10 Z" fill="url(#grad-icicle-body)" opacity="0.78" />
+              <path d="M127.6,10.5 L128.4,19.5" stroke="url(#grad-icicle-spec)" strokeWidth="0.7" strokeLinecap="round" />
+            </g>
+
+            <g id="part-icicle-r1">
+              <path d="M498,11 C499.2,17.5 500.5,24 501.8,27.5 C503.1,23.8 504.2,17.5 505.4,11 Z" fill="url(#grad-icicle-body)" opacity="0.9" />
+              <path d="M500.2,11.5 L501.7,25.8" stroke="url(#grad-icicle-spec)" strokeWidth="0.9" strokeLinecap="round" />
+            </g>
+            <g id="part-icicle-r2">
+              <path d="M514,11.5 C515.6,21 517.4,32 519.2,37.5 C521.1,31.5 522.8,21 524.4,11.5 Z" fill="url(#grad-icicle-body)" />
+              <path d="M516.8,12 L519.1,35.5" stroke="url(#grad-icicle-spec)" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M522.2,12 L519.5,35.8" stroke="#557B9E" strokeWidth="0.7" opacity="0.52" strokeLinecap="round" />
+            </g>
+            <g id="part-icicle-r3">
+              <path d="M528,11.5 C528.9,16.5 529.8,20.5 530.7,23 C531.6,20.2 532.4,16.5 533.2,11.5 Z" fill="url(#grad-icicle-body)" opacity="0.85" />
+              <path d="M529.6,12 L530.7,21.5" stroke="url(#grad-icicle-spec)" strokeWidth="0.75" strokeLinecap="round" />
+            </g>
+          </g>
+
+          <g id="layer-snow-cap">
+            <path d="M2,17 C2,10 8,5 18,4 C30,3 38,0.8 52,1.5 C66,2.2 76,5 92,4.5 C106,4 118,5.8 134,5.4 C150,5 166,6.4 188,6.3 C235,6.1 325,6.4 388,5.8 C412,5.6 426,3.5 446,3.8 C464,4 476,5.5 492,4.2 C508,2.8 522,0.8 538,2.2 C549,3.2 558,8.5 558,17 C556,14.5 551,12.2 544,12.4 C535,12.8 526,14.8 515,13.6 C504,12.4 494,13.4 482,11.8 C466,9.8 446,11.2 424,9.6 C380,8.4 310,8.8 240,8.5 C186,8.3 148,9.8 118,11.2 C96,12.2 82,10.6 66,12.4 C52,14 38,14.2 24,13.2 C13,12.4 6,14.2 2,17 Z" fill="url(#grad-snow-cap)" />
+            <path d="M12,6.5 C26,4.2 38,2 52,2.5 C65,3 76,5.4 92,5 C108,4.6 122,6.2 142,6 M424,4.8 C442,3.8 462,4.6 482,4.8 C502,4.5 520,1.8 538,3.2 C545,3.8 551,6.2 554,9.5" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.88" />
+            <g fill="#FFFFFF" opacity="0.75">
+              <circle cx="34" cy="4.2" r="0.9" />
+              <circle cx="56" cy="3.4" r="0.7" />
+              <circle cx="78" cy="6.2" r="0.8" />
+              <circle cx="448" cy="4.8" r="0.8" />
+              <circle cx="516" cy="3.6" r="0.9" />
+              <circle cx="536" cy="4.8" r="0.7" />
+            </g>
+          </g>
+        </svg>
         {/* Floating Slash Quick Actions Popover (Text-only, Zero Icons) */}
         {isSlashActive && !isAiExcluded && (
           <div
