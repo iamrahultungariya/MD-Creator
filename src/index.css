@@ -135,7 +135,13 @@
 }
 
 html {
-  font-size: 14.5px;
+  font-size: 16px;
+}
+
+@media (max-width: 640px) {
+  html {
+    font-size: 14.5px;
+  }
 }
 
 body {
@@ -324,7 +330,7 @@ article mark,
 .cm-editor {
   height: 100%;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.75;
 }
 

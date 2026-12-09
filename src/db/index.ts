@@ -522,9 +522,25 @@ export async function emptyTrash(): Promise<number> {
       await db.revisions.where('documentId').equals(id).delete();
     }
   });
-
   notifyDocumentStoreChanged(undefined, 'all');
   return ids.length;
+}
+
+/**
+ * Permanently purges trashed documents whose 30-day retention window has expired.
+ */
+export async function purgeExpiredLocalTrash(): Promise<number> {
+  const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+  const cutoff = Date.now() - THIRTY_DAYS_MS;
+  const expired = await db.documents
+    .filter((d) => Boolean(d.isDeleted) && typeof d.deletedAt === 'number' && d.deletedAt < cutoff)
+    .toArray();
+  if (expired.length === 0) return 0;
+
+  for (const doc of expired) {
+    await deleteDocument(doc.id, true);
+  }
+  return expired.length;
 }
 
 /**

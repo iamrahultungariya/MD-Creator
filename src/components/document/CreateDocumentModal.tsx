@@ -8,7 +8,6 @@ import {
   Tag, 
   Plus, 
   BookOpen, 
-  Calendar, 
   Cpu, 
   Layers,
   ChevronDown,
@@ -32,6 +31,12 @@ interface StarterBlueprint {
   icon: React.ElementType;
 }
 
+const BLUEPRINT_ICONS: Record<string, React.ElementType> = {
+  Engineering: Cpu,
+  Product: Layers,
+  Skill: BookOpen,
+};
+
 const STARTER_BLUEPRINTS: StarterBlueprint[] = [
   {
     id: 'blank',
@@ -40,34 +45,13 @@ const STARTER_BLUEPRINTS: StarterBlueprint[] = [
     badge: 'Default',
     icon: FileText,
   },
-  {
-    id: 'meeting',
-    name: 'Meeting Notes',
-    desc: 'Agenda, attendees, key decisions & action items',
-    badge: 'Collab',
-    icon: Calendar,
-  },
-  {
-    id: 'rfc',
-    name: 'Engineering RFC',
-    desc: 'Technical proposal, architecture & API contracts',
-    badge: 'Tech',
-    icon: Cpu,
-  },
-  {
-    id: 'prd',
-    name: 'Product Spec (PRD)',
-    desc: 'User stories, acceptance criteria & rollout plan',
-    badge: 'Product',
-    icon: Layers,
-  },
-  {
-    id: 'weekly',
-    name: 'Weekly Review',
-    desc: 'Wins, priorities, reflections & habit tracker',
-    badge: 'Planning',
-    icon: BookOpen,
-  },
+  ...MARKDOWN_TEMPLATES.map((tpl) => ({
+    id: tpl.id,
+    name: tpl.title.replace(/\.md$/i, ''),
+    desc: tpl.desc,
+    badge: tpl.category,
+    icon: BLUEPRINT_ICONS[tpl.category] || FileText,
+  })),
 ];
 
 const PRESET_TAGS = ['Personal', 'Engineering', 'Product', 'Ideas', 'Drafts', 'Journal'];
@@ -78,51 +62,11 @@ const PRESET_TAGS = ['Personal', 'Engineering', 'Product', 'Ideas', 'Drafts', 'J
  */
 function resolveTemplateContent(templateId: string, customTitle?: string): string {
   const cleanTitle = customTitle ? customTitle.replace(/\.md$/i, '').trim() : 'Untitled Note';
-  switch (templateId) {
-    case 'meeting':
-      return `# Meeting Notes: ${cleanTitle}
-**Date**: ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}  
-**Attendees**: @alex, @jordan, @taylor  
-
----
-
-## 🎯 Objectives
-- Review roadmap priorities for the upcoming cycle
-- Identify technical blockers and owner assignments
-
-## 📝 Discussion Summary
-- Discussed offline synchronization trade-offs with IndexedDB.
-- Decided to adopt CRDT resolution strategy.
-
-## ✅ Action Items
-- [ ] @alex to draft architecture proposal by Friday
-- [ ] @jordan to benchmark client bundle size
-- [ ] @taylor to update API specification
-`;
-    case 'rfc':
-      return MARKDOWN_TEMPLATES.find((t) => t.id === 'engineering-rfc')?.content || `# ${cleanTitle} RFC\n`;
-    case 'prd':
-      return MARKDOWN_TEMPLATES.find((t) => t.id === 'product-prd')?.content || `# ${cleanTitle} PRD\n`;
-    case 'weekly':
-      return `# Weekly Review: ${cleanTitle}
-**Week of**: ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}  
-
----
-
-### 🌟 Key Wins & Highlights
-- Completed release cycle with 0 latency regressions
-
-### 🎯 Top 3 Priorities for Next Week
-1. Polish core writing flow
-2. Finalize offline storage sync
-
-### 💡 Learnings & Reflections
-- Deep focus blocks in the morning yield 2x velocity.
-`;
-    case 'blank':
-    default:
-      return `# ${cleanTitle}\n\nStart typing with Markdown...`;
+  if (templateId === 'blank') {
+    return `# ${cleanTitle}\n\nStart typing with Markdown...`;
   }
+  const matched = MARKDOWN_TEMPLATES.find((t) => t.id === templateId);
+  return matched ? matched.content : `# ${cleanTitle}\n\nStart typing with Markdown...`;
 }
 
 export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.memo(({

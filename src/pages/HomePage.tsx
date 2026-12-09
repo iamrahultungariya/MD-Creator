@@ -8,7 +8,6 @@ import { StudioWorkspaceDemo } from '../components/home/StudioWorkspaceDemo';
 import { CoreValuesSection } from '../components/home/CoreValuesSection';
 import { MimoShowcaseSection } from '../components/home/MimoShowcaseSection';
 import { BenchmarkSection } from '../components/home/BenchmarkSection';
-import { PricingSection } from '../components/home/PricingSection';
 import { FaqSection } from '../components/home/FaqSection';
 import { FEATURE_FLAGS } from '../config/features';
 
@@ -81,9 +80,6 @@ export const HomePage: React.FC = () => {
 
         {/* Speed & Architecture Benchmark Matrix */}
         <BenchmarkSection />
-
-        {/* Studio Pricing & Tier Architecture */}
-        <PricingSection />
 
         {/* Developer & Researcher FAQ Accordion */}
         <FaqSection />

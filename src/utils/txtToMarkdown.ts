@@ -219,3 +219,74 @@ export function prepareImportedDocument(
     wasFormattedFromTxt: false,
   };
 }
+
+/**
+ * Imports a file as plain/raw text without applying any auto-styling.
+ */
+export function prepareSimpleImportedDocument(
+  rawText: string,
+  fileName: string
+): { title: string; content: string } {
+  return {
+    title: deriveDocumentTitle(fileName),
+    content: rawText,
+  };
+}
+
+/**
+ * AI-assisted plain-text / unformatted note to structured Markdown converter.
+ * Uses VITE_GEMINI_API_KEY (or user BYOK key) with deterministic txtToMarkdown fallback.
+ */
+export async function txtToMarkdownWithAI(
+  rawText: string,
+  fileName?: string
+): Promise<{ title: string; content: string; usedAI: boolean }> {
+  const title = fileName ? deriveDocumentTitle(fileName) : 'Imported Document.md';
+  const fallbackContent = txtToMarkdown(rawText, fileName);
+
+  try {
+    const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY?.trim();
+    let apiKey = envKey && envKey !== 'your_gemini_api_key_here' ? envKey : '';
+
+    if (!apiKey) {
+      const { useMimoStore } = await import('../features/mimo/stores/useMimoStore');
+      apiKey = useMimoStore.getState().quota.userApiKey?.trim() || '';
+    }
+
+    if (!apiKey) {
+      return { title, content: fallbackContent, usedAI: false };
+    }
+
+    const { GoogleGenAI } = await import('@google/genai');
+    const ai = new GoogleGenAI({ apiKey });
+
+    const prompt = `Convert the following raw text into clean, well-structured Markdown.
+Rules:
+1. Preserve 100% of the original words, facts, numbers, URLs, and code — NEVER invent, summarize, or omit content.
+2. Add appropriate Markdown headings (#, ##, ###), bullet/numbered lists, GFM tables (if tabular data exists), fenced code blocks (if code/JSON/logs exist), and blockquotes/callouts where appropriate.
+3. Return ONLY the formatted Markdown document with no extra commentary or outer markdown fences.
+
+Raw text (${fileName || 'note.txt'}):
+"""
+${rawText.slice(0, 32000)}
+"""`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: prompt,
+      config: {
+        temperature: 0.1,
+      },
+    });
+
+    const formatted = response.text?.trim();
+    if (!formatted || formatted.length < Math.min(10, rawText.trim().length)) {
+      return { title, content: fallbackContent, usedAI: false };
+    }
+
+    return { title, content: `${formatted}\n`, usedAI: true };
+  } catch (err) {
+    console.warn('[txtToMarkdownWithAI] Falling back to deterministic converter:', err);
+    return { title, content: fallbackContent, usedAI: false };
+  }
+}

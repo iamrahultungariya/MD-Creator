@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, Compass, Cpu, DollarSign, HelpCircle, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, Compass, Cpu, DollarSign, HelpCircle, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck, Sparkles } from 'lucide-react';
 import { useThemeStore } from '../../stores/useThemeStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { ProfileDropdown } from '../auth/ProfileDropdown';
@@ -43,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
       return;
     }
 
-    const sectionIds = ['features', 'architecture', 'pricing', 'faq'];
+    const sectionIds = ['features', 'mimo', 'architecture', 'faq'];
     const handleScroll = () => {
       const scrollPos = window.scrollY + 140;
       let current = '';
@@ -177,13 +177,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
             Features
           </button>
           <button
+            onClick={() => handleNavClick('mimo')}
+            className={getNavClass('mimo')}
+          >
+            Mimo
+          </button>
+          <button
             onClick={() => handleNavClick('architecture')}
             className={getNavClass('architecture')}
           >
             Architecture
           </button>
           <button
-            onClick={() => handleNavClick('pricing')}
+            onClick={() => navigate('/pricing')}
             className={getNavClass('pricing')}
           >
             Pricing
@@ -308,10 +314,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
             type="button"
             onClick={() => {
               setIsMobileMenuOpen(false);
-              handleNavClick('pricing');
+              navigate('/pricing');
             }}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
-              (activeSection === 'pricing' || location.pathname === '/pricing') && !isMobileMenuOpen
+              location.pathname === '/pricing' && !isMobileMenuOpen
                 ? 'text-brand-600 dark:text-brand-400 font-semibold'
                 : 'text-neutral-500 dark:text-neutral-400'
             }`}
@@ -373,6 +379,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
               </button>
               <button
                 type="button"
+                onClick={() => handleNavClick('mimo')}
+                className={`${getMobileNavClass('mimo')} flex items-center gap-2`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                <span>Mimo</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => handleNavClick('architecture')}
                 className={`${getMobileNavClass('architecture')} flex items-center gap-2`}
               >
@@ -381,7 +395,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
               </button>
               <button
                 type="button"
-                onClick={() => handleNavClick('pricing')}
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  navigate('/pricing');
+                }}
                 className={`${getMobileNavClass('pricing')} flex items-center gap-2`}
               >
                 <DollarSign className="w-3.5 h-3.5 text-neutral-400 shrink-0" />

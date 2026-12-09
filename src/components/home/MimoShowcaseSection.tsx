@@ -48,7 +48,7 @@ export const MimoShowcaseSection: React.FC = () => {
     MASCOT_STATES.find((m) => m.state === activeMascotState) || MASCOT_STATES[0];
 
   return (
-    <section className="py-20 sm:py-28 relative overflow-hidden bg-neutral-50/40 dark:bg-neutral-900/20 border-t border-neutral-200/80 dark:border-neutral-800 transition-colors font-sans">
+    <section id="mimo" className="py-20 sm:py-28 relative overflow-hidden bg-neutral-50/40 dark:bg-neutral-900/20 border-t border-neutral-200/80 dark:border-neutral-800 transition-colors font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
         
         {/* Section Header */}

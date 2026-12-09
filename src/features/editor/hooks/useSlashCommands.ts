@@ -229,6 +229,11 @@ export function useSlashCommands({
 
         ed.setSelectionRange(from, cursor);
         ed.replaceSelection(snippet);
+        const matchedCmd = COMMANDS.find((c) => c.insertSnippet === snippet);
+        if (typeof matchedCmd?.cursorOffset === 'number') {
+          const targetPos = from + matchedCmd.cursorOffset;
+          ed.setSelectionRange(targetPos, targetPos);
+        }
         const updated = ed.getValue();
         setContent(updated);
         executeSave(updated, title);

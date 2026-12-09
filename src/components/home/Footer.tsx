@@ -1,16 +1,11 @@
-import React, { useState, Suspense } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_VERSION_LABEL } from '../../config/version';
-
-const LegalModal = React.lazy(() =>
-  import('../common/LegalModal').then((m) => ({ default: m.LegalModal }))
-);
 
 interface FooterProps {}
 
 export const Footer: React.FC<FooterProps> = () => {
   const navigate = useNavigate();
-  const [isLegalOpen, setIsLegalOpen] = useState(false);
 
   return (
     <footer className="pt-10 pb-24 md:py-10 bg-white dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800 transition-colors font-sans">
@@ -119,12 +114,6 @@ export const Footer: React.FC<FooterProps> = () => {
           </div>
         </div>
       </div>
-
-      {isLegalOpen && (
-        <Suspense fallback={null}>
-          <LegalModal isOpen={isLegalOpen} onClose={() => setIsLegalOpen(false)} />
-        </Suspense>
-      )}
     </footer>
   );
 };

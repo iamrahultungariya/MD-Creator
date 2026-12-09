@@ -17,7 +17,6 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { Navbar } from '../components/home/Navbar';
-import { prepareImportedDocument } from '../utils/txtToMarkdown';
 import { DocumentGridCard } from '../components/documents/DocumentGridCard';
 import { DocumentListItem } from '../components/documents/DocumentListItem';
 import { DocumentsFilterToolbar } from '../components/documents/DocumentsFilterToolbar';
@@ -208,12 +207,17 @@ export const DocumentsPage: React.FC = () => {
     inputEl.value = '';
 
     const reader = new FileReader();
-    reader.onload = async (event) => {
-      const raw = (event.target?.result as string) || '';
-      const { title, content } = prepareImportedDocument(raw, file.name);
-      const id = `doc_${Date.now()}_import`;
-      await saveDocument(id, title, content, ['Imported']);
-      navigate(`/editor/${id}`);
+    reader.onload = (event) => {
+      const rawText = (event.target?.result as string) || '';
+      window.dispatchEvent(
+        new CustomEvent('writermd-open-import-modal', {
+          detail: {
+            fileName: file.name,
+            rawText,
+            sizeBytes: file.size,
+          },
+        })
+      );
     };
     reader.onerror = () => {
       console.warn('Failed to read file from disk:', file.name);

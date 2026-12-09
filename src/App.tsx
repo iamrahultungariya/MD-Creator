@@ -26,9 +26,11 @@ const LegalPage = React.lazy(() => import('./pages/LegalPage').then((m) => ({ de
 const PricingPage = React.lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
 const BlogPage = React.lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage })));
-const VideoStudioPage = React.lazy(() => import('./pages/VideoStudioPage').then((m) => ({ default: m.VideoStudioPage })));
 
 // Lazy-loaded global utility modals
+const GlobalFileImportHandler = React.lazy(() =>
+  import('./components/common/GlobalFileImportHandler').then((m) => ({ default: m.GlobalFileImportHandler }))
+);
 const CheckoutModal = React.lazy(() =>
   import('./components/checkout/CheckoutModal').then((m) => ({ default: m.CheckoutModal }))
 );
@@ -49,9 +51,6 @@ const UpdateAvailableModal = React.lazy(() =>
 );
 const MimoIntroModal = React.lazy(() =>
   import('./components/common/MimoIntroModal').then((m) => ({ default: m.MimoIntroModal }))
-);
-const CrossDeviceDeletionModal = React.lazy(() =>
-  import('./components/common/CrossDeviceDeletionModal').then((m) => ({ default: m.CrossDeviceDeletionModal }))
 );
 const AppUpdateBanner = React.lazy(() =>
   import('./components/common/AppUpdateBanner').then((m) => ({ default: m.AppUpdateBanner }))
@@ -96,7 +95,6 @@ const AppRoutes: React.FC = () => {
           <Route path="/pricing" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PricingPage /></Suspense></PageTransition>} />
           <Route path="/blog" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><BlogPage /></Suspense></PageTransition>} />
           <Route path="/blog/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><BlogPostPage /></Suspense></PageTransition>} />
-          <Route path="/video-studio" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><VideoStudioPage /></Suspense></PageTransition>} />
           <Route path="/about" element={<Navigate to="/" replace />} />
           <Route path="/features" element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Navigate to="/editor" replace />} />
@@ -236,14 +234,14 @@ export const App: React.FC = () => {
           </Suspense>
         )}
 
-        {/* Cross-Device Remote Deletion Reconciliation Modal */}
-        <Suspense fallback={null}>
-          <CrossDeviceDeletionModal />
-        </Suspense>
-
         {/* Instant App Update Banner with tactile progress animation */}
         <Suspense fallback={null}>
           <AppUpdateBanner />
+        </Suspense>
+
+        {/* Global App-Wide Drag-and-Drop & Import Choice Modal */}
+        <Suspense fallback={null}>
+          <GlobalFileImportHandler />
         </Suspense>
 
         {/* Global Checkout / Early-Bird Upgrade Modal */}

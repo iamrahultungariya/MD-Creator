@@ -1,11 +1,15 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { db, DocumentMetadata, notifyDocumentStoreChanged, getPendingDeletions, queuePendingDeletion, removePendingDeletion } from '../db';
 import {
-  useCrossDeviceConflictStore,
-  isTombstoneResolved,
-  isDocumentLocalOnly,
-  type RemoteDeletionConflict
-} from '../stores/useCrossDeviceConflictStore';
+  db,
+  DocumentMetadata,
+  notifyDocumentStoreChanged,
+  getPendingDeletions,
+  queuePendingDeletion,
+  removePendingDeletion,
+  deleteDocument,
+  purgeExpiredLocalTrash,
+} from '../db';
+import { isDocumentLocalOnly } from '../stores/useCrossDeviceConflictStore';
 
 const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
@@ -278,55 +282,49 @@ export async function pullCloudDocuments(force = false): Promise<number> {
         const cloudDocsList = cloudDocs || [];
         const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
         const now = Date.now();
+        let remoteChangesCount = 0;
 
-        // 1. Separate active cloud documents from deletion tombstones
-        const tombstoneDocs = cloudDocsList.filter((d: any) => {
-          if (!d.is_deleted) return false;
-          const delTime = d.deleted_at ? new Date(d.deleted_at).getTime() : 0;
-          return now - delTime < THIRTY_DAYS_MS;
-        });
-        const tombstoneMap = new Map<string, any>(tombstoneDocs.map((d: any) => [d.id, d]));
+        // Purge local trashed docs older than 30 days
+        const expiredLocalCount = await purgeExpiredLocalTrash();
+        if (expiredLocalCount > 0) {
+          remoteChangesCount += expiredLocalCount;
+        }
 
-        // Check local documents for remote deletion conflicts
-        const localDocs = await db.documents.toArray();
-        const pendingConflicts: RemoteDeletionConflict[] = [];
+        // 1. Auto-sync remote Trash (soft-delete) and expired tombstones across devices
+        for (const cloudDoc of cloudDocsList) {
+          if (!cloudDoc.is_deleted) continue;
+          if (cloudDoc.id === 'doc-getting-started') continue;
+          if (isDocumentLocalOnly(cloudDoc.id)) continue;
 
-        for (const localDoc of localDocs) {
-          if (localDoc.id === 'doc-getting-started' && localDoc.tags?.includes('Guide')) continue;
-          if (isDocumentLocalOnly(localDoc.id)) continue;
+          const localDoc = await db.documents.get(cloudDoc.id);
+          if (!localDoc) continue;
 
-          const tomb = tombstoneMap.get(localDoc.id);
-          if (tomb) {
-            const delTime = tomb.deleted_at ? new Date(tomb.deleted_at).getTime() : now;
-            if (!isTombstoneResolved(localDoc.id, delTime)) {
-              pendingConflicts.push({
-                id: localDoc.id,
-                title: localDoc.title,
-                deletedAt: delTime,
-                localUpdatedAt: localDoc.updatedAt,
-                snippet: localDoc.snippet,
-                wordCount: localDoc.wordCount,
-              });
-            }
+          const delTime = cloudDoc.deleted_at ? new Date(cloudDoc.deleted_at).getTime() : now;
+          const cloudUpdated = new Date(cloudDoc.updated_at).getTime();
+
+          if (now - delTime >= THIRTY_DAYS_MS) {
+            await deleteDocument(localDoc.id, true);
+            remoteChangesCount++;
+          } else if (!localDoc.isDeleted && Math.max(delTime, cloudUpdated) >= localDoc.updatedAt - 1000) {
+            await db.documents.update(localDoc.id, {
+              isDeleted: true,
+              deletedAt: delTime,
+              updatedAt: Math.max(localDoc.updatedAt, cloudUpdated),
+              cloudSynced: true,
+            });
+            remoteChangesCount++;
           }
         }
 
-        if (pendingConflicts.length > 0) {
-          useCrossDeviceConflictStore.getState().addConflicts(pendingConflicts);
-        }
-
-        const conflictingIds = new Set(pendingConflicts.map((c) => c.id));
-        let remoteChangesCount = 0;
-
         if (cloudDocsList.length === 0) {
+          if (remoteChangesCount > 0) notifyDocumentStoreChanged(undefined, 'trash');
           return 0;
         }
 
         // 2. Identify active documents requiring content pull
         const pendingDocs: typeof cloudDocs = [];
         for (const cloudDoc of cloudDocsList) {
-          if (cloudDoc.is_deleted) continue; // Tombstones handled via reconciliation
-          if (conflictingIds.has(cloudDoc.id)) continue;
+          if (cloudDoc.is_deleted) continue; // Soft-deleted docs handled above
 
           const localDoc = await db.documents.get(cloudDoc.id);
           const cloudUpdated = new Date(cloudDoc.updated_at).getTime();
@@ -337,7 +335,10 @@ export async function pullCloudDocuments(force = false): Promise<number> {
           }
         }
 
-        if (pendingDocs.length === 0) return 0;
+        if (pendingDocs.length === 0) {
+          if (remoteChangesCount > 0) notifyDocumentStoreChanged(undefined, 'trash');
+          return 0;
+        }
 
         // Fetch contents in parallel batches of up to 5 concurrent queries
         let pulledCount = 0;
@@ -539,13 +540,10 @@ export async function syncAllDocuments(force = false): Promise<{ pulled: number;
 
     // 3. Only push local documents that are missing in cloud OR modified locally since last cloud update
     const localDocs = await db.documents.toArray();
-    const activeConflicts = useCrossDeviceConflictStore.getState().conflicts;
-    const conflictingIds = new Set(activeConflicts.map((c) => c.id));
 
     const docsToSync = localDocs.filter((d) => {
       if (d.id === 'doc-getting-started' && d.tags?.includes('Guide')) return false;
       if (d.isLocalOnly || isDocumentLocalOnly(d.id)) return false;
-      if (conflictingIds.has(d.id)) return false; // Never push during deletion conflict
       if (d.isDeleted) return false;
 
       const cloudTime = cloudMap.get(d.id);
@@ -728,21 +726,7 @@ export function subscribeToUserDocumentChanges(userId: string): () => void {
               const cloudUpdated = new Date(updatedDoc.updated_at).getTime();
               const existing = await db.documents.get(updatedDoc.id);
               if (existing) {
-                // If updatedDoc was tombstoned on another device, trigger conflict review
-                if (updatedDoc.is_deleted) {
-                  const delTime = updatedDoc.deleted_at ? new Date(updatedDoc.deleted_at).getTime() : Date.now();
-                  if (!isTombstoneResolved(updatedDoc.id, delTime) && !isDocumentLocalOnly(updatedDoc.id)) {
-                    useCrossDeviceConflictStore.getState().addConflicts([{
-                      id: updatedDoc.id,
-                      title: updatedDoc.title,
-                      deletedAt: delTime,
-                      localUpdatedAt: existing.updatedAt,
-                      snippet: existing.snippet,
-                      wordCount: existing.wordCount,
-                    }]);
-                    return;
-                  }
-                }
+                if (isDocumentLocalOnly(updatedDoc.id)) return;
 
                 // If remote document was edited on another device, immediately pull updated content!
                 let fetchedContent: string | null = null;
