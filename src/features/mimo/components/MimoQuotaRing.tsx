@@ -26,8 +26,8 @@ export const MimoQuotaRing: React.FC = () => {
         onClick={() => setIsKeyModalOpen(true)}
         className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-medium tabular-nums transition-colors cursor-pointer ${
           isThrottled
-            ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100'
-            : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+            ? 'bg-amber-50/90 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100'
+            : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
         }`}
         title={`Personal Gemini API Key Active • ${requests} requests today • ${latency > 0 ? `${latency}ms latency` : 'Connected'}`}
       >
@@ -56,8 +56,8 @@ export const MimoQuotaRing: React.FC = () => {
       onClick={() => setIsKeyModalOpen(true)}
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums transition-colors cursor-pointer ${
         isCritical
-          ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
-          : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+          ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+          : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
       }`}
       title={`Daily Shared AI Capacity: ${percent}% used`}
     >

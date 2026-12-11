@@ -27,10 +27,10 @@ export const MimoCrossNoteInsightsCard: React.FC<MimoCrossNoteInsightsCardProps>
   }
 
   return (
-    <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/50 via-white to-neutral-50/60 dark:from-indigo-950/20 dark:via-neutral-900/40 dark:to-neutral-950/40 p-3.5 space-y-3 shadow-xs">
-      <div className="flex items-center justify-between border-b border-indigo-100 dark:border-indigo-900/40 pb-2">
+    <div className="rounded-2xl mimo-frost-card p-3.5 space-y-3">
+      <div className="flex items-center justify-between border-b border-sky-200/50 dark:border-sky-300/15 pb-2">
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-1 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-300">
             <Link2 className="w-3.5 h-3.5" />
           </div>
           <div>
@@ -42,7 +42,7 @@ export const MimoCrossNoteInsightsCard: React.FC<MimoCrossNoteInsightsCardProps>
             </p>
           </div>
         </div>
-        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100/80 dark:bg-sky-900/50 text-sky-700 dark:text-sky-200">
           {findings.length} Insight{findings.length > 1 ? 's' : ''}
         </span>
       </div>

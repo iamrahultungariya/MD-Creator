@@ -79,9 +79,9 @@ export const MimoToolCallCard: React.FC<MimoToolCallCardProps> = ({
   const meta = getToolMeta();
 
   return (
-    <div className="w-full my-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 p-3 text-xs font-sans">
+    <div className="w-full my-2.5 rounded-xl mimo-frost-card p-3 text-xs font-sans">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-neutral-200/60 dark:border-neutral-800">
+      <div className="flex items-center justify-between pb-2 border-b border-sky-200/50 dark:border-sky-300/15">
         <div className="flex items-center gap-2 min-w-0">
           <div className="p-1 rounded-md bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 shrink-0">
             {meta.icon}
@@ -105,7 +105,7 @@ export const MimoToolCallCard: React.FC<MimoToolCallCardProps> = ({
 
       {/* Snippet Preview */}
       {meta.preview && (
-        <div className="my-2 p-2.5 rounded-lg bg-neutral-950 text-neutral-200 font-mono text-[11px] leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap select-text border border-neutral-800/80">
+        <div className="my-2 p-2.5 rounded-lg bg-slate-950/95 text-sky-100 font-mono text-[11px] leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap select-text border border-sky-300/20">
           {meta.preview}
         </div>
       )}

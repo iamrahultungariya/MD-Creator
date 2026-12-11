@@ -33,7 +33,7 @@ export const MimoExecutionTimeline: React.FC<MimoExecutionTimelineProps> = ({
   const activeLabel = STEP_LABELS[activeStep?.id]?.label || activeStep?.label || 'Thinking';
 
   return (
-    <div className="mb-2.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/60 dark:bg-neutral-900/40 text-xs overflow-hidden">
+    <div className="mb-2.5 rounded-lg mimo-frost-card text-xs overflow-hidden">
       <button
         type="button"
         onClick={() => setIsExpanded((prev) => !prev)}
@@ -44,8 +44,8 @@ export const MimoExecutionTimeline: React.FC<MimoExecutionTimelineProps> = ({
           <span
             className={`w-1.5 h-1.5 rounded-full shrink-0 ${
               isDone
-                ? 'bg-neutral-400 dark:bg-neutral-500'
-                : 'bg-neutral-900 dark:bg-neutral-100 animate-pulse'
+                ? 'bg-sky-400/70 dark:bg-sky-300/60'
+                : 'bg-sky-500 dark:bg-sky-300 animate-pulse'
             }`}
           />
           <span className="font-medium text-neutral-700 dark:text-neutral-300 truncate">
@@ -86,10 +86,10 @@ export const MimoExecutionTimeline: React.FC<MimoExecutionTimelineProps> = ({
                   <span
                     className={`absolute -left-[19px] top-1.5 w-2 h-2 rounded-full transition-colors ${
                       isStepDone
-                        ? 'bg-neutral-800 dark:bg-neutral-200 ring-1 ring-neutral-400/20'
+                        ? 'bg-sky-600 dark:bg-sky-300 ring-1 ring-sky-400/30'
                         : isStepActive
-                        ? 'bg-neutral-900 dark:bg-white ring-2 ring-neutral-400/40 animate-pulse'
-                        : 'bg-neutral-300 dark:bg-neutral-700'
+                        ? 'bg-sky-500 dark:bg-sky-200 ring-2 ring-sky-400/50 animate-pulse'
+                        : 'bg-slate-300 dark:bg-slate-700'
                     }`}
                   />
                   <div className="flex items-baseline gap-1.5 min-w-0">

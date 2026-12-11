@@ -23,9 +23,9 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
   };
 
   return (
-    <div className="w-full my-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xs overflow-hidden text-xs font-sans">
+    <div className="w-full my-3 rounded-xl mimo-frost-card overflow-hidden text-xs font-sans">
       {/* Premium Minimal Header */}
-      <div className="px-3.5 py-2.5 bg-neutral-50/70 dark:bg-neutral-900/50 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between">
+      <div className="px-3.5 py-2.5 bg-sky-50/55 dark:bg-slate-900/60 border-b border-sky-200/55 dark:border-sky-300/15 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <div className="p-1 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 shrink-0">
             <GitPullRequest className="w-3.5 h-3.5" />
@@ -85,7 +85,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
       )}
 
       {/* Modern Line-Numbered Diff Gutter */}
-      <div className="font-mono text-[11px] leading-relaxed max-h-56 overflow-y-auto bg-neutral-50/50 dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 select-text divide-y divide-neutral-100/60 dark:divide-neutral-900/60">
+      <div className="font-mono text-[11px] leading-relaxed max-h-56 overflow-y-auto bg-white/60 dark:bg-slate-950/85 text-slate-800 dark:text-slate-200 select-text divide-y divide-sky-100/60 dark:divide-slate-900/60">
         {lines.map((l, idx) => {
           if (l.type === 'added') {
             return (

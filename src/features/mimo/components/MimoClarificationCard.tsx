@@ -96,7 +96,7 @@ export const MimoClarificationCard: React.FC<MimoClarificationCardProps> = ({
   };
 
   return (
-    <div className="w-full my-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xs overflow-hidden text-xs font-sans">
+    <div className="w-full my-3 rounded-xl mimo-frost-card overflow-hidden text-xs font-sans">
       {/* Card Header */}
       <div className="px-3.5 py-2.5 bg-neutral-50/80 dark:bg-neutral-900/60 border-b border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between">
         <div className="flex items-center gap-2">

@@ -3,6 +3,7 @@ import { X, Trash2, ShieldCheck, FileText } from 'lucide-react';
 import { MimoAvatar } from '../MimoAvatar';
 import { MimoQuotaRing } from '../MimoQuotaRing';
 import { MascotState } from '../../types/mimoTypes';
+import { MimoHeaderIcicleTrim } from './MimoWinterOverlay';
 
 export interface MimoDrawerHeaderProps {
   title: string;
@@ -18,7 +19,8 @@ export const MimoDrawerHeader: React.FC<MimoDrawerHeaderProps> = ({
   onClose,
 }) => {
   return (
-    <div className="px-4 py-3 border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between bg-white dark:bg-neutral-950 shrink-0">
+    <div className="relative z-20 px-4 py-3 mimo-frost-header flex items-center justify-between shrink-0">
+      <MimoHeaderIcicleTrim />
       <div className="flex items-center gap-3 min-w-0">
         <MimoAvatar
           size="sm"

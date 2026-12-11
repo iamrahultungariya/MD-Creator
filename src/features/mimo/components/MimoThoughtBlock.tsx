@@ -60,7 +60,7 @@ export const MimoThoughtBlock: React.FC<MimoThoughtBlockProps> = ({
   // ── 1. ACTIVE IN-FLIGHT THINKING STATE (Minimal, sleek, low-profile) ──
   if (!isDone && !isStopped) {
     return (
-      <div className="w-full my-2 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 overflow-hidden text-xs font-sans">
+      <div className="w-full my-2 rounded-lg mimo-frost-card overflow-hidden text-xs font-sans">
         <div className="px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 dark:bg-neutral-500 animate-pulse shrink-0" />
@@ -90,7 +90,7 @@ export const MimoThoughtBlock: React.FC<MimoThoughtBlockProps> = ({
             <div className="text-[9px] uppercase font-semibold tracking-wider text-neutral-500 mb-1">
               Internal Chain of Thought
             </div>
-            <div className="p-2.5 rounded-md bg-white dark:bg-neutral-950 border border-neutral-200/60 dark:border-neutral-800/60 text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed max-h-36 overflow-y-auto select-text">
+            <div className="p-2.5 rounded-md bg-white/80 dark:bg-slate-950/75 border border-sky-200/50 dark:border-sky-300/15 text-[11px] text-slate-700 dark:text-slate-200 leading-relaxed max-h-36 overflow-y-auto select-text">
               <ReactMarkdown
                 remarkPlugins={STATIC_THOUGHT_REMARK_PLUGINS}
                 components={{
@@ -158,7 +158,7 @@ export const MimoThoughtBlock: React.FC<MimoThoughtBlockProps> = ({
   // ── 2. COMPLETED / SETTLED REASONING ACCORDION (Clean & Space-Efficient) ──
   return (
     <div className="w-full my-1.5 select-text font-sans">
-      <div className="rounded-lg border border-neutral-200/70 dark:border-neutral-800 bg-neutral-50/40 dark:bg-neutral-900/40 text-neutral-700 dark:text-neutral-300 overflow-hidden">
+      <div className="rounded-lg mimo-frost-card text-slate-700 dark:text-slate-200 overflow-hidden">
         {/* Compact Summary Header */}
         <button
           type="button"
@@ -202,7 +202,7 @@ export const MimoThoughtBlock: React.FC<MimoThoughtBlockProps> = ({
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="border-t border-neutral-200/60 dark:border-neutral-800 p-3 space-y-2.5 bg-white dark:bg-neutral-900/80 text-xs"
+              className="border-t border-sky-200/50 dark:border-sky-300/15 p-3 space-y-2.5 bg-white/60 dark:bg-slate-950/55 text-xs"
             >
               {/* Reasoning Steps Trace */}
               {activity?.reasoningSteps && activity.reasoningSteps.length > 0 && (

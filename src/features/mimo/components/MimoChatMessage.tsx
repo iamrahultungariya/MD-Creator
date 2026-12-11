@@ -92,11 +92,11 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
     return (
       <div className="flex flex-col items-end my-2 space-y-1">
         {message.hasSelectionContext && (
-          <span className="text-[10px] text-neutral-600 dark:text-neutral-400 font-medium px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-850 border border-neutral-200/60 dark:border-neutral-800/60">
+          <span className="text-[10px] text-slate-600 dark:text-sky-200 font-medium px-2 py-0.5 rounded-full mimo-frost-pill">
             Selected Context
           </span>
         )}
-        <div className="max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tr-xs bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-sans shadow-2xs whitespace-pre-wrap leading-relaxed select-text">
+        <div className="max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tr-xs bg-slate-900/95 text-sky-50 border border-sky-300/20 dark:bg-sky-100/95 dark:text-slate-950 dark:border-white/50 text-xs font-sans shadow-sm whitespace-pre-wrap leading-relaxed select-text">
           {message.text}
         </div>
       </div>
@@ -154,7 +154,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
       {/* Rich Formatted Markdown Response Body */}
       {message.text && (
         <div
-          className={`p-4 rounded-2xl rounded-tl-xs bg-neutral-50/90 dark:bg-neutral-900/70 border border-neutral-200/80 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs leading-relaxed shadow-2xs space-y-2 contain-content ${
+          className={`p-4 rounded-2xl rounded-tl-xs mimo-frost-card text-slate-800 dark:text-slate-100 text-xs leading-relaxed space-y-2 contain-content ${
             isStreamingThis ? 'will-change-[contents]' : ''
           }`}
           style={{ contain: 'content' }}
@@ -308,8 +308,8 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                 const displayLang = detectedLanguage ? detectedLanguage.toUpperCase() : (match ? match[1] : 'CODE');
 
                 return (
-                  <div className="relative my-2 rounded-xl overflow-hidden border border-neutral-800 bg-neutral-950 text-neutral-200 font-mono text-[11px]">
-                    <div className="flex items-center justify-between px-3 py-1.5 bg-neutral-900/90 border-b border-neutral-800 text-[10px] text-neutral-400">
+                  <div className="relative my-2 rounded-xl overflow-hidden border border-sky-200/50 dark:border-sky-300/20 bg-slate-950/95 text-slate-100 font-mono text-[11px] shadow-sm">
+                    <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900/95 border-b border-sky-300/15 text-[10px] text-sky-200/80">
                       <span>{displayLang}</span>
                       <div className="flex items-center gap-2.5">
                         {onInsertSnippet && (
@@ -411,9 +411,9 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                     );
                   }
                 }}
-                className="group inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-purple-500/20 bg-purple-500/5 hover:bg-purple-500/15 text-purple-300 hover:text-purple-100 transition-colors cursor-pointer font-medium"
+                className="group inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full mimo-frost-pill text-sky-700 dark:text-sky-200 hover:text-sky-950 dark:hover:text-white transition-colors cursor-pointer font-medium"
               >
-                <span className="text-purple-400 group-hover:text-purple-300">✦</span>
+                <span className="text-sky-500 dark:text-sky-300 group-hover:text-sky-400">✦</span>
                 <span>{action}</span>
               </button>
             ))}

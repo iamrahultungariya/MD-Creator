@@ -14,6 +14,7 @@ import { ThinkingLevel, MimoModelChoice } from '../../types/mimoTypes';
 import { useMimoStore } from '../../stores/useMimoStore';
 import { MimoSettingsPopover } from './MimoSettingsPopover';
 import { MimoDocPinSelector } from './MimoDocPinSelector';
+import { MimoCornerFrostAccents } from './MimoWinterOverlay';
 import { db } from '../../../../db';
 import { getActiveChatFollowUpSuggestions } from '../../services/mimoScoreboardService';
 
@@ -181,10 +182,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
     };
   }, [pinnedDocIds]);
   return (
-    <div className="p-3 border-t border-neutral-200/80 dark:border-neutral-800/80 bg-white dark:bg-neutral-950 shrink-0 space-y-2">
+    <div className="relative z-20 p-3 border-t border-sky-200/60 dark:border-sky-300/20 bg-sky-50/45 dark:bg-slate-950/55 backdrop-blur-md shrink-0 space-y-2">
       {/* Active Text Selection Indicator */}
       {activeSelection && (
-        <div className="flex items-center justify-between px-2.5 py-1.5 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 rounded-lg text-[11px] text-neutral-700 dark:text-neutral-300">
+        <div className="flex items-center justify-between px-2.5 py-1.5 mimo-frost-card rounded-lg text-[11px] text-slate-700 dark:text-sky-100">
           <div className="flex items-center gap-1.5 truncate">
             <span className="font-medium text-neutral-500 dark:text-neutral-400">Context:</span>
             <span className="truncate italic">
@@ -215,10 +216,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                 touchMimoActivity();
                 setIsModelMenuOpen(!isModelMenuOpen);
               }}
-              className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+              className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 isModelMenuOpen
-                  ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
-                  : 'border-neutral-200/80 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800'
+                  ? 'mimo-winter-active text-slate-950 dark:text-white'
+                  : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
               }`}
               title="Select Gemini Engine"
             >
@@ -243,10 +244,11 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
 
             {isModelMenuOpen && (
               <div
-                className="absolute bottom-full left-0 mb-1.5 w-52 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none"
+                className="absolute bottom-full left-0 mb-1.5 w-56 rounded-xl mimo-frost-popover p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="px-2 py-1 text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+                <MimoCornerFrostAccents />
+                <div className="relative z-10 px-2 py-1 text-[10px] font-semibold text-sky-700/80 dark:text-sky-300/80 uppercase tracking-wider">
                   Gemini Engine
                 </div>
                 {[
@@ -283,10 +285,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                         setIsModelMenuOpen(false);
                         touchMimoActivity();
                       }}
-                      className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`relative z-10 w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-neutral-100 dark:bg-neutral-800 font-semibold text-neutral-900 dark:text-white'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 hover:text-neutral-900 dark:hover:text-white'
+                          ? 'mimo-winter-active font-semibold text-slate-950 dark:text-white'
+                          : 'text-slate-600 dark:text-sky-100/75 hover:bg-sky-100/60 dark:hover:bg-sky-900/35 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -315,10 +317,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                   touchMimoActivity();
                   setIsThinkingMenuOpen(!isThinkingMenuOpen);
                 }}
-                className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+                className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                   isThinkingMenuOpen
-                    ? 'border-neutral-900 dark:border-white bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
-                    : 'border-neutral-200/80 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800'
+                    ? 'mimo-winter-active text-slate-950 dark:text-white'
+                    : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
                 }`}
                 title="Reasoning depth budget"
               >
@@ -328,10 +330,11 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
 
               {isThinkingMenuOpen && (
                 <div
-                  className="absolute bottom-full left-0 mb-1.5 w-44 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none"
+                  className="absolute bottom-full left-0 mb-1.5 w-48 rounded-xl mimo-frost-popover p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="px-2 py-1 text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+                  <MimoCornerFrostAccents />
+                  <div className="relative z-10 px-2 py-1 text-[10px] font-semibold text-sky-700/80 dark:text-sky-300/80 uppercase tracking-wider">
                     Reasoning Depth
                   </div>
                   {[
@@ -348,10 +351,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                         setIsThinkingMenuOpen(false);
                         touchMimoActivity();
                       }}
-                      className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`relative z-10 w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         thinkingLevel === item.id
-                          ? 'bg-neutral-100 dark:bg-neutral-800 font-semibold text-neutral-900 dark:text-white'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 hover:text-neutral-900 dark:hover:text-white'
+                          ? 'mimo-winter-active font-semibold text-slate-950 dark:text-white'
+                          : 'text-slate-600 dark:text-sky-100/75 hover:bg-sky-100/60 dark:hover:bg-sky-900/35 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       <div className="flex flex-col">
@@ -384,8 +387,8 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
             }}
             className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors duration-150 ${
               pinnedDocIds.length > 0
-                ? 'border-emerald-500/50 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
-                : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                ? 'border-emerald-500/50 bg-emerald-50/75 dark:bg-emerald-950/35 text-emerald-700 dark:text-emerald-300'
+                : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
             }`}
             title="Pin reference notes from vault (@doc context)"
           >
@@ -406,10 +409,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                 touchMimoActivity();
                 setIsSettingsOpen(!isSettingsOpen);
               }}
-              className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150 ${
+              className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all duration-150 ${
                 isSettingsOpen || showThinking
-                  ? 'border-neutral-400 dark:border-neutral-600 bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-2xs'
-                  : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'mimo-winter-active text-slate-950 dark:text-white'
+                  : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
               }`}
               title="Mimo Generation Settings (Thinking & Model Preferences)"
               aria-label="Generation settings"
@@ -472,7 +475,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
               key={sug.id}
               type="button"
               onClick={() => onSend(sug.prompt)}
-              className="text-[11px] px-2.5 py-1 rounded-md border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer text-left truncate max-w-[210px]"
+              className="text-[11px] px-2.5 py-1 rounded-md mimo-frost-pill text-slate-700 dark:text-sky-100 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left truncate max-w-[210px]"
               title={sug.prompt}
             >
               {sug.label}
@@ -482,7 +485,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
       )}
 
       {/* Text Area & Action */}
-      <div className="relative flex items-end gap-2 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-2.5 focus-within:border-neutral-400 dark:focus-within:border-neutral-600 transition-colors">
+      <div className="relative flex items-end gap-2 bg-white/70 dark:bg-slate-900/75 border border-sky-200/60 dark:border-sky-300/20 rounded-xl p-2.5 focus-within:border-sky-400 dark:focus-within:border-sky-300/50 transition-colors backdrop-blur-sm">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 560 116"
@@ -730,11 +733,12 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
         {/* Floating Slash Quick Actions Popover (Text-only, Zero Icons) */}
         {isSlashActive && !isAiExcluded && (
           <div
-            className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-30 select-none animate-in fade-in zoom-in-95 duration-100"
+            className="absolute bottom-full left-0 right-0 mb-2 rounded-xl mimo-frost-popover p-1.5 z-30 select-none animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-neutral-100 dark:border-neutral-800/80 mb-1">
-              <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">
+            <MimoCornerFrostAccents />
+            <div className="relative z-10 flex items-center justify-between px-2.5 py-1.5 border-b border-sky-200/50 dark:border-sky-300/15 mb-1">
+              <span className="text-[10px] font-semibold text-sky-700/80 dark:text-sky-300/80 uppercase tracking-wider">
                 Quick Slash Actions
               </span>
               <span className="text-[9px] font-mono text-neutral-400">
@@ -758,10 +762,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                         setInputPrompt('');
                         onSend(cmd.prompt);
                       }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`relative z-10 w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-neutral-100 dark:bg-neutral-800 font-semibold text-neutral-900 dark:text-white'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 hover:text-neutral-900 dark:hover:text-white'
+                          ? 'mimo-winter-active font-semibold text-slate-950 dark:text-white'
+                          : 'text-slate-600 dark:text-sky-100/75 hover:bg-sky-100/60 dark:hover:bg-sky-900/35 hover:text-slate-950 dark:hover:text-white'
                       }`}
                     >
                       <div className="flex flex-col min-w-0 pr-2">
