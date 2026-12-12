@@ -3,11 +3,20 @@
  * Lazy-loads unified/remark + docx + katex + mermaid on demand (0 kB initial bundle overhead).
  */
 import { resolveImageSrc } from '../../../services/imageStorageService';
+import {
+  createDocxMathNode,
+  normalizeMathDelimiters,
+  scanRemainingLatexArtifacts,
+} from './latexToOmml';
 
 export interface DocxExportOptions {
   title: string;
   markdownContent: string;
   authorName?: string;
+}
+
+export interface DocxExportResult {
+  warnings: string[];
 }
 
 interface InlineStyleFlags {
@@ -176,55 +185,6 @@ async function rasterizeMermaidToPng(
   }
 }
 
-async function rasterizeLatexToPng(
-  latex: string,
-  displayMode: boolean
-): Promise<{ data: Uint8Array; width: number; height: number } | null> {
-  if (typeof document === 'undefined') return null;
-  try {
-    const [katexMod, htmlToImage] = await Promise.all([
-      import('katex'),
-      import('html-to-image'),
-    ]);
-    const katex = katexMod.default;
-    const html = katex.renderToString(latex, {
-      displayMode,
-      throwOnError: false,
-      strict: false,
-    });
-
-    const host = document.createElement('div');
-    host.style.position = 'fixed';
-    host.style.left = '-99999px';
-    host.style.top = '0';
-    host.style.padding = '8px 12px';
-    host.style.background = '#FFFFFF';
-    host.style.color = '#0F172A';
-    host.style.fontSize = '16px';
-    host.style.display = 'inline-block';
-    host.innerHTML = html;
-    document.body.appendChild(host);
-
-    try {
-      const rect = host.getBoundingClientRect();
-      const dataUrl = await htmlToImage.toPng(host, {
-        pixelRatio: 2,
-        backgroundColor: '#FFFFFF',
-      });
-      const scaled = scaleDimensions(Math.ceil(rect.width), Math.ceil(rect.height));
-      return {
-        data: dataUrlToUint8Array(dataUrl),
-        width: scaled.width,
-        height: scaled.height,
-      };
-    } finally {
-      document.body.removeChild(host);
-    }
-  } catch {
-    return null;
-  }
-}
-
 function extractPlainText(node: any): string {
   if (!node) return '';
   if (typeof node.value === 'string') return node.value;
@@ -237,7 +197,9 @@ function extractPlainText(node: any): string {
 /**
  * Exports markdown text to a professional Microsoft Word (.docx) document using AST parsing.
  */
-export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<void> {
+export async function buildDocxDocument(
+  options: DocxExportOptions
+): Promise<{ doc: any; warnings: string[] }> {
   const { title, markdownContent, authorName = 'WriterMD' } = options;
 
   const [
@@ -264,7 +226,6 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     TableCell,
     BorderStyle,
     WidthType,
-    Packer,
     ImageRun,
     ExternalHyperlink,
     AlignmentType,
@@ -272,13 +233,15 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     Header,
     Footer,
     PageNumber,
+    Math: DocxMath,
+    convertToXmlComponent,
   } = docxMod;
 
   const remarkParse = remarkParseMod.default;
   const remarkGfm = remarkGfmMod.default;
   const remarkMath = remarkMathMod.default;
 
-  const cleanMarkdown = stripFrontmatter(markdownContent);
+  const cleanMarkdown = normalizeMathDelimiters(stripFrontmatter(markdownContent));
   const tree = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -286,6 +249,12 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     .parse(cleanMarkdown);
 
   const cleanTitle = title.replace(/\.md$/i, '').trim() || 'Untitled Document';
+  const mathWarnings: string[] = [];
+  const plainTextChunks: string[] = [];
+  let orderedListInstance = 0;
+  let seenFirstH1 = false;
+  const MAJOR_SECTION_RE = /^(unit\s+\d+|chapter\s+\d+|final\s+revision|formula\s+sheet|appendix)\b/i;
+  const LEADING_EMOJI_RE = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u;
 
   async function buildInlineRuns(nodes: any[], flags: InlineStyleFlags = {}): Promise<any[]> {
     const runs: any[] = [];
@@ -293,9 +262,11 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     for (const node of nodes || []) {
       switch (node.type) {
         case 'text': {
+          const decoded = decodeHtmlEntities(node.value || '');
+          plainTextChunks.push(decoded);
           runs.push(
             new TextRun({
-              text: decodeHtmlEntities(node.value || ''),
+              text: decoded,
               bold: flags.bold,
               italics: flags.italics,
               strike: flags.strike,
@@ -335,15 +306,12 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
           break;
         }
         case 'inlineMath': {
-          runs.push(
-            new TextRun({
-              text: node.value || '',
-              font: 'Cambria Math',
-              italics: true,
-              size: 22,
-              color: '1E293B',
-            })
+          const { node: mathNode, warnings } = createDocxMathNode(
+            { Math: DocxMath, convertToXmlComponent },
+            node.value || ''
           );
+          mathWarnings.push(...warnings);
+          runs.push(mathNode);
           break;
         }
         case 'link': {
@@ -475,6 +443,7 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     const blocks: any[] = [];
     const reference = node.ordered ? 'ordered-list' : 'bullet-list';
     const level = Math.min(depth, 3);
+    const listInstance = node.ordered ? ++orderedListInstance : undefined;
 
     for (const item of node.children || []) {
       const itemChildren = item.children || [];
@@ -483,7 +452,11 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
       for (const child of itemChildren) {
         if (child.type === 'paragraph') {
           const runs = await buildInlineRuns(child.children || []);
-          if (isFirstParagraph && typeof item.checked === 'boolean') {
+          const itemLeadText = extractPlainText(child).trim();
+          const hasLeadingEmoji = !node.ordered && LEADING_EMOJI_RE.test(itemLeadText);
+          const isTaskItem = typeof item.checked === 'boolean';
+
+          if (isFirstParagraph && isTaskItem) {
             runs.unshift(
               new TextRun({
                 text: item.checked ? '☑ ' : '☐ ',
@@ -493,11 +466,22 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
               })
             );
           }
+
+          const useBulletOrNumber = isFirstParagraph && !hasLeadingEmoji && !isTaskItem;
+
           blocks.push(
             new Paragraph({
-              numbering: isFirstParagraph ? { reference, level } : undefined,
-              indent: !isFirstParagraph ? { left: 720 * (level + 1) } : undefined,
-              spacing: { after: 80, line: 264 },
+              numbering: useBulletOrNumber
+                ? {
+                    reference,
+                    level,
+                    ...(listInstance !== undefined ? { instance: listInstance } : {}),
+                  }
+                : undefined,
+              indent: !useBulletOrNumber
+                ? { left: 720 * (level + 1) - (hasLeadingEmoji || isTaskItem ? 180 : 0) }
+                : undefined,
+              spacing: { after: 100, line: 276 },
               children: runs,
             })
           );
@@ -610,8 +594,38 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     if (astRows.length === 0) return [];
 
     const colCount = Math.max(1, astRows[0]?.children?.length || 1);
-    const colWidthTwips = Math.floor(9360 / colCount);
+    const TOTAL_WIDTH_TWIPS = 9360;
     const aligns: Array<'left' | 'center' | 'right' | null> = node.align || [];
+
+    // Compute proportional column widths and detect short/boolean columns for auto-centering
+    const maxColLens = Array(colCount).fill(4);
+    const isShortCol = Array(colCount).fill(true);
+
+    for (let rIdx = 0; rIdx < astRows.length; rIdx++) {
+      const astCells = astRows[rIdx].children || [];
+      for (let cIdx = 0; cIdx < colCount; cIdx++) {
+        const raw = extractPlainText(astCells[cIdx]).trim();
+        const len = Math.max(1, raw.length);
+        if (len > maxColLens[cIdx]) maxColLens[cIdx] = len;
+        if (rIdx > 0 && raw.length > 6) {
+          isShortCol[cIdx] = false;
+        }
+      }
+    }
+
+    const weights = maxColLens.map((len) => Math.min(60, Math.max(4, len)));
+    const weightSum = weights.reduce((acc, w) => acc + w, 0) || colCount;
+    const minColWidth = Math.min(900, Math.floor(TOTAL_WIDTH_TWIPS / colCount));
+    let colWidths = weights.map((w) =>
+      Math.max(minColWidth, Math.floor((w / weightSum) * TOTAL_WIDTH_TWIPS))
+    );
+    const actualSum = colWidths.reduce((acc, w) => acc + w, 0);
+    if (actualSum !== TOTAL_WIDTH_TWIPS && actualSum > 0) {
+      const scale = TOTAL_WIDTH_TWIPS / actualSum;
+      colWidths = colWidths.map((w) => Math.floor(w * scale));
+      const diff = TOTAL_WIDTH_TWIPS - colWidths.reduce((acc, w) => acc + w, 0);
+      colWidths[colWidths.length - 1] += diff;
+    }
 
     const alignMap = {
       left: AlignmentType.LEFT,
@@ -619,10 +633,12 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
       right: AlignmentType.RIGHT,
     };
 
+    const keepTableTogether = astRows.length <= 12;
     const tableRows: any[] = [];
 
     for (let rIdx = 0; rIdx < astRows.length; rIdx++) {
       const isHeader = rIdx === 0;
+      const keepRowWithNext = keepTableTogether && rIdx < astRows.length - 1;
       const astCells = astRows[rIdx].children || [];
       const rowCells: any[] = [];
 
@@ -633,10 +649,15 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
           color: isHeader ? '0F172A' : '334155',
         });
         const alignKey = aligns[cIdx];
+        const effectiveAlign = alignKey
+          ? alignMap[alignKey]
+          : isShortCol[cIdx]
+            ? AlignmentType.CENTER
+            : AlignmentType.LEFT;
 
         rowCells.push(
           new TableCell({
-            width: { size: colWidthTwips, type: WidthType.DXA },
+            width: { size: colWidths[cIdx], type: WidthType.DXA },
             shading: {
               fill: isHeader ? 'F1F5F9' : rIdx % 2 === 0 ? 'F8FAFC' : 'FFFFFF',
             },
@@ -653,7 +674,8 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
             },
             children: [
               new Paragraph({
-                alignment: alignKey ? alignMap[alignKey] : AlignmentType.LEFT,
+                alignment: effectiveAlign,
+                keepNext: keepRowWithNext,
                 spacing: { after: 0, line: 240 },
                 children: runs.length ? runs : [new TextRun({ text: '' })],
               }),
@@ -673,7 +695,7 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
 
     const table = new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
-      columnWidths: Array(colCount).fill(colWidthTwips),
+      columnWidths: colWidths,
       rows: tableRows,
     });
 
@@ -765,36 +787,18 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
 
   async function renderMathBlockNode(node: any): Promise<any[]> {
     const latex = (node.value || '').trim();
-    const png = await rasterizeLatexToPng(latex, true);
-    if (png) {
-      return [
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { before: 120, after: 160 },
-          children: [
-            new ImageRun({
-              data: png.data,
-              type: 'png',
-              transformation: { width: png.width, height: png.height },
-            }),
-          ],
-        }),
-      ];
-    }
+    const { node: mathNode, warnings } = createDocxMathNode(
+      { Math: DocxMath, convertToXmlComponent },
+      latex
+    );
+    mathWarnings.push(...warnings);
 
     return [
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { before: 100, after: 140 },
-        children: [
-          new TextRun({
-            text: latex,
-            font: 'Cambria Math',
-            italics: true,
-            size: 22,
-            color: '1E293B',
-          }),
-        ],
+        keepLines: true,
+        spacing: { before: 140, after: 180 },
+        children: [mathNode],
       }),
     ];
   }
@@ -819,6 +823,12 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
           5: 22,
           6: 22,
         };
+        const headingText = extractPlainText(node).trim();
+        const isMajorSection =
+          (depth === 1 && seenFirstH1) ||
+          (depth <= 2 && seenFirstH1 && MAJOR_SECTION_RE.test(headingText));
+        if (depth === 1) seenFirstH1 = true;
+
         const runs = await buildInlineRuns(node.children || [], {
           bold: true,
           size: sizeMap[depth] || 24,
@@ -829,6 +839,8 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
           new Paragraph({
             heading: headingMap[depth],
             keepNext: true,
+            keepLines: true,
+            pageBreakBefore: isMajorSection,
             spacing: { before: depth === 1 ? 300 : 220, after: 100 },
             children: runs,
           }),
@@ -883,7 +895,11 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
       },
       children: [
         new TextRun({
-          text: `${authorName}  ·  ${new Date().toLocaleDateString()}`,
+          text: `${authorName}  ·  ${new Date().toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          })}`,
           italics: true,
           font: 'Calibri',
           size: 20,
@@ -952,6 +968,10 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
       {
         properties: {
           page: {
+            size: {
+              width: 11906,
+              height: 16838,
+            },
             margin: {
               top: 1440,
               right: 1440,
@@ -1017,6 +1037,23 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
     ],
   });
 
+  const rawArtifacts = scanRemainingLatexArtifacts(plainTextChunks.join('\n'));
+  const allWarnings = Array.from(new Set([...mathWarnings, ...rawArtifacts]));
+  if (allWarnings.length > 0) {
+    console.warn('[WriterMD DOCX Export] Unconverted LaTeX warnings:', allWarnings);
+  }
+
+  return { doc, warnings: allWarnings };
+}
+
+/**
+ * Exports markdown text to a professional Microsoft Word (.docx) document using AST parsing.
+ */
+export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<DocxExportResult> {
+  const { Packer } = await import('docx');
+  const { doc, warnings } = await buildDocxDocument(options);
+  const cleanTitle = options.title.replace(/\.md$/i, '').trim() || 'Untitled Document';
+
   const blob = await Packer.toBlob(doc);
   const downloadUrl = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1029,6 +1066,8 @@ export async function exportMarkdownToDocx(options: DocxExportOptions): Promise<
   setTimeout(() => {
     URL.revokeObjectURL(downloadUrl);
   }, 1000);
+
+  return { warnings };
 }
 
 /**
@@ -1038,6 +1077,6 @@ export async function exportToDocx(
   title: string,
   markdownContent: string,
   authorName?: string
-): Promise<void> {
+): Promise<DocxExportResult> {
   return exportMarkdownToDocx({ title, markdownContent, authorName });
 }

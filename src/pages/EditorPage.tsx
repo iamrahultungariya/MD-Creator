@@ -131,8 +131,12 @@ export const EditorPage: React.FC = () => {
       showToast('Exporting to Word (.docx)...', 2000);
       telemetryService.trackFeatureUsed('docx_export');
       const { exportToDocx } = await import('../features/docx-export/services/docxExportService');
-      await exportToDocx(doc.title || 'Untitled', doc.content);
-      showToast('Word document (.docx) exported successfully!');
+      const result = await exportToDocx(doc.title || 'Untitled', doc.content);
+      if (result?.warnings?.length) {
+        showToast(`Exported .docx with ${result.warnings.length} LaTeX warning(s): ${result.warnings.slice(0, 3).join(', ')}`, 5000);
+      } else {
+        showToast('Word document (.docx) exported successfully!');
+      }
     } catch (err) {
       console.error('Failed to export docx', err);
       showToast('Export failed. Please try again.');
