@@ -18,6 +18,12 @@ export const DEFAULT_CHART_PALETTE = [
   '#F59E0B',
   '#EF4444',
   '#EC4899',
+  '#14B8A6',
+  '#6366F1',
+  '#F97316',
+  '#84CC16',
+  '#06B6D4',
+  '#A855F7',
 ];
 
 export const DEFAULT_CHART_STYLE: ChartStyleOptions = {
@@ -199,6 +205,7 @@ export function parseChartBlock(raw: string): ChartParseResult {
       title,
       labels,
       series,
+      colors: customColors.length > 0 ? customColors : undefined,
       style,
     },
   };
@@ -258,4 +265,126 @@ export function updateChartStyleInSource(
   }
 
   return out.join('\n');
+}
+
+const MULTI_COLOR_TYPES = new Set<ChartType>(['pie', 'donut', 'radar']);
+const LINE_ONLY_KEYS = new Set(['width', 'thickness', 'smooth', 'area', 'points']);
+
+function countChartDataEntries(dataLines: string[]): { dataCount: number; seriesCount: number } {
+  let dataCount = 0;
+  let seriesCount = 1;
+
+  for (let i = 0; i < dataLines.length; i += 1) {
+    const trimmed = dataLines[i].trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+
+    if (i === 0 && /^data\s*:/i.test(trimmed)) {
+      const afterColon = trimmed.slice(trimmed.indexOf(':') + 1).trim();
+      if (afterColon) {
+        const pairRegex = /([A-Za-z0-9_.\-/& ]+?)\s*:\s*(-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*)/g;
+        let match: RegExpExecArray | null;
+        while ((match = pairRegex.exec(afterColon)) !== null) {
+          dataCount += 1;
+          seriesCount = Math.max(seriesCount, match[2].split(',').length);
+        }
+      }
+      continue;
+    }
+
+    const cleanEntry = trimmed.replace(/^-\s+/, '');
+    const colonIdx = cleanEntry.indexOf(':');
+    if (colonIdx !== -1) {
+      const val = cleanEntry.slice(colonIdx + 1).trim();
+      if (val) {
+        dataCount += 1;
+        seriesCount = Math.max(seriesCount, val.split(',').length);
+      }
+    }
+  }
+
+  return { dataCount: Math.max(1, dataCount), seriesCount };
+}
+
+function buildAutoPalette(existingVal: string | undefined, targetCount: number): string {
+  const parsed = existingVal
+    ? existingVal
+        .split(',')
+        .map((c) => c.trim())
+        .filter((c) => c.length > 0 && isValidColor(c))
+    : [];
+
+  const result = [...parsed];
+  while (result.length < targetCount) {
+    const candidate = DEFAULT_CHART_PALETTE[result.length % DEFAULT_CHART_PALETTE.length];
+    result.push(candidate);
+  }
+  return result.join(', ');
+}
+
+/**
+ * Rewrites header fields before `data:` to match `nextType`, keeping line-only
+ * options (`width`, `smooth`, `area`, `points`) exclusively on `line` charts,
+ * auto-expanding `colors:` to match data items on pie/donut/radar charts,
+ * and preserving all `data:` lines unchanged.
+ */
+export function syncChartFieldsForTypeInSource(raw: string, nextType: ChartType): string {
+  const normalized = raw.replace(/\r\n/g, '\n');
+  const lines = normalized.split('\n');
+
+  const dataIdx = lines.findIndex((l) => /^\s*data\s*:/i.test(l));
+  const headerLines = dataIdx === -1 ? lines : lines.slice(0, dataIdx);
+  const dataLines = dataIdx === -1 ? [] : lines.slice(dataIdx);
+
+  const existing = new Map<string, string>();
+  for (const line of headerLines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx === -1) continue;
+    const key = trimmed.slice(0, colonIdx).trim().toLowerCase();
+    const val = trimmed.slice(colonIdx + 1).trim();
+    existing.set(key, val);
+  }
+
+  const nextHeader: string[] = [`type: ${nextType}`];
+  if (existing.has('title')) {
+    nextHeader.push(`title: ${existing.get('title')}`);
+  }
+  if (existing.has('series')) {
+    nextHeader.push(`series: ${existing.get('series')}`);
+  }
+
+  if (nextType === 'line') {
+    const color = existing.get('color') || '#8257F5';
+    const width = existing.get('width') || existing.get('thickness') || '2.5';
+    const smooth = existing.get('smooth') || 'true';
+    const area = existing.get('area') || 'false';
+    const points = existing.get('points') || 'true';
+    nextHeader.push(`color: ${color}`);
+    nextHeader.push(`width: ${width}`);
+    nextHeader.push(`smooth: ${smooth}`);
+    nextHeader.push(`area: ${area}`);
+    nextHeader.push(`points: ${points}`);
+  } else if (MULTI_COLOR_TYPES.has(nextType)) {
+    const { dataCount, seriesCount } = countChartDataEntries(dataLines);
+    const targetCount =
+      nextType === 'pie' || nextType === 'donut'
+        ? dataCount
+        : Math.max(2, seriesCount);
+    nextHeader.push(`colors: ${buildAutoPalette(existing.get('colors'), targetCount)}`);
+  } else {
+    const firstFromColors = existing.get('colors')?.split(',')[0]?.trim();
+    const color = existing.get('color') || firstFromColors || '#8257F5';
+    nextHeader.push(`color: ${color}`);
+  }
+
+  // Preserve any unknown custom header keys (excluding managed & line-only keys)
+  const managed = new Set(['type', 'title', 'series', 'color', 'colors']);
+  for (const [k, v] of existing.entries()) {
+    if (!managed.has(k) && !LINE_ONLY_KEYS.has(k)) {
+      nextHeader.push(`${k}: ${v}`);
+    }
+  }
+
+  return [...nextHeader, ...dataLines].join('\n');
 }

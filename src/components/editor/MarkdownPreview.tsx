@@ -22,7 +22,6 @@ import { formatAndDetectCodeBlock } from '../../utils/codeBlockFormatter';
 import { LiveBlockProvider } from '../../features/live-blocks/LiveBlockContext';
 import { ChartBlock } from '../../features/live-blocks/charts/ChartBlock';
 import { CalculatorBlock } from '../../features/live-blocks/calculator/CalculatorBlock';
-import { DataTableBlock } from '../../features/live-blocks/tables/DataTableBlock';
 import { parsedTableToDataTableSpec } from '../../features/live-blocks/tables/tableDataParser';
 import { remarkLiveLayouts, normalizeDirectiveNesting } from '../../features/live-blocks/layouts/remarkLiveLayouts';
 import { LiveLayoutRenderer } from '../../features/live-blocks/layouts/LayoutBlocks';
@@ -31,6 +30,9 @@ import { useThemeStore } from '../../stores/useThemeStore';
 // Lazy-load heavy 3.44 MB Mermaid engine only on-demand when a diagram exists
 const MermaidBlock = React.lazy(() =>
   import('./MermaidBlock').then((m) => ({ default: m.MermaidBlock }))
+);
+const LazyDataTableBlock = React.lazy(() =>
+  import('../../features/live-blocks/tables/DataTableBlock').then((m) => ({ default: m.DataTableBlock }))
 );
 
 // Context to unambiguously distinguish fenced code blocks (<pre><code>) from inline code (<code>)
@@ -62,18 +64,26 @@ const LazyDataTableExplore: React.FC<{
   if (exploreMode) {
     const spec = parsedTableToDataTableSpec(table);
     return (
-      <DataTableBlock
-        specOverride={spec}
-        headerAction={
-          <button
-            type="button"
-            onClick={() => setExploreMode(false)}
-            className="px-2 py-1 rounded-md border border-current/20 text-[11px] font-medium hover:bg-current/[0.06] cursor-pointer"
-          >
-            Edit Table
-          </button>
+      <React.Suspense
+        fallback={
+          <div className="my-4 p-4 rounded-md border border-current/15 bg-current/[0.03] text-xs font-mono">
+            Loading interactive table...
+          </div>
         }
-      />
+      >
+        <LazyDataTableBlock
+          specOverride={spec}
+          headerAction={
+            <button
+              type="button"
+              onClick={() => setExploreMode(false)}
+              className="px-2 py-1 rounded-md border border-current/20 text-[11px] font-medium hover:bg-current/[0.06] cursor-pointer"
+            >
+              Edit Table
+            </button>
+          }
+        />
+      </React.Suspense>
     );
   }
 
@@ -513,7 +523,17 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
 
             // Interactive DataTable Live Block (TanStack Table)
             if (match && match[1]?.toLowerCase() === 'datatable') {
-              return <DataTableBlock rawSource={rawCode} />;
+              return (
+                <React.Suspense
+                  fallback={
+                    <div className="my-4 p-4 rounded-md border border-current/15 bg-current/[0.03] text-xs font-mono">
+                      Loading interactive table...
+                    </div>
+                  }
+                >
+                  <LazyDataTableBlock rawSource={rawCode} />
+                </React.Suspense>
+              );
             }
 
             // Interactive Mermaid Diagram (Lazy-loaded on demand)

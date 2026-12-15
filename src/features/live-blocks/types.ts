@@ -38,6 +38,7 @@ export interface ChartSpec {
   title?: string;
   labels: string[];
   series: ChartSeries[];
+  colors?: string[];
   style: ChartStyleOptions;
 }
 

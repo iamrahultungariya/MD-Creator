@@ -26,10 +26,10 @@
     "types": ["vite/client", "vite-plugin-pwa/client"],
 
     /* Path Aliases */
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/video"]
 }

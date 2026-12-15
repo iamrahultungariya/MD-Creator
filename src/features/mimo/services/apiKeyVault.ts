@@ -7,7 +7,7 @@
 const VAULT_SALT_KEY = 'md_writer_vault_device_salt';
 const PREFIX = 'enc:aes-gcm:';
 
-let memorySalt: Uint8Array | null = null;
+let memorySalt: Uint8Array<ArrayBuffer> | null = null;
 
 function getCryptoSubtle(): SubtleCrypto {
   if (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) {
@@ -19,7 +19,7 @@ function getCryptoSubtle(): SubtleCrypto {
   throw new Error('Web Crypto API is not supported in this runtime environment.');
 }
 
-function getOrGenerateDeviceSalt(): Uint8Array {
+function getOrGenerateDeviceSalt(): Uint8Array<ArrayBuffer> {
   if (memorySalt) return memorySalt;
 
   try {
@@ -107,7 +107,7 @@ function bufferToHex(buffer: ArrayBuffer | Uint8Array): string {
     .join('');
 }
 
-function hexToBuffer(hex: string): Uint8Array {
+function hexToBuffer(hex: string): Uint8Array<ArrayBuffer> {
   const matches = hex.match(/.{1,2}/g);
   if (!matches) return new Uint8Array(0);
   return new Uint8Array(matches.map((byte) => parseInt(byte, 16)));

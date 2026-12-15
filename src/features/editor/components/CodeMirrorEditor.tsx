@@ -67,6 +67,8 @@ import {
 } from '../utils/editorExtensions';
 import { createEditorDomEventHandlers } from '../utils/editorDomHandlers';
 import { CodeMirrorEditorHandle, CodeMirrorEditorProps, EditorCommandId } from '../types/editorComponentTypes';
+import { syncChartFieldsForTypeInSource } from '../../live-blocks/charts/chartParser';
+import type { ChartType } from '../../live-blocks/types';
 
 export type { CodeMirrorEditorHandle, CodeMirrorEditorProps };
 
@@ -153,6 +155,7 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
   // Buffer & debounce keystrokes so React state is not updated on every single keypress
   const changeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingChangeRef = useRef(false);
+  const isChartSyncDispatchRef = useRef(false);
 
   const flushChange = useCallback(() => {
     if (changeTimerRef.current) {
@@ -389,6 +392,72 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
           }
           pendingChangeRef.current = false;
           return;
+        }
+        if (isChartSyncDispatchRef.current) {
+          isChartSyncDispatchRef.current = false;
+        } else {
+          const head = update.state.selection.main.head;
+          const activeLine = update.state.doc.lineAt(head);
+          const doc = update.state.doc;
+
+          // Check if cursor is inside a ```chart fenced code block
+          let openLineNum = -1;
+          for (let ln = activeLine.number - 1; ln >= 1; ln -= 1) {
+            const t = doc.line(ln).text.trim();
+            if (/^```chart\s*$/i.test(t)) {
+              openLineNum = ln;
+              break;
+            }
+            if (/^```/.test(t)) break;
+          }
+
+          if (openLineNum !== -1) {
+            let closeLineNum = -1;
+            for (let ln = activeLine.number + 1; ln <= doc.lines; ln += 1) {
+              if (/^```\s*$/.test(doc.line(ln).text.trim())) {
+                closeLineNum = ln;
+                break;
+              }
+            }
+
+            if (closeLineNum !== -1 && closeLineNum > openLineNum + 1) {
+              const blockStart = doc.line(openLineNum + 1).from;
+              const blockEnd = doc.line(closeLineNum - 1).to;
+              const blockRaw = doc.sliceString(blockStart, blockEnd);
+              const typeLineMatch = blockRaw.match(/^\s*type:\s*(line|area|bar|hbar|pie|donut|radar|scatter)\s*$/im);
+
+              if (typeLineMatch) {
+                const nextType = typeLineMatch[1].toLowerCase() as ChartType;
+                const isEditingTypeLine = /^type:\s*(line|area|bar|hbar|pie|donut|radar|scatter)\s*$/i.test(
+                  activeLine.text.trim()
+                );
+                const isMultiColorDataEdit =
+                  (nextType === 'pie' || nextType === 'donut' || nextType === 'radar') &&
+                  !/^\s*colors?\s*:/i.test(activeLine.text.trim());
+
+                if (isEditingTypeLine || isMultiColorDataEdit) {
+                  const nextBlockRaw = syncChartFieldsForTypeInSource(blockRaw, nextType);
+                  if (nextBlockRaw !== blockRaw) {
+                    const lengthDelta = nextBlockRaw.length - blockRaw.length;
+                    const nextCursorPos = isEditingTypeLine
+                      ? blockStart + Math.min(head - activeLine.from, `type: ${nextType}`.length)
+                      : Math.max(blockStart, Math.min(blockStart + nextBlockRaw.length, head + lengthDelta));
+
+                    queueMicrotask(() => {
+                      const view = viewRef.current;
+                      if (!view) return;
+                      if (view.state.doc.sliceString(blockStart, blockEnd) !== blockRaw) return;
+                      isChartSyncDispatchRef.current = true;
+                      view.dispatch({
+                        changes: { from: blockStart, to: blockEnd, insert: nextBlockRaw },
+                        selection: { anchor: nextCursorPos },
+                      });
+                    });
+                  }
+                }
+              }
+            }
+          }
         }
 
         pendingChangeRef.current = true;

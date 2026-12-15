@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { MascotState } from '../types/mimoTypes';
 import { useMimoStore } from '../stores/useMimoStore';
 
@@ -65,19 +65,19 @@ export const MimoAvatar: React.FC<MimoAvatarProps> = ({
         }}
         className={`relative ${SIZE_CLASSES[size]} flex items-center justify-center overflow-visible`}
       >
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={activeState}
-            src={assetSrc}
-            alt={`Mimo ${activeState}`}
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
-            transition={{ duration: 0.18 }}
-            className="w-full h-full object-contain filter drop-shadow-sm select-none pointer-events-none"
-            draggable={false}
-          />
-        </AnimatePresence>
+        <img
+          src={assetSrc}
+          alt={`Mimo ${activeState}`}
+          className="w-full h-full object-contain filter drop-shadow-sm select-none pointer-events-none"
+          draggable={false}
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset.fallbackApplied) {
+              img.dataset.fallbackApplied = '1';
+              img.src = STATE_ASSETS.happy;
+            }
+          }}
+        />
       </motion.div>
     </div>
   );

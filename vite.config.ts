@@ -1,11 +1,11 @@
 import { defineConfig, Plugin } from 'vite';
-import react from '@vitejs/plugin-react';
+import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 import fs from 'fs';
 
-const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
+const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf-8'));
 const APP_VERSION: string = pkg.version || '2.3.0';
 
 function versionJsonPlugin(): Plugin {
@@ -17,7 +17,7 @@ function versionJsonPlugin(): Plugin {
           version: APP_VERSION,
           builtAt: Date.now(),
         };
-        const pubPath = path.resolve(__dirname, 'public/version.json');
+        const pubPath = path.resolve(import.meta.dirname, 'public/version.json');
         fs.writeFileSync(pubPath, JSON.stringify(versionData, null, 2));
       } catch (err) {
         console.warn('[versionJsonPlugin] Failed to write version.json:', err);
@@ -89,6 +89,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,woff,ttf}'],
         globIgnores: [
           '**/vendor-mermaid*',
+          '**/vendor-echarts*',
           '**/vendor-pdf*',
           '**/vendor-docx*',
           '**/vendor-katex*',
@@ -115,7 +116,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /.*(vendor-(mermaid|pdf|docx|genai|katex|codemirror-vim|codemirror-languages)|KaTeX_).*\.(js|woff2|woff|ttf)$/,
+            urlPattern: /.*(vendor-(mermaid|echarts|pdf|docx|genai|katex|codemirror-vim|codemirror-languages)|KaTeX_).*\.(js|woff2|woff|ttf)$/,
             handler: 'CacheFirst',
             options: {
               cacheName: `heavy-dynamic-chunks-v${APP_VERSION}`,
@@ -152,11 +153,14 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src')
+      '@': path.resolve(import.meta.dirname, './src')
     }
   },
   build: {
     target: 'es2022',
+    minify: 'oxc',
+    sourcemap: false,
+    reportCompressedSize: false,
     cssCodeSplit: true,
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
@@ -174,6 +178,9 @@ export default defineConfig({
             }
             if (id.includes('mermaid')) {
               return 'vendor-mermaid';
+            }
+            if (id.includes('echarts') || id.includes('zrender')) {
+              return 'vendor-echarts';
             }
             if ((id.includes('/node_modules/katex/') || id.includes('\\node_modules\\katex\\')) && !id.endsWith('.css')) {
               return 'vendor-katex';

@@ -70,10 +70,16 @@ export const EChartBlock: React.FC<EChartBlockProps> = ({ spec }) => {
     const splitLineColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
     const firstSeries = spec.series[0];
 
-    const palette = spec.series.map((s, idx) => s.color || DEFAULT_CHART_PALETTE[idx % DEFAULT_CHART_PALETTE.length]);
-    const customColors = spec.series[0]?.color && spec.type !== 'pie' && spec.type !== 'donut'
-      ? palette
-      : DEFAULT_CHART_PALETTE;
+    const palette =
+      spec.colors && spec.colors.length > 0
+        ? spec.colors
+        : spec.series.map((s, idx) => s.color || DEFAULT_CHART_PALETTE[idx % DEFAULT_CHART_PALETTE.length]);
+    const customColors =
+      spec.type === 'pie' || spec.type === 'donut' || spec.type === 'radar'
+        ? [...palette, ...DEFAULT_CHART_PALETTE]
+        : spec.series[0]?.color
+        ? palette
+        : DEFAULT_CHART_PALETTE;
 
     let option: Record<string, unknown> = {
       backgroundColor: 'transparent',

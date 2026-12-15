@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseChartBlock, updateChartStyleInSource } from '../../src/features/live-blocks/charts/chartParser';
+import { parseChartBlock, updateChartStyleInSource, syncChartFieldsForTypeInSource } from '../../src/features/live-blocks/charts/chartParser';
 
 describe('Phase 1 Live Blocks: chartParser', () => {
   it('parses an interactive line chart with custom style properties', () => {
@@ -91,5 +91,51 @@ data:
       assert.deepEqual(reparsed.spec.labels, ['Jan', 'Feb']);
       assert.deepEqual(reparsed.spec.series[0].values, [10, 20]);
     }
+  });
+
+  it('syncs chart fields by type while keeping line options line-only and preserving data', () => {
+    const lineSource = [
+      'type: line',
+      'title: Monthly Growth',
+      'color: #8257F5',
+      'width: 2.5',
+      'smooth: true',
+      'area: false',
+      'points: true',
+      'data:',
+      '  Jan: 120',
+      '  Feb: 185',
+    ].join('\n');
+
+    const barSource = syncChartFieldsForTypeInSource(lineSource, 'bar');
+    assert.equal(barSource.includes('width:'), false);
+    assert.equal(barSource.includes('smooth:'), false);
+    assert.equal(barSource.includes('area:'), false);
+    assert.equal(barSource.includes('points:'), false);
+    assert.equal(barSource.includes('color: #8257F5'), true);
+    assert.equal(barSource.endsWith('data:\n  Jan: 120\n  Feb: 185'), true);
+
+    const pieSource = syncChartFieldsForTypeInSource(barSource, 'pie');
+    assert.equal(pieSource.includes('colors: '), true);
+    assert.equal(pieSource.includes('width:'), false);
+    assert.equal(pieSource.endsWith('data:\n  Jan: 120\n  Feb: 185'), true);
+
+    // Adding more data items to pie/donut auto-expands colors: to match item count
+    const pieMoreData = `${pieSource}\n  Mar: 240\n  Apr: 310\n  May: 390`;
+    const pieExpanded = syncChartFieldsForTypeInSource(pieMoreData, 'donut');
+    const colorsLine = pieExpanded.split('\n').find((l) => l.startsWith('colors:')) || '';
+    assert.equal(colorsLine.replace('colors:', '').split(',').length, 5);
+    const reparsedPie = parseChartBlock(pieExpanded);
+    assert.equal(reparsedPie.ok, true);
+    if (reparsedPie.ok) {
+      assert.equal(reparsedPie.spec.colors?.length, 5);
+    }
+
+    const backToLine = syncChartFieldsForTypeInSource(pieSource, 'line');
+    assert.equal(backToLine.includes('width: 2.5'), true);
+    assert.equal(backToLine.includes('smooth: true'), true);
+    assert.equal(backToLine.includes('area: false'), true);
+    assert.equal(backToLine.includes('points: true'), true);
+    assert.equal(backToLine.endsWith('data:\n  Jan: 120\n  Feb: 185'), true);
   });
 });
