@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { useLiveBlockContext } from '../LiveBlockContext';
 
 interface LiveLayoutProps {
   layoutType: string;
@@ -35,8 +34,6 @@ const MetricCardBlock: React.FC<{
   delta?: string;
   children?: React.ReactNode;
 }> = ({ label, value, delta, children }) => {
-  const { theme } = useLiveBlockContext();
-  const isDark = theme === 'dark';
   const isNegative = delta?.trim().startsWith('-');
   const isPositive = delta?.trim().startsWith('+');
 
@@ -71,8 +68,6 @@ const MetricCardBlock: React.FC<{
 };
 
 const TabsBlock: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
-  const { theme } = useLiveBlockContext();
-  const isDark = theme === 'dark';
   const [activeIdx, setActiveIdx] = useState(0);
 
   const tabElements = React.Children.toArray(children).filter((child): child is React.ReactElement<any> => {
@@ -121,8 +116,6 @@ const CollapsibleBlock: React.FC<{ title?: string; children?: React.ReactNode }>
   title,
   children,
 }) => {
-  const { theme } = useLiveBlockContext();
-  const isDark = theme === 'dark';
   const [open, setOpen] = useState(false);
 
   return (
@@ -151,8 +144,6 @@ const ProgressBlock: React.FC<{
   value?: string;
   status?: string;
 }> = ({ label, value, status }) => {
-  const { theme } = useLiveBlockContext();
-  const isDark = theme === 'dark';
   const numeric = Number.parseFloat(value || '0');
   const pct = Number.isFinite(numeric) ? Math.min(100, Math.max(0, numeric)) : 0;
 

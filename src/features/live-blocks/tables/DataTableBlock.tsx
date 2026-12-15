@@ -26,7 +26,6 @@ import {
   serializeDataTableToCsv,
   type DataTableSpec,
 } from './tableDataParser';
-import { useLiveBlockContext } from '../LiveBlockContext';
 import { LiveBlockShell, LiveBlockSyntaxError } from '../LiveBlockShell';
 
 interface DataTableBlockProps {
@@ -65,9 +64,6 @@ const DataTableInner: React.FC<{
   spec: DataTableSpec;
   headerAction?: React.ReactNode;
 }> = ({ spec, headerAction }) => {
-  const { theme } = useLiveBlockContext();
-  const isDark = theme === 'dark';
-
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
