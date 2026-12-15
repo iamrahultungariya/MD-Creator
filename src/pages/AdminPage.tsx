@@ -227,7 +227,7 @@ export const AdminPage: React.FC = () => {
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-amber-500 selection:text-black">
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-white text-neutral-950 px-5 py-2.5 rounded-2xl text-xs font-bold shadow-2xl flex items-center gap-2 border border-neutral-200 animate-in fade-in slide-in-from-top-3 duration-150">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-white text-neutral-950 px-5 py-2.5 rounded-md text-xs font-bold shadow-2xl flex items-center gap-2 border border-neutral-200 animate-in fade-in slide-in-from-top-3 duration-150">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>{toastMessage}</span>
         </div>

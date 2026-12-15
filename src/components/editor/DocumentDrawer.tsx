@@ -144,7 +144,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -155,7 +155,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('outline')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-sm text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                   activeTab === 'outline'
                     ? 'bg-brand-600 text-white shadow-2xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
@@ -175,7 +175,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('stats')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-sm text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                   activeTab === 'stats'
                     ? 'bg-brand-600 text-white shadow-2xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
@@ -188,7 +188,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('info')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-sm text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                   activeTab === 'info'
                     ? 'bg-brand-600 text-white shadow-2xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
@@ -206,7 +206,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                 <div className="space-y-2">
                   {headings.length === 0 ? (
                     <div className="py-16 flex flex-col items-center justify-center text-center p-6 text-neutral-400">
-                      <div className="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-3">
+                      <div className="w-10 h-10 rounded-sm bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-3">
                         <BookOpen className="w-5 h-5 text-neutral-400" />
                       </div>
                       <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1">
@@ -228,7 +228,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                               onSelectHeading?.(h);
                               onClose();
                             }}
-                            className="w-full text-left p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/80 flex items-center justify-between group transition-colors cursor-pointer"
+                            className="w-full text-left p-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/80 flex items-center justify-between group transition-colors cursor-pointer"
                             style={{ paddingLeft: `${Math.max(8, 8 + indentPx)}px` }}
                           >
                             <div className="flex items-center gap-2 min-w-0 pr-2">
@@ -255,15 +255,15 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                 <div className="space-y-6">
                   {/* Grid of Telemetry */}
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
+                    <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
                       <span className="text-lg font-black text-neutral-900 dark:text-white block">{wordCount}</span>
                       <span className="text-[10px] text-neutral-500 uppercase font-semibold">Words</span>
                     </div>
-                    <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
+                    <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
                       <span className="text-lg font-black text-neutral-900 dark:text-white block">{charCount}</span>
                       <span className="text-[10px] text-neutral-500 uppercase font-semibold">Chars</span>
                     </div>
-                    <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
+                    <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
                       <span className="text-lg font-black text-neutral-900 dark:text-white block">{lineCount}</span>
                       <span className="text-[10px] text-neutral-500 uppercase font-semibold">Lines</span>
                     </div>
@@ -307,12 +307,12 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                         value={newTag}
                         onChange={(e) => setNewTag(e.target.value)}
                         placeholder="Add tag (e.g. notes, blog)..."
-                        className="flex-1 px-3 py-1.5 text-xs bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-lg focus:outline-hidden focus:border-brand-500 text-neutral-900 dark:text-neutral-100"
+                        className="flex-1 px-3 py-1.5 text-xs bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-sm focus:outline-hidden focus:border-brand-500 text-neutral-900 dark:text-neutral-100"
                       />
                       <button
                         type="submit"
                         disabled={!newTag.trim()}
-                        className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors shadow-2xs"
+                        className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-sm text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors shadow-2xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -366,7 +366,7 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
                       )}
                     </div>
 
-                    <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/70 dark:border-neutral-700/70 space-y-2">
+                    <div className="p-3 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/70 dark:border-neutral-700/70 space-y-2">
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <span className="text-xs font-semibold text-neutral-900 dark:text-white block">

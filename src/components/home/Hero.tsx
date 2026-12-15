@@ -40,7 +40,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
           Write notes, add math or diagrams, and export clean PDF or Word files anytime.
         </p>
 
-        {/* Actions with unified lg (h-11 rounded-lg) tokens */}
+        {/* Actions with unified lg (h-11 rounded-sm) tokens */}
         <div className="flex flex-wrap items-center justify-center gap-3.5 mb-6">
           <Button
             variant="brand"

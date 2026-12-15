@@ -95,6 +95,24 @@ export function useSlashCommands({
           : (lastSlashIndex !== -1 ? lastSlashIndex : cursor);
         slashTriggerPosRef.current = -1;
 
+        if (snippet === '__ACTION_CONVERT_LIST_BULLET__' ||
+            snippet === '__ACTION_CONVERT_LIST_ORDERED__' ||
+            snippet === '__ACTION_CONVERT_LIST_TASK__' ||
+            snippet === '__ACTION_FORMAT_DOCUMENT__') {
+          ed.setSelectionRange(from, cursor);
+          ed.replaceSelection('');
+          setIsSlashMenuOpen(false);
+          setSlashQuery('');
+          const cmdMap = {
+            '__ACTION_CONVERT_LIST_BULLET__': 'convert-list-bullet',
+            '__ACTION_CONVERT_LIST_ORDERED__': 'convert-list-ordered',
+            '__ACTION_CONVERT_LIST_TASK__': 'convert-list-task',
+            '__ACTION_FORMAT_DOCUMENT__': 'format-document',
+          } as const;
+          ed.runEditorCommand(cmdMap[snippet]);
+          return;
+        }
+
         if (snippet === '__ACTION_OPEN_TABLE_BUILDER__') {
           ed.setSelectionRange(from, cursor);
           ed.replaceSelection('');

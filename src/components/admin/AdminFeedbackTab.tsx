@@ -197,7 +197,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
   return (
     <div className="space-y-4 font-sans">
       {/* Search and Filters Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-md bg-neutral-900/40 border border-neutral-800/80">
         
         {/* Left: Search Box */}
         <div className="relative flex-1 max-w-md">
@@ -207,7 +207,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
             placeholder="Search feedback by subject, email, or message..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-xs text-white placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 transition-colors"
+            className="w-full pl-9 pr-4 py-1.5 rounded-sm bg-neutral-950 border border-neutral-800 text-xs text-white placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 transition-colors"
           />
           {searchQuery && (
             <button
@@ -224,7 +224,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as any)}
-            className="px-2.5 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 focus:outline-hidden focus:border-neutral-600 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-sm bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 focus:outline-hidden focus:border-neutral-600 cursor-pointer"
           >
             <option value="all">All Categories</option>
             <option value="bug">Bug Reports</option>
@@ -236,7 +236,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as any)}
-            className="px-2.5 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 focus:outline-hidden focus:border-neutral-600 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-sm bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 focus:outline-hidden focus:border-neutral-600 cursor-pointer"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -251,7 +251,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setStatusFilter('all')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'all'
               ? 'bg-neutral-800 text-white font-semibold border border-neutral-700'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -262,7 +262,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('new')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
             statusFilter === 'new'
               ? 'bg-rose-950/80 text-rose-300 font-semibold border border-rose-800/80'
               : 'bg-neutral-950 text-neutral-400 hover:text-rose-300 border border-neutral-800'
@@ -276,7 +276,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('in_review')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'in_review'
               ? 'bg-amber-950/80 text-amber-300 font-semibold border border-amber-800/80'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -287,7 +287,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('resolved')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'resolved'
               ? 'bg-emerald-950/80 text-emerald-300 font-semibold border border-emerald-800/80'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -298,7 +298,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('archived')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'archived'
               ? 'bg-neutral-800 text-white font-semibold border border-neutral-700'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -311,7 +311,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
           <button
             type="button"
             onClick={handleSelectAllVisible}
-            className="ml-auto px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors border border-neutral-800 bg-neutral-950 text-neutral-400 hover:text-white shrink-0 font-mono"
+            className="ml-auto px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors border border-neutral-800 bg-neutral-950 text-neutral-400 hover:text-white shrink-0 font-mono"
           >
             {selectedIds.size === filteredFeedbacks.length ? 'Deselect All' : 'Select All'}
           </button>
@@ -320,7 +320,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-100">
+        <div className="p-3 rounded-md bg-neutral-900 border border-neutral-800 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-100">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-neutral-200 font-mono">
               {selectedIds.size} of {filteredFeedbacks.length} selected
@@ -338,7 +338,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
               type="button"
               onClick={handleBulkResolve}
               disabled={isBulkProcessing}
-              className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-3 py-1 rounded-sm bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{isBulkProcessing ? 'Resolving...' : `Mark Resolved (${selectedIds.size})`}</span>
@@ -347,7 +347,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
               type="button"
               onClick={handleBulkArchive}
               disabled={isBulkProcessing}
-              className="px-3 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+              className="px-3 py-1 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
             >
               <Archive className="w-3.5 h-3.5 text-neutral-400" />
               <span>Archive Selected</span>
@@ -358,7 +358,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
 
       {/* Feedback Feed */}
       {filteredFeedbacks.length === 0 ? (
-        <div className="p-10 text-center rounded-xl bg-neutral-900/40 border border-neutral-800/80 text-neutral-400">
+        <div className="p-10 text-center rounded-md bg-neutral-900/40 border border-neutral-800/80 text-neutral-400">
           <Bug className="w-8 h-8 mx-auto text-neutral-600 mb-2" />
           <h3 className="text-sm font-semibold text-white mb-1">No feedback entries found</h3>
           <p className="text-xs text-neutral-500">
@@ -379,7 +379,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
             return (
               <div
                 key={fb.id}
-                className={`p-4 rounded-xl border transition-colors ${
+                className={`p-4 rounded-md border transition-colors ${
                   isSelected
                     ? 'bg-neutral-900 border-neutral-600 ring-1 ring-neutral-500'
                     : fb.status === 'new'
@@ -435,7 +435,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                       value={fb.status}
                       disabled={isBusy}
                       onChange={(e) => handleStatusChange(fb.id, e.target.value as FeedbackStatus)}
-                      className={`text-xs font-semibold px-2.5 py-1 rounded-xl border cursor-pointer focus:outline-hidden ${
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-md border cursor-pointer focus:outline-hidden ${
                         fb.status === 'new'
                           ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                           : fb.status === 'in_review'
@@ -475,7 +475,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                 </div>
 
                 {/* Message Body */}
-                <p className="text-xs text-neutral-300 leading-relaxed bg-neutral-950/70 p-3.5 rounded-2xl border border-neutral-800/80 mb-3 whitespace-pre-wrap">
+                <p className="text-xs text-neutral-300 leading-relaxed bg-neutral-950/70 p-3.5 rounded-md border border-neutral-800/80 mb-3 whitespace-pre-wrap">
                   {fb.message}
                 </p>
 
@@ -500,14 +500,14 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                           transition={{ duration: 0.28, ease: [0.04, 0.62, 0.23, 0.98] }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-2.5 p-3 rounded-2xl bg-neutral-950 border border-neutral-800 text-xs space-y-2">
+                          <div className="mt-2.5 p-3 rounded-md bg-neutral-950 border border-neutral-800 text-xs space-y-2">
                             {fb.system_info && (
                               <div className="space-y-1">
                                 <div className="font-semibold text-neutral-300 flex items-center gap-1.5 text-[11px]">
                                   <Monitor className="w-3.5 h-3.5 text-brand-400" />
                                   <span>Client Telemetry</span>
                                 </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px] text-neutral-400 font-mono bg-neutral-900/60 p-2 rounded-xl">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px] text-neutral-400 font-mono bg-neutral-900/60 p-2 rounded-md">
                                   <div>OS / Platform: {fb.system_info.platform || 'Unknown'}</div>
                                   <div>Resolution: {fb.system_info.screenResolution || 'Unknown'}</div>
                                   <div>App Version: {fb.system_info.appVersion || 'Unknown'}</div>
@@ -549,7 +549,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                       <button
                         onClick={() => handleStatusChange(fb.id, 'resolved')}
                         disabled={isBusy}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-neutral-950 font-bold text-xs flex items-center gap-1 transition-all cursor-pointer border border-emerald-500/30 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-neutral-950 font-bold text-xs flex items-center gap-1 transition-all cursor-pointer border border-emerald-500/30 disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Mark Resolved</span>
@@ -559,7 +559,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                       <button
                         onClick={() => handleStatusChange(fb.id, 'archived')}
                         disabled={isBusy}
-                        className="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold text-xs flex items-center gap-1 transition-colors cursor-pointer border border-neutral-700 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold text-xs flex items-center gap-1 transition-colors cursor-pointer border border-neutral-700 disabled:opacity-50"
                       >
                         <Archive className="w-3.5 h-3.5" />
                         <span>Archive</span>
@@ -571,7 +571,7 @@ export const AdminFeedbackTab: React.FC<AdminFeedbackTabProps> = ({
                   <button
                     onClick={() => handleDelete(fb.id)}
                     disabled={isBusy}
-                    className="p-1.5 rounded-xl bg-neutral-800 hover:bg-rose-950/80 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+                    className="p-1.5 rounded-md bg-neutral-800 hover:bg-rose-950/80 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
                     title="Delete feedback entry"
                   >
                     <Trash2 className="w-4 h-4" />

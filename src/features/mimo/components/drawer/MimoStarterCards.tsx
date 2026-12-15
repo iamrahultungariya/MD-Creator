@@ -70,7 +70,7 @@ export const MimoStarterCards: React.FC<MimoStarterCardsProps> = ({
             type="button"
             disabled={disabled}
             onClick={() => onSendPrompt(sugg.prompt)}
-            className="relative overflow-hidden w-full px-3.5 py-2.5 rounded-xl mimo-frost-card hover:border-sky-400 dark:hover:border-sky-300/60 hover:shadow-[0_4px_16px_-2px_rgba(56,189,248,0.28)] text-left flex items-center justify-between transition-all cursor-pointer disabled:opacity-40 active:translate-y-[1px] group"
+            className="relative overflow-hidden w-full px-3.5 py-2.5 rounded-md mimo-frost-card hover:border-sky-400 dark:hover:border-sky-300/60 hover:shadow-[0_4px_16px_-2px_rgba(56,189,248,0.28)] text-left flex items-center justify-between transition-all cursor-pointer disabled:opacity-40 active:translate-y-[1px] group"
           >
             <MimoCornerFrostAccents />
             <div className="relative z-10 flex items-center gap-2 min-w-0">

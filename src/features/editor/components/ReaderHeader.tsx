@@ -156,7 +156,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           onClick={() => setViewMode('split')}
-          className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs border ${themeStyles.btnDefault}`}
+          className={`px-2.5 sm:px-3 py-1.5 rounded-sm text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs border ${themeStyles.btnDefault}`}
           title="Exit to Editor Workspace (Esc)"
         >
           <PenTool className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
         {/* Table of Contents / Outline */}
         <button
           onClick={onOpenOutline}
-          className={`px-2.5 py-1.5 rounded-lg border text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${themeStyles.btnAction}`}
+          className={`px-2.5 py-1.5 rounded-sm border text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${themeStyles.btnAction}`}
           title="Document Outline & Table of Contents"
         >
           <ListTree className="w-3.5 h-3.5 opacity-80" />
@@ -212,7 +212,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
         {/* Reading Appearance Settings (Aa) */}
         <button
           onClick={() => setIsAppearanceOpen((prev) => !prev)}
-          className={`px-2.5 py-1.5 rounded-lg border text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
+          className={`px-2.5 py-1.5 rounded-sm border text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
             isAppearanceOpen
               ? 'bg-brand-500 text-white border-brand-500 shadow-xs'
               : themeStyles.btnAction
@@ -227,7 +227,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
         {onCopyMarkdown && (
           <button
             onClick={handleCopy}
-            className={`px-2.5 py-1.5 rounded-lg border text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
+            className={`px-2.5 py-1.5 rounded-sm border text-xs font-sans font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
               isCopied
                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 ring-1 ring-emerald-500/30'
                 : themeStyles.btnAction
@@ -246,7 +246,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
         {/* Fullscreen Toggle */}
         <button
           onClick={toggleFullscreen}
-          className={`p-2 rounded-lg transition-colors cursor-pointer hidden xs:flex items-center justify-center ${themeStyles.btnAction}`}
+          className={`p-2 rounded-sm transition-colors cursor-pointer hidden xs:flex items-center justify-center ${themeStyles.btnAction}`}
           title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Reader'}
         >
           {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -256,7 +256,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
         {onOpenPdfStudio && (
           <button
             onClick={onOpenPdfStudio}
-            className={`p-2 rounded-lg transition-colors cursor-pointer hidden sm:flex items-center justify-center ${themeStyles.btnAction}`}
+            className={`p-2 rounded-sm transition-colors cursor-pointer hidden sm:flex items-center justify-center ${themeStyles.btnAction}`}
             title="Export / Print Clean Document"
           >
             <Printer className="w-4 h-4" />
@@ -266,7 +266,7 @@ export const ReaderHeader: React.FC<ReaderHeaderProps> = ({
         {/* Split View Quick Switch */}
         <button
           onClick={() => setViewMode('split')}
-          className={`p-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center ${themeStyles.btnAction}`}
+          className={`p-2 rounded-sm transition-colors cursor-pointer flex items-center justify-center ${themeStyles.btnAction}`}
           title="Switch to Split View"
         >
           <Columns className="w-4 h-4" />

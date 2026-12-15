@@ -6,6 +6,10 @@ import {
   EditorLineHeight,
 } from '../../../stores/usePreferencesStore';
 import { ToggleSwitch } from './ToggleSwitch';
+import {
+  LINT_RULE_META,
+  LintRuleId,
+} from '../../../features/editor/extensions/markdownLinter';
 
 const FONT_OPTIONS: { id: EditorFontFamily; label: string; desc: string }[] = [
   { id: 'Geist Mono', label: 'Geist Mono', desc: 'Modern geometric monospace' },
@@ -31,8 +35,14 @@ export const PreferencesEditorTab: React.FC = () => {
   const setLineHeight = usePreferencesStore((s) => s.setLineHeight);
   const wordWrap = usePreferencesStore((s) => s.wordWrap);
   const setWordWrap = usePreferencesStore((s) => s.setWordWrap);
-  const tabSize = usePreferencesStore((s) => s.tabSize);
-  const setTabSize = usePreferencesStore((s) => s.setTabSize);
+  const showIndentGuides = usePreferencesStore((s) => s.showIndentGuides);
+  const setShowIndentGuides = usePreferencesStore((s) => s.setShowIndentGuides);
+  const formatOnSave = usePreferencesStore((s) => s.formatOnSave);
+  const setFormatOnSave = usePreferencesStore((s) => s.setFormatOnSave);
+  const lintEnabled = usePreferencesStore((s) => s.lintEnabled);
+  const setLintEnabled = usePreferencesStore((s) => s.setLintEnabled);
+  const lintRules = usePreferencesStore((s) => s.lintRules);
+  const setLintRule = usePreferencesStore((s) => s.setLintRule);
   const lineNumbers = usePreferencesStore((s) => s.lineNumbers);
   const setLineNumbers = usePreferencesStore((s) => s.setLineNumbers);
   const autoCloseBrackets = usePreferencesStore((s) => s.autoCloseBrackets);
@@ -59,7 +69,7 @@ export const PreferencesEditorTab: React.FC = () => {
                 key={f.id}
                 type="button"
                 onClick={() => setFontFamily(f.id)}
-                className={`p-2.5 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+                className={`p-2.5 rounded-sm border text-left transition-colors duration-150 cursor-pointer ${
                   isSelected
                     ? 'border-neutral-900 dark:border-neutral-100 bg-neutral-100/80 dark:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 ring-1 ring-neutral-900/15 dark:ring-white/15'
                     : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-neutral-500 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700 hover:text-neutral-900 dark:hover:text-neutral-100'
@@ -88,7 +98,7 @@ export const PreferencesEditorTab: React.FC = () => {
             <span className="font-medium text-neutral-900 dark:text-neutral-100">Font Size</span>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">{fontSize}px</p>
           </div>
-          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
             {FONT_SIZE_OPTIONS.map((sz) => (
               <button
                 key={sz}
@@ -112,7 +122,7 @@ export const PreferencesEditorTab: React.FC = () => {
             <span className="font-medium text-neutral-900 dark:text-neutral-100">Line Spacing</span>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Vertical reading cadence</p>
           </div>
-          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
             {LINE_HEIGHT_OPTIONS.map((lh) => (
               <button
                 key={lh.id}
@@ -130,37 +140,13 @@ export const PreferencesEditorTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Tab Width */}
-        <div className="flex items-center justify-between gap-3 py-3">
-          <div>
-            <span className="font-medium text-neutral-900 dark:text-neutral-100">Tab Indentation</span>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Spaces per tab key</p>
-          </div>
-          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-            {([2, 4] as const).map((sz) => (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => setTabSize(sz)}
-                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors duration-150 cursor-pointer ${
-                  tabSize === sz
-                    ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white font-semibold shadow-2xs'
-                    : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
-                }`}
-              >
-                {sz} spaces
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Keymap Mode */}
         <div className="flex items-center justify-between gap-3 py-3">
           <div>
             <span className="font-medium text-neutral-900 dark:text-neutral-100">Editor Keybindings</span>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Standard shortcuts or modal Vim</p>
           </div>
-          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
             <button
               type="button"
               onClick={() => setKeymapMode('default')}
@@ -197,6 +183,52 @@ export const PreferencesEditorTab: React.FC = () => {
 
         <div className="flex items-center justify-between gap-3 py-3">
           <div>
+            <span className="font-medium text-neutral-900 dark:text-neutral-100">Indentation Guides</span>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Show vertical guides for nested lists and quotes</p>
+          </div>
+          <ToggleSwitch checked={showIndentGuides} onChange={setShowIndentGuides} />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 py-3">
+          <div>
+            <span className="font-medium text-neutral-900 dark:text-neutral-100">Format on Save</span>
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Normalize headings, lists, and tables on Ctrl+S</p>
+          </div>
+          <ToggleSwitch checked={formatOnSave} onChange={setFormatOnSave} />
+        </div>
+
+        <div className="py-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="font-medium text-neutral-900 dark:text-neutral-100">Real-time Markdown Linter</span>
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Highlight structural issues with one-click quick fixes</p>
+            </div>
+            <ToggleSwitch checked={lintEnabled} onChange={setLintEnabled} />
+          </div>
+          {lintEnabled && (
+            <div className="pl-3 ml-1 border-l border-neutral-200 dark:border-neutral-800 space-y-2 pt-1">
+              {(Object.keys(LINT_RULE_META) as LintRuleId[]).map((ruleId) => {
+                const meta = LINT_RULE_META[ruleId];
+                const checked = lintRules?.[ruleId] !== false;
+                return (
+                  <div key={ruleId} className="flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-[12px] font-medium text-neutral-700 dark:text-neutral-300">{meta.label}</span>
+                      <p className="text-[10px] text-neutral-500 dark:text-neutral-400">{meta.description}</p>
+                    </div>
+                    <ToggleSwitch
+                      checked={checked}
+                      onChange={(next) => setLintRule(ruleId, next)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 py-3">
+          <div>
             <span className="font-medium text-neutral-900 dark:text-neutral-100">Gutter Line Numbers</span>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Display line numbers on the left margin</p>
           </div>
@@ -229,7 +261,7 @@ export const PreferencesEditorTab: React.FC = () => {
       </div>
 
       {/* 3. Live Specimen */}
-      <div className="p-3.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs">
+      <div className="p-3.5 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs">
         <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-neutral-200/70 dark:border-neutral-800 text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">
           <span>PREVIEW // {fontFamily}</span>
           <span>{fontSize}px · {lineHeight}</span>

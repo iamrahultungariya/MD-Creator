@@ -98,7 +98,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
           </div>
         ) : (
           <div
-            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-[colors,transform] duration-150 group-hover:scale-105 ${
+            className={`w-9 h-9 rounded-sm flex items-center justify-center shrink-0 transition-[colors,transform] duration-150 group-hover:scale-105 ${
               currentTab === 'trash'
                 ? 'bg-red-50 text-red-500 dark:bg-red-950/40 dark:text-red-400'
                 : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 group-hover:bg-neutral-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-neutral-950 shadow-xs'
@@ -129,7 +129,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                     }
                   }}
                   onBlur={handleConfirmRename}
-                  className="w-full text-xs font-semibold px-2 py-1 rounded bg-neutral-100 dark:bg-neutral-800 border border-brand-500 focus:outline-hidden text-neutral-900 dark:text-white"
+                  className="w-full text-xs font-semibold px-2 py-1 rounded-sm bg-[var(--elevated)] border border-[var(--border-strong)] focus:border-brand-500 focus:ring-2 focus:ring-[var(--focus-ring)] focus:outline-hidden text-[var(--text)]"
                   autoFocus
                 />
                 <button
@@ -187,7 +187,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                   e.stopPropagation();
                   await setDocumentLocalOnly(doc.id, !doc.isLocalOnly);
                 }}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                className={`p-1.5 rounded-sm transition-colors cursor-pointer ${
                   doc.isLocalOnly
                     ? 'text-amber-500 hover:bg-amber-500/10'
                     : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60'
@@ -203,7 +203,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                   setIsRenaming(true);
                   setRenameTitle(doc.title);
                 }}
-                className="p-1.5 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 rounded-lg transition-colors cursor-pointer text-neutral-400"
+                className="p-1.5 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 rounded-sm transition-colors cursor-pointer text-neutral-400"
                 title="Rename document"
               >
                 <Pencil className="w-4 h-4" />
@@ -211,7 +211,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
               <button
                 type="button"
                 onClick={(e) => onDuplicate(e, doc.id)}
-                className="p-1.5 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 rounded-lg transition-colors cursor-pointer text-neutral-400"
+                className="p-1.5 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 rounded-sm transition-colors cursor-pointer text-neutral-400"
                 title="Duplicate / Clone document"
               >
                 <Copy className="w-4 h-4" />
@@ -219,7 +219,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
               <button
                 type="button"
                 onClick={(e) => onTogglePin(e, doc.id)}
-                className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
+                className={`p-1.5 rounded-sm transition-colors duration-150 cursor-pointer ${
                   doc.isPinned
                     ? 'text-amber-500 dark:text-amber-400 hover:bg-amber-500/10'
                     : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60'
@@ -231,7 +231,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
               <button
                 type="button"
                 onClick={(e) => onDelete(e, doc.id, doc.title)}
-                className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-sm transition-colors cursor-pointer"
                 title="Move to Recycle Bin"
               >
                 <Trash2 className="w-4 h-4" />
@@ -242,7 +242,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
               <button
                 type="button"
                 onClick={(e) => onRestore(e, doc.id)}
-                className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-sm bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                 title="Restore document"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
               <button
                 type="button"
                 onClick={(e) => onDelete(e, doc.id, doc.title)}
-                className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-sm transition-colors cursor-pointer"
                 title="Permanently delete forever"
               >
                 <Trash2 className="w-4 h-4" />
@@ -268,7 +268,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
               e.stopPropagation();
               setIsMobileMenuOpen((prev) => !prev);
             }}
-            className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+            className={`w-7 h-7 rounded-sm flex items-center justify-center transition-colors cursor-pointer ${
               isMobileMenuOpen
                 ? 'bg-neutral-200 dark:bg-neutral-700 text-neutral-900 dark:text-white'
                 : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -281,7 +281,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
           {/* Mobile Micro-Popover Menu */}
           {isMobileMenuOpen && (
             <div
-              className="absolute right-0 top-full mt-1.5 z-50 min-w-[165px] p-1.5 rounded-xl bg-white/95 dark:bg-[#18181c]/95 backdrop-blur-xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-in fade-in zoom-in-95 duration-150 font-sans text-left"
+              className="absolute right-0 top-full mt-1.5 z-50 min-w-[165px] p-1.5 rounded-md bg-white/95 dark:bg-[#18181c]/95 backdrop-blur-xl border border-neutral-200 dark:border-neutral-800 shadow-2xl animate-in fade-in zoom-in-95 duration-150 font-sans text-left"
               onClick={(e) => e.stopPropagation()}
             >
               {currentTab === 'active' ? (
@@ -293,7 +293,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsMobileMenuOpen(false);
                       await setDocumentLocalOnly(doc.id, !doc.isLocalOnly);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-sm transition-colors cursor-pointer"
                   >
                     {doc.isLocalOnly ? (
                       <>
@@ -315,7 +315,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsMobileMenuOpen(false);
                       onTogglePin(e, doc.id);
                     }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-sm transition-colors cursor-pointer ${
                       doc.isPinned
                         ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10'
                         : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -333,7 +333,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsRenaming(true);
                       setRenameTitle(doc.title);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-sm transition-colors cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     <span>Rename Note</span>
@@ -346,7 +346,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsMobileMenuOpen(false);
                       onDuplicate(e, doc.id);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-sm transition-colors cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Duplicate Note</span>
@@ -361,7 +361,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsMobileMenuOpen(false);
                       onDelete(e, doc.id, doc.title);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-sm transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Move to Trash</span>
@@ -376,7 +376,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsMobileMenuOpen(false);
                       onRestore(e, doc.id);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-sm transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Restore Note</span>
@@ -389,7 +389,7 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = React.memo(({
                       setIsMobileMenuOpen(false);
                       onDelete(e, doc.id, doc.title);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-sm transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Forever</span>

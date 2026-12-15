@@ -61,12 +61,12 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
   const isConnected = Boolean(userGeminiApiKey && inputKey === userGeminiApiKey);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150">
-      <div className="relative w-full max-w-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 dark:bg-black/75 font-sans">
+      <div className="relative w-full max-w-md bg-[var(--surface)] border border-[var(--border)] rounded-md shadow-xl p-6 overflow-hidden">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer"
           title="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -74,32 +74,32 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
 
         {/* Modal Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <div className="w-9 h-9 rounded-sm bg-brand-500/10 border border-brand-500/25 flex items-center justify-center text-brand-600 dark:text-brand-400">
             <Key className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-neutral-950 dark:text-white">
+            <h3 className="text-sm font-semibold text-[var(--text)]">
               Connect Gemini API Key
             </h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-[var(--muted)]">
               Bring Your Own Key (BYOK) for Mimo pair writing
             </p>
           </div>
         </div>
 
         {/* Info Banner */}
-        <div className="mb-4 p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 space-y-1">
-          <div className="font-semibold text-neutral-900 dark:text-white">
+        <div className="mb-4 p-3 rounded-sm bg-[var(--elevated)] border border-[var(--border)] text-xs text-[var(--text-secondary)] space-y-1">
+          <div className="font-semibold text-[var(--text)]">
             Free via Google AI Studio
           </div>
-          <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-            Google provides free Gemini API keys (supports both <code className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">AIza...</code> and <code className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">AQ...</code> formats). Your key stays stored locally in your browser.
+          <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+            Google provides free Gemini API keys (supports both <code className="font-mono font-semibold text-[var(--text)]">AIza...</code> and <code className="font-mono font-semibold text-[var(--text)]">AQ...</code> formats). Your key stays stored locally in your browser.
           </p>
           <a
             href="https://aistudio.google.com/apikey"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-600 dark:text-emerald-400 font-semibold underline underline-offset-2 hover:opacity-80 inline-flex items-center gap-1 mt-1"
+            className="text-brand-600 dark:text-brand-400 font-semibold underline underline-offset-2 hover:opacity-80 inline-flex items-center gap-1 mt-1"
           >
             <span>Get your free Gemini key at aistudio.google.com/apikey</span>
             <ExternalLink className="w-3 h-3" />
@@ -109,11 +109,11 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
         {/* Input Field with live feedback */}
         <div className="space-y-2 mb-5">
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <label className="block text-xs font-medium text-[var(--text-secondary)]">
               Gemini API Key
             </label>
             {isConnected && !validationError && (
-              <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <span className="text-[10px] font-semibold text-brand-600 dark:text-brand-400 flex items-center gap-1">
                 <Check className="w-3 h-3" />
                 API Key Connected
               </span>
@@ -133,19 +133,19 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
               }
             }}
             placeholder="AIza... or AQ..."
-            className={`w-full px-3 py-2 rounded-lg border bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-white font-mono focus:outline-none transition-colors ${
+            className={`w-full px-3 py-2 rounded-sm border bg-[var(--elevated)] text-xs text-[var(--text)] placeholder:text-[var(--muted)] font-mono focus:outline-none transition-colors ${
               validationError
-                ? 'border-rose-500 ring-2 ring-rose-500/20'
+                ? 'border-red-500 ring-2 ring-red-500/20'
                 : savedSuccess || isConnected
-                ? 'border-emerald-500 ring-2 ring-emerald-500/20'
-                : 'border-neutral-200 dark:border-neutral-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+                ? 'border-brand-500 ring-2 ring-[var(--focus-ring)]'
+                : 'border-[var(--border-strong)] focus:border-brand-500 focus:ring-2 focus:ring-[var(--focus-ring)]'
             }`}
           />
 
           {validationError && (
-            <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300 space-y-1">
+            <div className="p-2.5 rounded-sm bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[11px] text-red-700 dark:text-red-300 space-y-1">
               <div className="flex items-start gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
                 <span className="leading-relaxed">{validationError}</span>
               </div>
             </div>
@@ -154,17 +154,16 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
 
         {/* Live Visual Quota & Usage Card if Gemini Key is Connected */}
         {userGeminiApiKey && (
-          <div className="mb-5 p-3 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-850/40 space-y-2">
+          <div className="mb-5 p-3 rounded-md border border-[var(--border)] bg-[var(--elevated)] space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+              <span className="font-semibold text-[var(--text)] flex items-center gap-1.5">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500" />
                 </span>
                 Live Quota &amp; Real Usage
               </span>
               {liveLatencyMs > 0 && (
-                <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 flex items-center gap-0.5">
+                <span className="font-mono text-[10px] text-brand-600 dark:text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded-sm border border-brand-500/25 flex items-center gap-0.5">
                   <Zap className="w-2.5 h-2.5" />
                   {liveLatencyMs}ms
                 </span>
@@ -172,33 +171,33 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-700/80 space-y-1">
-                <div className="flex justify-between text-[10px] text-neutral-500">
+              <div className="p-2 rounded-sm bg-[var(--surface)] border border-[var(--border)] space-y-1">
+                <div className="flex justify-between text-[10px] text-[var(--muted)]">
                   <span>Requests Today</span>
-                  <span className="font-semibold text-neutral-800 dark:text-neutral-200">{requestsToday} / 1,500</span>
+                  <span className="font-semibold text-[var(--text)]">{requestsToday} / 1,500</span>
                 </div>
-                <div className="w-full h-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--subtle)] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-emerald-500 rounded-full transition-[width] duration-200"
+                    className="h-full bg-brand-500 rounded-full transition-[width] duration-200"
                     style={{ width: `${Math.min(100, Math.max(3, (requestsToday / 1500) * 100))}%` }}
                   />
                 </div>
               </div>
 
-              <div className="p-2 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-700/80 space-y-1">
-                <div className="flex justify-between text-[10px] text-neutral-500">
+              <div className="p-2 rounded-sm bg-[var(--surface)] border border-[var(--border)] space-y-1">
+                <div className="flex justify-between text-[10px] text-[var(--muted)]">
                   <span>Tokens Consumed</span>
-                  <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                  <span className="font-semibold text-[var(--text)]">
                     {totalTokensToday > 1000 ? `${(totalTokensToday / 1000).toFixed(1)}k` : totalTokensToday}
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden flex">
+                <div className="w-full h-1.5 bg-[var(--subtle)] rounded-full overflow-hidden flex">
                   <div
-                    className="h-full bg-blue-500"
+                    className="h-full bg-brand-600"
                     style={{ width: `${totalTokensToday > 0 ? (promptTokensToday / totalTokensToday) * 100 : 50}%` }}
                   />
                   <div
-                    className="h-full bg-emerald-500"
+                    className="h-full bg-brand-400"
                     style={{ width: `${totalTokensToday > 0 ? (candidatesTokensToday / totalTokensToday) * 100 : 50}%` }}
                   />
                 </div>
@@ -212,7 +211,7 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
           {isConnected ? (
             <button
               onClick={handleRemove}
-              className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center gap-1 cursor-pointer font-medium"
+              className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 flex items-center gap-1 cursor-pointer font-medium"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove Key</span>
@@ -225,14 +224,14 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
             <button
               onClick={onClose}
               disabled={isValidating}
-              className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-sm border border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--elevated)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={isValidating}
-              className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               {isValidating ? (
                 <>

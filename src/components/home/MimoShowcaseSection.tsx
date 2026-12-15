@@ -68,14 +68,14 @@ export const MimoShowcaseSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
           {/* Left Column: Mascot Selector & Minimal Card */}
-          <div className="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col items-center justify-between text-center space-y-5">
+          <div className="lg:col-span-5 p-6 sm:p-7 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col items-center justify-between text-center space-y-5">
             {/* Mascot State Tabs */}
             <div className="flex flex-wrap justify-center gap-1.5 w-full">
               {MASCOT_STATES.map((item) => (
                 <button
                   key={item.state}
                   onClick={() => setActiveMascotState(item.state)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] ${
+                  className={`px-3 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] ${
                     activeMascotState === item.state
                       ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-2xs font-semibold'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-700 hover:text-neutral-900 dark:hover:text-white'
@@ -113,7 +113,7 @@ export const MimoShowcaseSection: React.FC = () => {
           </div>
 
           {/* Right Column: Interactive Suggested Edits Preview */}
-          <div className="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col justify-between space-y-4 font-mono transition-colors">
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col justify-between space-y-4 font-mono transition-colors">
             {/* Card Top Header */}
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3 font-sans">
               <div className="flex items-center gap-2">
@@ -211,7 +211,7 @@ export const MimoShowcaseSection: React.FC = () => {
                 {diffStatus !== 'pending' ? (
                   <button
                     onClick={() => setDiffStatus('pending')}
-                    className="h-8 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] inline-flex items-center gap-1.5"
+                    className="h-8 px-3 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] inline-flex items-center gap-1.5"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
                     <span>Undo</span>
@@ -220,13 +220,13 @@ export const MimoShowcaseSection: React.FC = () => {
                   <>
                     <button
                       onClick={() => setDiffStatus('discarded')}
-                      className="h-8 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] inline-flex items-center"
+                      className="h-8 px-3 rounded-sm border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-xs font-medium cursor-pointer transition-colors active:translate-y-[1px] inline-flex items-center"
                     >
                       Discard
                     </button>
                     <button
                       onClick={() => setDiffStatus('accepted')}
-                      className="h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors active:translate-y-[1px] shadow-2xs inline-flex items-center"
+                      className="h-8 px-3.5 rounded-sm bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors active:translate-y-[1px] shadow-2xs inline-flex items-center"
                     >
                       <span>Accept Changes</span>
                     </button>
@@ -239,7 +239,7 @@ export const MimoShowcaseSection: React.FC = () => {
 
         {/* 3 Core Minimalist Pillars (Typography-led, zero decorative icon boxes) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
+          <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
             <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               01 • Review
             </div>
@@ -251,7 +251,7 @@ export const MimoShowcaseSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
+          <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
             <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               02 • Control
             </div>
@@ -263,7 +263,7 @@ export const MimoShowcaseSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
+          <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
             <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
               03 • Autonomy
             </div>

@@ -459,7 +459,7 @@ export const WritingModeCanvas: React.FC<WritingModeCanvasProps> = ({
           !isToolbarVisible ? 'opacity-85 hover:opacity-100' : 'opacity-100'
         }`}
       >
-        <div className="flex items-center gap-2 sm:gap-3 px-4 py-2 rounded-xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border border-neutral-200/90 dark:border-neutral-800/90 shadow-xl text-xs font-sans select-none">
+        <div className="flex items-center gap-2 sm:gap-3 px-4 py-2 rounded-md bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border border-neutral-200/90 dark:border-neutral-800/90 shadow-xl text-xs font-sans select-none">
           {/* Telemetry: Words & Reading Time */}
           <div className="flex items-center gap-1.5 text-neutral-600 dark:text-neutral-300 font-medium px-1">
             <span className="font-bold text-neutral-900 dark:text-white">
@@ -506,7 +506,7 @@ export const WritingModeCanvas: React.FC<WritingModeCanvasProps> = ({
           {onOpenSprintPopover && (
             <button
               onClick={onOpenSprintPopover}
-              className={`px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-xs font-sans font-medium transition-colors duration-150 cursor-pointer ${
+              className={`px-2.5 py-1 rounded-sm flex items-center gap-1.5 text-xs font-sans font-medium transition-colors duration-150 cursor-pointer ${
                 isSprintActive
                   ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70 font-semibold animate-pulse'
                   : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -524,7 +524,7 @@ export const WritingModeCanvas: React.FC<WritingModeCanvasProps> = ({
           {onOpenOutline && (
             <button
               onClick={onOpenOutline}
-              className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               title="Document Outline & Table of Contents"
             >
               <ListTree className="w-3.5 h-3.5" />

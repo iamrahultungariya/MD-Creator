@@ -95,7 +95,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-sm select-none font-sans animate-in fade-in duration-150">
         <div 
-          className="w-full max-w-2xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] dark:shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[92vh] text-neutral-900 dark:text-neutral-100 font-sans"
+          className="w-full max-w-2xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-md shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] dark:shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[92vh] text-neutral-900 dark:text-neutral-100 font-sans"
           role="dialog"
           aria-modal="true"
           aria-label="Account & Cloud Sync"
@@ -130,7 +130,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="p-1 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -198,14 +198,14 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
               </div>
 
               {/* Segmented Mode Switcher */}
-              <div className="flex p-1 bg-neutral-100 dark:bg-neutral-800/80 rounded-xl text-xs font-medium">
+              <div className="flex p-1 bg-neutral-100 dark:bg-neutral-800/80 rounded-md text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => {
                     setMode('signup');
                     setFormError(null);
                   }}
-                  className={`flex-1 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-sm transition-colors duration-150 cursor-pointer ${
                     mode === 'signup'
                       ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-2xs font-semibold'
                       : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -219,7 +219,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
                     setMode('signin');
                     setFormError(null);
                   }}
-                  className={`flex-1 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-sm transition-colors duration-150 cursor-pointer ${
                     mode === 'signin'
                       ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-2xs font-semibold'
                       : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -231,14 +231,14 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
 
               {/* Alerts */}
               {formError && (
-                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                <div className="p-2.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{formError}</span>
                 </div>
               )}
 
               {successMsg && (
-                <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <div className="p-2.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{successMsg}</span>
                 </div>
@@ -259,7 +259,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Alex"
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 text-neutral-950 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-colors duration-150"
+                        className="w-full pl-9 pr-3 py-2 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 text-neutral-950 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-colors duration-150"
                       />
                     </div>
                   </div>
@@ -277,7 +277,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 text-neutral-950 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-colors duration-150"
+                      className="w-full pl-9 pr-3 py-2 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 text-neutral-950 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-colors duration-150"
                     />
                   </div>
                 </div>
@@ -294,7 +294,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-10 py-2 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 text-neutral-950 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-colors duration-150"
+                      className="w-full pl-9 pr-10 py-2 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/60 text-neutral-950 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-colors duration-150"
                     />
                     <button
                       type="button"
@@ -309,7 +309,7 @@ export const QuickAuthModal: React.FC<QuickAuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading || Boolean(successMsg)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 mt-3 disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 mt-3 disabled:opacity-50"
                 >
                   {isLoading ? (
                     <>

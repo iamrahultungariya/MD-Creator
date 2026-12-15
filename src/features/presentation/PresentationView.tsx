@@ -302,7 +302,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
           <button
             onClick={onExit}
-            className="px-3 py-1.5 min-h-[38px] rounded-lg bg-black/70 hover:bg-black/90 text-white backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md border border-white/10 transition-colors duration-150 active:scale-95 font-sans"
+            className="px-3 py-1.5 min-h-[38px] rounded-sm bg-black/70 hover:bg-black/90 text-white backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md border border-white/10 transition-colors duration-150 active:scale-95 font-sans"
             title="Exit Presentation Deck (Esc)"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
 
           <button
             onClick={() => setShowHelp((prev) => !prev)}
-            className="hidden sm:flex p-2 rounded-lg bg-black/70 hover:bg-black/90 text-white/80 hover:text-white backdrop-blur-md cursor-pointer border border-white/10 transition-colors duration-150 active:scale-95"
+            className="hidden sm:flex p-2 rounded-sm bg-black/70 hover:bg-black/90 text-white/80 hover:text-white backdrop-blur-md cursor-pointer border border-white/10 transition-colors duration-150 active:scale-95"
             title="Keyboard Shortcuts (?)"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -320,7 +320,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
         </div>
 
         {/* Slide Counter Selector */}
-        <div className="flex items-center gap-1 sm:gap-1.5 pointer-events-auto bg-black/70 backdrop-blur-md px-2.5 sm:px-3 py-1.5 min-h-[38px] rounded-lg text-white text-xs font-sans font-medium border border-white/10 shadow-md">
+        <div className="flex items-center gap-1 sm:gap-1.5 pointer-events-auto bg-black/70 backdrop-blur-md px-2.5 sm:px-3 py-1.5 min-h-[38px] rounded-sm text-white text-xs font-sans font-medium border border-white/10 shadow-md">
           <select
             value={currentSlideIndex}
             onChange={(e) => goToSlide(Number(e.target.value))}
@@ -340,7 +340,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
       {/* Main Slide Stage */}
       <div className="flex-1 flex items-center justify-center p-2.5 sm:p-8 md:p-14 pt-14 pb-20 sm:pt-16 sm:pb-24 overflow-hidden w-full">
         <div 
-          className={`w-full max-w-5xl rounded-xl sm:rounded-2xl p-4 sm:p-10 md:p-16 shadow-2xl transition-colors duration-200 border flex flex-col justify-start sm:justify-center h-full max-h-[calc(100dvh-7.5rem)] sm:max-h-[82vh] overflow-y-auto overscroll-contain select-text font-sans ${currentTheme.card} ${currentTheme.border}`}
+          className={`w-full max-w-5xl rounded-md sm:rounded-md p-4 sm:p-10 md:p-16 shadow-2xl transition-colors duration-200 border flex flex-col justify-start sm:justify-center h-full max-h-[calc(100dvh-7.5rem)] sm:max-h-[82vh] overflow-y-auto overscroll-contain select-text font-sans ${currentTheme.card} ${currentTheme.border}`}
         >
           <div className={`prose prose-sm sm:prose-base md:prose-lg lg:prose-xl max-w-none text-inherit leading-relaxed font-sans ${currentTheme.prose}`}>
             <MarkdownPreview content={currentSlide.body} className="text-inherit" />
@@ -352,7 +352,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
       <button
         onClick={prevSlide}
         disabled={currentSlideIndex === 0}
-        className={`fixed left-1.5 sm:left-4 top-1/2 -translate-y-1/2 z-40 p-2 sm:p-3 rounded-xl bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-[opacity,transform] duration-150 cursor-pointer border border-white/10 shadow-xl active:scale-95 disabled:opacity-0 disabled:pointer-events-none ${
+        className={`fixed left-1.5 sm:left-4 top-1/2 -translate-y-1/2 z-40 p-2 sm:p-3 rounded-md bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-[opacity,transform] duration-150 cursor-pointer border border-white/10 shadow-xl active:scale-95 disabled:opacity-0 disabled:pointer-events-none ${
           currentSlideIndex === 0 ? 'opacity-0 pointer-events-none' : isHudVisible ? 'opacity-80 sm:opacity-70 sm:hover:opacity-100 hover:scale-105' : 'opacity-0 pointer-events-none'
         }`}
         title="Previous Slide (← / Backspace)"
@@ -364,7 +364,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
       <button
         onClick={nextSlide}
         disabled={currentSlideIndex === totalSlides - 1}
-        className={`fixed right-1.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 p-2 sm:p-3 rounded-xl bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-[opacity,transform] duration-150 cursor-pointer border border-white/10 shadow-xl active:scale-95 disabled:opacity-0 disabled:pointer-events-none ${
+        className={`fixed right-1.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 p-2 sm:p-3 rounded-md bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-[opacity,transform] duration-150 cursor-pointer border border-white/10 shadow-xl active:scale-95 disabled:opacity-0 disabled:pointer-events-none ${
           currentSlideIndex === totalSlides - 1 ? 'opacity-0 pointer-events-none' : isHudVisible ? 'opacity-80 sm:opacity-70 sm:hover:opacity-100 hover:scale-105' : 'opacity-0 pointer-events-none'
         }`}
         title="Next Slide (→ / Space / Enter)"
@@ -380,7 +380,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs sm:hidden"
             onClick={() => setIsNotesOpen(false)}
           />
-          <div className="fixed bottom-18 sm:bottom-20 left-1/2 -translate-x-1/2 w-11/12 max-w-2xl bg-neutral-900/95 text-neutral-200 border border-neutral-700/80 rounded-xl p-4 backdrop-blur-xl shadow-2xl z-40 text-xs font-sans animate-in slide-in-from-bottom-2 duration-150">
+          <div className="fixed bottom-18 sm:bottom-20 left-1/2 -translate-x-1/2 w-11/12 max-w-2xl bg-neutral-900/95 text-neutral-200 border border-neutral-700/80 rounded-md p-4 backdrop-blur-xl shadow-2xl z-40 text-xs font-sans animate-in slide-in-from-bottom-2 duration-150">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-neutral-800 font-semibold text-neutral-400">
               <div className="flex items-center gap-1.5 text-white font-sans font-bold">
                 <FileText className="w-3.5 h-3.5 text-amber-400" />
@@ -410,7 +410,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
       {/* Keyboard Shortcuts Help Modal (Desktop) */}
       {showHelp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 font-sans">
-          <div className="bg-neutral-900 text-white border border-neutral-700 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="bg-neutral-900 text-white border border-neutral-700 rounded-md p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-neutral-800 font-bold">
               <span className="text-sm">Presentation Shortcuts</span>
               <button onClick={() => setShowHelp(false)} className="text-neutral-400 hover:text-white cursor-pointer p-1 rounded-md hover:bg-neutral-800 transition-colors">
@@ -441,13 +441,13 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
           isHudVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
-        <div className="flex items-center gap-1 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-neutral-950/90 text-neutral-300 backdrop-blur-xl border border-white/10 shadow-2xl text-xs font-sans">
+        <div className="flex items-center gap-1 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-md bg-neutral-950/90 text-neutral-300 backdrop-blur-xl border border-white/10 shadow-2xl text-xs font-sans">
           {/* Previous / Next */}
           <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
             <button
               onClick={prevSlide}
               disabled={currentSlideIndex === 0}
-              className="p-1 sm:p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer transition-colors duration-150 active:scale-95"
+              className="p-1 sm:p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-sm hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer transition-colors duration-150 active:scale-95"
               title="Previous Slide"
               aria-label="Previous Slide"
             >
@@ -459,7 +459,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
             <button
               onClick={nextSlide}
               disabled={currentSlideIndex === totalSlides - 1}
-              className="p-1 sm:p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer transition-colors duration-150 active:scale-95"
+              className="p-1 sm:p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-sm hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer transition-colors duration-150 active:scale-95"
               title="Next Slide"
               aria-label="Next Slide"
             >
@@ -493,7 +493,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
           {/* Mobile Theme Toggle Button (cycles theme on tap) */}
           <button
             onClick={cycleTheme}
-            className="sm:hidden p-1 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-white/10 text-neutral-300 hover:text-white cursor-pointer transition-colors duration-150 shrink-0"
+            className="sm:hidden p-1 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-sm hover:bg-white/10 text-neutral-300 hover:text-white cursor-pointer transition-colors duration-150 shrink-0"
             title={`Current theme: ${theme} (Tap to cycle)`}
             aria-label="Cycle presentation theme"
           >
@@ -523,7 +523,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
           {/* Speaker Notes Toggle */}
           <button
             onClick={() => setIsNotesOpen((prev) => !prev)}
-            className={`p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg cursor-pointer transition-colors duration-150 shrink-0 ${
+            className={`p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-sm cursor-pointer transition-colors duration-150 shrink-0 ${
               isNotesOpen ? 'bg-amber-500 text-neutral-950 font-bold shadow-xs' : 'hover:bg-white/10 text-neutral-300 hover:text-white'
             }`}
             title="Toggle Speaker Notes (N)"
@@ -535,7 +535,7 @@ export const PresentationView: React.FC<PresentationViewProps> = ({
           {/* Fullscreen Toggle */}
           <button
             onClick={toggleFullscreen}
-            className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg hover:bg-white/10 text-neutral-300 hover:text-white cursor-pointer transition-colors duration-150 shrink-0"
+            className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-sm hover:bg-white/10 text-neutral-300 hover:text-white cursor-pointer transition-colors duration-150 shrink-0"
             title="Toggle Fullscreen (F)"
             aria-label="Toggle Fullscreen"
           >

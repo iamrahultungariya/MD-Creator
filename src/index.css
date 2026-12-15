@@ -62,42 +62,42 @@
     --font-arial: Arial, Helvetica, -apple-system, sans-serif;
     --font-lato: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-    --bg: #FBFAFD;
-    --surface: #FFFFFF;
-    --elevated: #F3F0F9;
-    --subtle: #F0EDF6;
-    --border: #E7E3F0;
-    --border-subtle: #F0EDF6;
-    --border-strong: #D4CEE2;
-    --text: #1B1626;
-    --text-secondary: #484157;
-    --muted: #6B6480;
-    --text-subtle: #9A93AD;
-    --focus-ring: rgba(130, 87, 245, 0.35);
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --elevated: #fafafa;
+    --subtle: #f5f5f5;
+    --border: #e5e5e5;
+    --border-subtle: #f0f0f0;
+    --border-strong: #d4d4d4;
+    --text: #171717;
+    --text-secondary: #404040;
+    --muted: #737373;
+    --text-subtle: #a3a3a3;
+    --focus-ring: rgba(23, 23, 23, 0.18);
 
-    --selection-bg: color-mix(in oklab, #8257F5 35%, transparent);
-    --spotlight-border: rgba(130, 87, 245, 0.75);
-    --spotlight-surface: rgba(130, 87, 245, 0.05);
+    --selection-bg: rgba(23, 23, 23, 0.14);
+    --spotlight-border: rgba(64, 64, 64, 0.6);
+    --spotlight-surface: rgba(23, 23, 23, 0.04);
   }
 
   .dark,
   [data-theme='dark'] {
-    --bg: #0E0B14;
-    --surface: #15111E;
-    --elevated: #1D1829;
-    --subtle: #251F33;
-    --border: #2A2338;
-    --border-subtle: #1F1A2A;
-    --border-strong: #3D3352;
-    --text: #EDEAF5;
-    --text-secondary: #C4BFD6;
-    --muted: #9A93AD;
-    --text-subtle: #6A637C;
-    --focus-ring: rgba(158, 126, 255, 0.35);
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --elevated: #1c1c1c;
+    --subtle: #262626;
+    --border: #262626;
+    --border-subtle: #1f1f1f;
+    --border-strong: #404040;
+    --text: #f5f5f5;
+    --text-secondary: #d4d4d4;
+    --muted: #a3a3a3;
+    --text-subtle: #737373;
+    --focus-ring: rgba(245, 245, 245, 0.2);
 
-    --selection-bg: color-mix(in oklab, #8257F5 35%, transparent);
-    --spotlight-border: rgba(158, 126, 255, 0.85);
-    --spotlight-surface: rgba(158, 126, 255, 0.06);
+    --selection-bg: rgba(245, 245, 245, 0.2);
+    --spotlight-border: rgba(212, 212, 212, 0.6);
+    --spotlight-surface: rgba(255, 255, 255, 0.05);
   }
 
   ::selection {
@@ -2060,28 +2060,28 @@ article mark,
   font-size: 0.875rem;
   line-height: 1.25rem;
   border-radius: 0.5rem;
-  border: 1px solid var(--border, #E7E3F0);
-  background-color: var(--surface, #FFFFFF);
-  color: var(--text, #1B1626);
+  border: 1px solid var(--border, #e5e5e5);
+  background-color: var(--surface, #ffffff);
+  color: var(--text, #171717);
   outline: none;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .input-base:focus {
-  border-color: #8257F5;
-  box-shadow: 0 0 0 3px rgba(130, 87, 245, 0.2);
+  border-color: #525252;
+  box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.12);
 }
 
 .dark .input-base,
 [data-theme='dark'] .input-base {
-  background-color: var(--surface, #15111E);
-  border-color: var(--border, #2A2338);
-  color: var(--text, #EDEAF5);
+  background-color: var(--surface, #141414);
+  border-color: var(--border, #262626);
+  color: var(--text, #f5f5f5);
 }
 
 .dark .input-base:focus {
-  border-color: #9E7EFF;
-  box-shadow: 0 0 0 3px rgba(158, 126, 255, 0.25);
+  border-color: #a3a3a3;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
 }
 
 /* 4. BADGE PRIMITIVES */
@@ -2222,170 +2222,88 @@ dialog::backdrop {
 }
 
 /* ============================================================================
-   Mimo Drawer Frosted Winter Theme Utilities
+   Mimo Drawer Solid Theme Utilities (Hardware-friendly, Zero Glass/Blur)
    ============================================================================ */
 .mimo-winter-drawer {
-  background: linear-gradient(
-    180deg,
-    rgba(240, 249, 255, 0.96) 0%,
-    rgba(232, 244, 253, 0.95) 55%,
-    rgba(224, 242, 254, 0.97) 100%
-  );
-  border-left: 1px solid rgba(125, 211, 252, 0.55);
-  box-shadow:
-    -12px 0 36px -8px rgba(14, 116, 144, 0.14),
-    inset 1px 0 0 rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -8px 0 24px -8px rgba(0, 0, 0, 0.14);
 }
 
 .dark .mimo-winter-drawer,
 [data-theme='dark'] .mimo-winter-drawer {
-  background: linear-gradient(
-    180deg,
-    rgba(7, 13, 24, 0.97) 0%,
-    rgba(9, 17, 31, 0.96) 55%,
-    rgba(6, 12, 22, 0.98) 100%
-  );
-  border-left: 1px solid rgba(147, 197, 253, 0.24);
-  box-shadow:
-    -16px 0 42px -6px rgba(2, 6, 23, 0.75),
-    inset 1px 0 0 rgba(186, 230, 253, 0.14);
+  background-color: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -12px 0 28px -6px rgba(0, 0, 0, 0.55);
 }
 
 .mimo-frost-header {
-  background: linear-gradient(
-    180deg,
-    rgba(224, 242, 254, 0.72) 0%,
-    rgba(240, 249, 255, 0.55) 100%
-  );
-  border-bottom: 1px solid rgba(125, 211, 252, 0.45);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .dark .mimo-frost-header,
 [data-theme='dark'] .mimo-frost-header {
-  background: linear-gradient(
-    180deg,
-    rgba(15, 27, 46, 0.78) 0%,
-    rgba(9, 17, 31, 0.62) 100%
-  );
-  border-bottom: 1px solid rgba(147, 197, 253, 0.18);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .mimo-frost-card {
   position: relative;
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(186, 230, 253, 0.34) 0%, transparent 55%),
-    radial-gradient(120% 90% at 100% 100%, rgba(147, 197, 253, 0.24) 0%, transparent 55%),
-    rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(125, 211, 252, 0.58);
-  box-shadow:
-    0 3px 12px -2px rgba(14, 116, 144, 0.1),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-    inset 0 0 14px rgba(186, 230, 253, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: var(--elevated);
+  border: 1px solid var(--border);
 }
 
 .dark .mimo-frost-card,
 [data-theme='dark'] .mimo-frost-card {
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(186, 230, 253, 0.14) 0%, transparent 55%),
-    radial-gradient(120% 90% at 100% 100%, rgba(125, 211, 252, 0.1) 0%, transparent 55%),
-    rgba(13, 24, 42, 0.72);
-  border: 1px solid rgba(147, 197, 253, 0.26);
-  box-shadow:
-    0 6px 18px -4px rgba(2, 6, 23, 0.55),
-    inset 0 1px 0 rgba(224, 242, 254, 0.16),
-    inset 0 0 16px rgba(147, 197, 253, 0.08);
+  background-color: var(--elevated);
+  border: 1px solid var(--border);
 }
 
 .mimo-frost-pill {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 242, 254, 0.65) 100%);
-  border: 1px solid rgba(125, 211, 252, 0.55);
-  box-shadow:
-    0 1px 4px rgba(14, 116, 144, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: var(--elevated);
+  border: 1px solid var(--border);
 }
 
 .mimo-frost-pill:hover {
-  background:
-    linear-gradient(180deg, rgba(240, 249, 255, 0.96) 0%, rgba(186, 230, 253, 0.75) 100%);
-  border-color: rgba(56, 189, 248, 0.75);
-  box-shadow:
-    0 2px 10px -1px rgba(56, 189, 248, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  background-color: var(--subtle);
+  border-color: var(--border-strong);
 }
 
 .dark .mimo-frost-pill,
 [data-theme='dark'] .mimo-frost-pill {
-  background:
-    linear-gradient(180deg, rgba(22, 39, 66, 0.82) 0%, rgba(12, 23, 41, 0.78) 100%);
-  border: 1px solid rgba(147, 197, 253, 0.28);
-  box-shadow:
-    0 2px 8px rgba(2, 6, 23, 0.4),
-    inset 0 1px 0 rgba(224, 242, 254, 0.16);
+  background-color: var(--elevated);
+  border: 1px solid var(--border);
 }
 
 .dark .mimo-frost-pill:hover,
 [data-theme='dark'] .mimo-frost-pill:hover {
-  background:
-    linear-gradient(180deg, rgba(30, 52, 86, 0.92) 0%, rgba(16, 31, 54, 0.88) 100%);
-  border-color: rgba(125, 211, 252, 0.55);
-  box-shadow:
-    0 0 14px -2px rgba(125, 211, 252, 0.26),
-    inset 0 1px 0 rgba(224, 242, 254, 0.25);
+  background-color: var(--subtle);
+  border-color: var(--border-strong);
 }
 
 .mimo-winter-active {
-  background:
-    linear-gradient(180deg, rgba(224, 242, 254, 0.96) 0%, rgba(186, 230, 253, 0.72) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.75);
-  box-shadow:
-    0 0 12px -2px rgba(56, 189, 248, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background-color: var(--spotlight-surface);
+  border: 1px solid var(--color-brand-500);
 }
 
 .dark .mimo-winter-active,
 [data-theme='dark'] .mimo-winter-active {
-  background:
-    linear-gradient(180deg, rgba(30, 58, 95, 0.88) 0%, rgba(15, 34, 62, 0.82) 100%);
-  border: 1px solid rgba(125, 211, 252, 0.52);
-  box-shadow:
-    0 0 14px -2px rgba(125, 211, 252, 0.28),
-    inset 0 1px 0 rgba(224, 242, 254, 0.28);
+  background-color: var(--spotlight-surface);
+  border: 1px solid var(--color-brand-500);
 }
 
 .mimo-frost-popover {
-  background:
-    radial-gradient(110% 80% at 0% 0%, rgba(186, 230, 253, 0.35) 0%, transparent 50%),
-    radial-gradient(110% 80% at 100% 100%, rgba(147, 197, 253, 0.25) 0%, transparent 50%),
-    rgba(240, 249, 255, 0.96);
-  border: 1px solid rgba(125, 211, 252, 0.65);
-  box-shadow:
-    0 20px 44px -10px rgba(14, 116, 144, 0.26),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 20px rgba(186, 230, 253, 0.2);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.2);
 }
 
 .dark .mimo-frost-popover,
 [data-theme='dark'] .mimo-frost-popover {
-  background:
-    radial-gradient(110% 80% at 0% 0%, rgba(186, 230, 253, 0.16) 0%, transparent 50%),
-    radial-gradient(110% 80% at 100% 100%, rgba(125, 211, 252, 0.12) 0%, transparent 50%),
-    rgba(9, 17, 31, 0.96);
-  border: 1px solid rgba(147, 197, 253, 0.32);
-  box-shadow:
-    0 22px 48px -10px rgba(2, 6, 23, 0.88),
-    inset 0 1px 0 rgba(224, 242, 254, 0.2),
-    inset 0 0 22px rgba(147, 197, 253, 0.08);
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
 }
 
 .mimo-drawer-snow-fall {

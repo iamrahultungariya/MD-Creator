@@ -257,11 +257,11 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
           if (e.target === e.currentTarget) onClose();
         }}
       >
-      <div className="w-full max-w-4xl max-h-[92vh] bg-white dark:bg-[#141415] border border-neutral-200/90 dark:border-neutral-800/80 rounded-xl shadow-2xl flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 font-sans">
+      <div className="w-full max-w-4xl max-h-[92vh] bg-white dark:bg-[#141415] border border-neutral-200/90 dark:border-neutral-800/80 rounded-md shadow-2xl flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 font-sans">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between bg-neutral-50/70 dark:bg-neutral-950/50 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-sm bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 flex items-center justify-center shadow-2xs">
               <Sigma className="w-5 h-5" />
             </div>
             <div>
@@ -281,7 +281,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
 
           <div className="flex items-center gap-2">
             {/* Primary Tab Switcher */}
-            <div className="flex items-center bg-neutral-100 dark:bg-neutral-800/80 p-1 rounded-lg text-xs font-semibold">
+            <div className="flex items-center bg-neutral-100 dark:bg-neutral-800/80 p-1 rounded-sm text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setActiveTab('builder')}
@@ -310,7 +310,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-sm flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               title="Close modal (Esc)"
             >
               <X className="w-4 h-4" />
@@ -331,7 +331,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                   Real-time KaTeX
                 </span>
               </div>
-              <div className="p-5 rounded-xl bg-neutral-50/70 dark:bg-neutral-950/60 border border-neutral-200/80 dark:border-neutral-800/80 text-neutral-950 dark:text-white text-center flex items-center justify-center min-h-[90px] overflow-x-auto shadow-2xs font-sans">
+              <div className="p-5 rounded-md bg-neutral-50/70 dark:bg-neutral-950/60 border border-neutral-200/80 dark:border-neutral-800/80 text-neutral-950 dark:text-white text-center flex items-center justify-center min-h-[90px] overflow-x-auto shadow-2xs font-sans">
                 {previewResult.error ? (
                   <span className="text-xs text-rose-500 font-mono">
                     {previewResult.error}
@@ -376,7 +376,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                 value={builderInput}
                 onChange={(e) => setBuilderInput(e.target.value)}
                 placeholder="Type LaTeX or shorthand (e.g. \frac{a}{b}, sqrt(x), \alpha, \int...)"
-                className="w-full px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 resize-none"
+                className="w-full px-3.5 py-2 rounded-sm border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 resize-none"
               />
             </div>
 
@@ -405,13 +405,13 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-1.5 p-3 rounded-xl bg-neutral-50/50 dark:bg-neutral-950/40 border border-neutral-200/60 dark:border-neutral-800/60 max-h-48 overflow-y-auto">
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-1.5 p-3 rounded-md bg-neutral-50/50 dark:bg-neutral-950/40 border border-neutral-200/60 dark:border-neutral-800/60 max-h-48 overflow-y-auto">
                 {filteredPalette.map((item, idx) => (
                   <button
                     key={`${item.latex}-${idx}`}
                     type="button"
                     onClick={() => handleInsertPaletteItem(item.latex)}
-                    className="p-2 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800/80 hover:border-brand-500/60 hover:bg-brand-50/30 dark:hover:bg-brand-950/30 text-xs font-mono flex flex-col items-center justify-center gap-1 transition-colors duration-150 cursor-pointer shadow-2xs group"
+                    className="p-2 rounded-sm bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800/80 hover:border-brand-500/60 hover:bg-brand-50/30 dark:hover:bg-brand-950/30 text-xs font-mono flex flex-col items-center justify-center gap-1 transition-colors duration-150 cursor-pointer shadow-2xs group"
                     title={`Insert ${item.latex}`}
                   >
                     <span className="font-semibold text-neutral-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400">
@@ -428,7 +428,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyBuilderLatex(false)}
-                  className="px-3.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+                  className="px-3.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                 >
                   {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{isCopied ? 'Copied LaTeX!' : 'Copy LaTeX'}</span>
@@ -436,7 +436,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleInsertBuilder(true)}
-                  className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-xs font-medium cursor-pointer transition-colors shadow-2xs"
+                  className="px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-xs font-medium cursor-pointer transition-colors shadow-2xs"
                   title="Insert as inline $math$"
                 >
                   <span>Insert Inline ($)</span>
@@ -447,7 +447,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleInsertBuilder(false)}
-                  className="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 active:scale-98 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors duration-150"
+                  className="px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 active:scale-98 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors duration-150"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Insert into Document ($$)</span>
@@ -470,7 +470,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search formulas, symbols..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
                 />
               </div>
 
@@ -480,7 +480,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                       selectedCategory === cat.id
                         ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-2xs'
                         : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -500,7 +500,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                 return (
                   <div
                     key={formula.id}
-                    className="group p-4 rounded-xl border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-950/40 hover:bg-white dark:hover:bg-neutral-900 transition-colors duration-150 shadow-2xs hover:border-brand-500/40 flex flex-col justify-between gap-2.5"
+                    className="group p-4 rounded-md border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-950/40 hover:bg-white dark:hover:bg-neutral-900 transition-colors duration-150 shadow-2xs hover:border-brand-500/40 flex flex-col justify-between gap-2.5"
                   >
                     {/* Card Top Title & Badge */}
                     <div>
@@ -519,7 +519,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
 
                     {/* Rendered Math Canvas */}
                     <div
-                      className="py-3 px-4 rounded-lg bg-white dark:bg-neutral-950 border border-neutral-200/60 dark:border-neutral-800/60 overflow-x-auto text-neutral-900 dark:text-white text-center flex items-center justify-center min-h-[60px]"
+                      className="py-3 px-4 rounded-sm bg-white dark:bg-neutral-950 border border-neutral-200/60 dark:border-neutral-800/60 overflow-x-auto text-neutral-900 dark:text-white text-center flex items-center justify-center min-h-[60px]"
                       dangerouslySetInnerHTML={{ __html: rendered.html }}
                     />
 
@@ -532,7 +532,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200/50 dark:border-neutral-800/50">
                       <button
                         onClick={() => handleCopyLatex(formula)}
-                        className="flex-1 py-1.5 px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+                        className="flex-1 py-1.5 px-3 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                       >
                         {isFormulaCopied ? (
                           <>
@@ -552,7 +552,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                           setBuilderInput(formula.latex);
                           setActiveTab('builder');
                         }}
-                        className="py-1.5 px-3 rounded-lg border border-brand-200 dark:border-brand-900/50 text-brand-600 dark:text-brand-400 text-xs font-semibold flex items-center gap-1 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition-colors cursor-pointer shadow-2xs"
+                        className="py-1.5 px-3 rounded-sm border border-brand-200 dark:border-brand-900/50 text-brand-600 dark:text-brand-400 text-xs font-semibold flex items-center gap-1 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition-colors cursor-pointer shadow-2xs"
                         title="Load into visual builder"
                       >
                         <Wand2 className="w-3.5 h-3.5" />
@@ -562,7 +562,7 @@ export const KatexFormulaModal: React.FC<KatexFormulaModalProps> = ({
                       {onInsertFormula && (
                         <button
                           onClick={() => handleInsertLibrary(formula)}
-                          className="py-1.5 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-colors duration-150"
+                          className="py-1.5 px-4 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-colors duration-150"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Insert</span>

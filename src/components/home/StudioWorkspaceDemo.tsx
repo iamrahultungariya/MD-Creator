@@ -52,8 +52,8 @@ export const StudioWorkspaceDemo: React.FC<StudioWorkspaceDemoProps> = ({ onOpen
 
   return (
     <section id="features" className="py-8 sm:py-12 max-w-6xl mx-auto px-4 sm:px-6">
-      {/* Console Frame with Global rounded-2xl Token */}
-      <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden bg-white dark:bg-neutral-950 shadow-xs">
+      {/* Console Frame with Global rounded-md Token */}
+      <div className="border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden bg-white dark:bg-neutral-950 shadow-xs">
         {/* Frame Header Bar */}
         <div className="h-11 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/80 px-4 flex items-center justify-between gap-3">
           {/* Left: macOS Traffic Light Controls + Document Name */}
@@ -70,7 +70,7 @@ export const StudioWorkspaceDemo: React.FC<StudioWorkspaceDemoProps> = ({ onOpen
 
           {/* Right: Mobile View Toggle + Open Editor */}
           <div className="flex items-center gap-2">
-            <div className="sm:hidden flex items-center border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-neutral-950 text-[11px] font-medium p-0.5">
+            <div className="sm:hidden flex items-center border border-neutral-200 dark:border-neutral-800 rounded-sm bg-white dark:bg-neutral-950 text-[11px] font-medium p-0.5">
               <button
                 onClick={() => setMobileView('editor')}
                 className={`px-2 py-0.5 rounded-md ${
@@ -149,7 +149,7 @@ export const StudioWorkspaceDemo: React.FC<StudioWorkspaceDemoProps> = ({ onOpen
               <h3 className="text-base font-semibold text-neutral-950 dark:text-white tracking-tight">
                 Distributed Storage Spec v2.3
               </h3>
-              <div className="border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden">
+              <div className="border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-medium border-b border-neutral-200 dark:border-neutral-800">

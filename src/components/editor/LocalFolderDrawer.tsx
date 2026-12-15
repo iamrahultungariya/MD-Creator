@@ -169,7 +169,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
                   type="button"
                   onClick={() => toggleFolder(item.path)}
                   style={{ paddingLeft: `${depth * 14 + 8}px` }}
-                  className="w-full text-left py-1.5 pr-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 cursor-pointer font-medium transition-colors"
+                  className="w-full text-left py-1.5 pr-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 cursor-pointer font-medium transition-colors"
                 >
                   {isExpanded ? (
                     <ChevronDown className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
@@ -195,7 +195,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
                 type="button"
                 onClick={() => handleOpenFile(item.handle as FileSystemFileHandle, item.name)}
                 style={{ paddingLeft: `${depth * 14 + 24}px` }}
-                className={`w-full text-left py-1.5 pr-2 rounded-lg flex items-center justify-between cursor-pointer transition-colors ${
+                className={`w-full text-left py-1.5 pr-2 rounded-sm flex items-center justify-between cursor-pointer transition-colors ${
                   isActive
                     ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 font-semibold'
                     : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
@@ -225,7 +225,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
         {/* Drawer Header */}
         <div className="p-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/50 dark:bg-neutral-950/40">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 shadow-2xs">
+            <div className="w-8 h-8 rounded-sm bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 shadow-2xs">
               <HardDrive className="w-4 h-4" />
             </div>
             <div>
@@ -239,7 +239,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer transition-colors"
+            className="p-1.5 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -264,7 +264,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
         ) : !dirHandle ? (
           /* Empty State: Prompt to connect folder */
           <div className="p-6 text-center space-y-4 my-auto">
-            <div className="w-14 h-14 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-500 mx-auto flex items-center justify-center border border-neutral-200/60 dark:border-neutral-700/60">
+            <div className="w-14 h-14 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-500 mx-auto flex items-center justify-center border border-neutral-200/60 dark:border-neutral-700/60">
               <FolderOpen className="w-7 h-7" />
             </div>
             <div className="space-y-1">
@@ -277,7 +277,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
             </div>
             <button
               onClick={handlePickFolder}
-              className="px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-2xs cursor-pointer transition-colors duration-150 active:scale-95"
+              className="px-5 py-2.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-2xs cursor-pointer transition-colors duration-150 active:scale-95"
             >
               <FolderOpen className="w-4 h-4" />
               <span>Choose Local Folder</span>
@@ -296,20 +296,20 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search folder notes..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-white focus:outline-hidden border border-neutral-200/60 dark:border-neutral-700/60 focus:border-brand-500"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-sm bg-neutral-100 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-white focus:outline-hidden border border-neutral-200/60 dark:border-neutral-700/60 focus:border-brand-500"
                   />
                 </div>
                 <button
                   onClick={() => refreshFolder(dirHandle)}
                   disabled={isLoading}
-                  className="p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 cursor-pointer transition-colors"
+                  className="p-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 cursor-pointer transition-colors"
                   title="Rescan folder"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                 </button>
                 <button
                   onClick={() => setIsCreatingFile((prev) => !prev)}
-                  className="p-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white cursor-pointer shadow-2xs transition-colors"
+                  className="p-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white cursor-pointer shadow-2xs transition-colors"
                   title="New Note in Folder"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -325,18 +325,18 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
                     value={newFileName}
                     onChange={(e) => setNewFileName(e.target.value)}
                     placeholder="Note-name.md"
-                    className="flex-1 px-3 py-1.5 rounded-lg border border-brand-500 bg-neutral-50 dark:bg-neutral-800 text-xs font-mono focus:outline-hidden"
+                    className="flex-1 px-3 py-1.5 rounded-sm border border-brand-500 bg-neutral-50 dark:bg-neutral-800 text-xs font-mono focus:outline-hidden"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer shadow-2xs"
+                    className="px-3 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer shadow-2xs"
                   >
                     Create
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsCreatingFile(false)}
-                    className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
+                    className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -346,7 +346,7 @@ export const LocalFolderDrawer: React.FC<LocalFolderDrawerProps> = ({
 
             {/* Error Message */}
             {errorMsg && (
-              <div className="p-3 mx-3 my-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs flex items-center gap-2 border border-rose-200 dark:border-rose-900/60">
+              <div className="p-3 mx-3 my-2 rounded-sm bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs flex items-center gap-2 border border-rose-200 dark:border-rose-900/60">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>

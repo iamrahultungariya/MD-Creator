@@ -175,7 +175,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
   const hasChanges = additions > 0 || deletions > 0;
 
   return (
-    <div className={`flex flex-col rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#111116] overflow-hidden font-mono text-xs ${className}`}>
+    <div className={`flex flex-col rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#111116] overflow-hidden font-mono text-xs ${className}`}>
       {/* Diff Controls & Stats Header */}
       <div className="px-3.5 py-2.5 bg-neutral-50/80 dark:bg-neutral-900/80 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between font-sans shrink-0">
         <div className="flex items-center gap-2.5">
@@ -202,7 +202,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
         <button
           type="button"
           onClick={() => setOnlyDiffs((prev) => !prev)}
-          className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border ${
             onlyDiffs
               ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 border-brand-200 dark:border-brand-800/80'
               : 'bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100'

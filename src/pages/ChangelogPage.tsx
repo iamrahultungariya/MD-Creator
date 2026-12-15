@@ -60,31 +60,31 @@ export const ChangelogPage: React.FC = () => {
     switch (type) {
       case 'added':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">
+          <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-semibold bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/25">
             New
           </span>
         );
       case 'performance':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-semibold bg-indigo-50 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">
+          <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-semibold bg-[var(--elevated)] text-[var(--text-secondary)] border border-[var(--border-strong)]">
             Speed
           </span>
         );
       case 'changed':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80">
+          <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-semibold bg-[var(--elevated)] text-[var(--text-secondary)] border border-[var(--border)]">
             Improved
           </span>
         );
       case 'removed':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-semibold bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-700/80">
+          <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-semibold bg-[var(--subtle)] text-[var(--muted)] border border-[var(--border)]">
             Simplified
           </span>
         );
       case 'fixed':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-semibold bg-sky-50 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80">
+          <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-semibold bg-[var(--elevated)] text-[var(--text)] border border-[var(--border-strong)]">
             Fixed
           </span>
         );
@@ -92,43 +92,43 @@ export const ChangelogPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-50/50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-sans selection:bg-brand-500/20">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] font-sans selection:bg-brand-500/20">
       <Navbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-10">
         {/* Page Header */}
-        <header className="space-y-4 border-b border-neutral-200/80 dark:border-neutral-800 pb-8">
-          <div className="flex items-center gap-2 text-xs font-mono text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
+        <header className="space-y-4 border-b border-[var(--border)] pb-8">
+          <div className="flex items-center gap-2 text-xs font-mono text-[var(--muted)] uppercase tracking-wider">
             <span>Explore</span>
             <span>/</span>
-            <span className="text-neutral-700 dark:text-neutral-300 font-semibold">Changelog</span>
+            <span className="text-[var(--text)] font-semibold">Changelog</span>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text)]">
               Release Notes &amp; Updates
             </h1>
 
             <div className="inline-flex items-center gap-2 shrink-0">
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300">
-                Current: <strong className="font-semibold text-neutral-900 dark:text-white">{APP_VERSION_LABEL}</strong>
+              <span className="px-2.5 py-1 rounded-sm text-xs font-mono font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)]">
+                Current: <strong className="font-semibold text-[var(--text)]">{APP_VERSION_LABEL}</strong>
               </span>
             </div>
           </div>
 
-          <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
             A chronological record of new writing features, speed improvements, and workspace enhancements across WriterMD.
           </p>
 
           {/* Quick Version Anchor Jump Links */}
           <div className="pt-2 flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-mono text-neutral-400 mr-1">Jump to:</span>
+            <span className="text-xs font-mono text-[var(--muted)] mr-1">Jump to:</span>
             {CHANGELOG_RELEASES.map((r) => (
               <button
                 key={r.version}
                 type="button"
                 onClick={() => scrollToRelease(r.version)}
-                className="px-2.5 py-1 rounded-md text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer active:translate-y-[1px]"
+                className="px-2.5 py-1 rounded-sm text-xs font-mono text-[var(--text-secondary)] hover:text-brand-600 dark:hover:text-brand-400 bg-[var(--surface)] border border-[var(--border)] hover:border-brand-500 transition-colors cursor-pointer"
               >
                 {r.versionLabel}
               </button>
@@ -137,7 +137,7 @@ export const ChangelogPage: React.FC = () => {
         </header>
 
         {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-xl p-2 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-md p-2">
           {/* Category Tabs */}
           <div className="flex items-center gap-1 overflow-x-auto">
             {(
@@ -154,10 +154,10 @@ export const ChangelogPage: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setSelectedFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                  className={`px-3 py-1.5 rounded-sm text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                     isSelected
-                      ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-2xs'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800/60'
+                      ? 'bg-brand-600 text-white'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--elevated)]'
                   }`}
                 >
                   {tab.label}
@@ -173,13 +173,13 @@ export const ChangelogPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search release notes..."
-              className="w-full px-3 py-1.5 rounded-lg bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700/80 text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-neutral-500 transition-colors"
+              className="w-full px-3 py-1.5 rounded-sm bg-[var(--elevated)] border border-[var(--border-strong)] text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-[var(--focus-ring)] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
               >
                 Clear
               </button>
@@ -188,13 +188,13 @@ export const ChangelogPage: React.FC = () => {
         </div>
 
         {/* Releases Timeline */}
-        <div className="space-y-12">
+        <div className="space-y-8">
           {filteredReleases.length === 0 ? (
-            <div className="py-16 text-center space-y-2 border border-dashed border-neutral-200 dark:border-neutral-800 rounded-xl">
-              <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+            <div className="py-16 text-center space-y-2 border border-dashed border-[var(--border-strong)] bg-[var(--surface)] rounded-md">
+              <p className="text-sm font-semibold text-[var(--text)]">
                 No matching release items found
               </p>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[var(--muted)]">
                 Try searching for a different term or resetting the category filter.
               </p>
               <button
@@ -203,7 +203,7 @@ export const ChangelogPage: React.FC = () => {
                   setSelectedFilter('all');
                   setSearchQuery('');
                 }}
-                className="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 cursor-pointer"
+                className="mt-3 px-3 py-1.5 rounded-sm text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -213,22 +213,22 @@ export const ChangelogPage: React.FC = () => {
               <article
                 key={release.version}
                 id={`release-${release.version}`}
-                className="scroll-mt-24 rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-6 sm:p-8 space-y-6 shadow-2xs transition-colors duration-150"
+                className="scroll-mt-24 rounded-md border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 space-y-6 transition-colors duration-150"
               >
                 {/* Release Header */}
                 <header className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80 text-neutral-900 dark:text-neutral-100">
+                      <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-sm bg-[var(--elevated)] border border-[var(--border)] text-[var(--text)]">
                         {release.versionLabel}
                       </span>
                       {release.tag === 'Latest' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">
+                        <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-bold bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/25">
                           Latest Release
                         </span>
                       )}
                       {release.tag === 'Major' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-bold bg-neutral-900 text-white dark:bg-white dark:text-neutral-950">
+                        <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-bold bg-[var(--elevated)] text-[var(--text)] border border-[var(--border-strong)]">
                           Major Release
                         </span>
                       )}
@@ -236,17 +236,17 @@ export const ChangelogPage: React.FC = () => {
 
                     <time
                       dateTime={release.date}
-                      className="text-xs font-mono text-neutral-500 dark:text-neutral-400"
+                      className="text-xs font-mono text-[var(--muted)]"
                     >
                       {release.date}
                     </time>
                   </div>
 
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-neutral-950 dark:text-white">
+                  <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--text)]">
                     {release.title}
                   </h2>
 
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                     {release.summary}
                   </p>
                 </header>
@@ -257,12 +257,12 @@ export const ChangelogPage: React.FC = () => {
                     {release.metrics.map((metric) => (
                       <div
                         key={metric.label}
-                        className="px-3 py-2 rounded-lg bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/70 dark:border-neutral-800 space-y-0.5"
+                        className="px-3 py-2 rounded-sm bg-[var(--elevated)] border border-[var(--border)] space-y-0.5"
                       >
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-medium truncate">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] font-medium truncate">
                           {metric.label}
                         </div>
-                        <div className="text-xs sm:text-sm font-mono font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                        <div className="text-xs sm:text-sm font-mono font-semibold text-[var(--text)] truncate">
                           {metric.value}
                         </div>
                       </div>
@@ -272,11 +272,11 @@ export const ChangelogPage: React.FC = () => {
 
                 {/* Grouped Change Items */}
                 <div className="space-y-3 pt-2">
-                  <div className="text-xs font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold px-1">
+                  <div className="text-xs font-mono uppercase tracking-wider text-[var(--muted)] font-semibold px-1">
                     Changes in this release ({release.items.length})
                   </div>
 
-                  <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80 border-t border-neutral-100 dark:border-neutral-800/80">
+                  <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
                     {release.items.map((item, idx) => (
                       <div
                         key={idx}
@@ -285,17 +285,17 @@ export const ChangelogPage: React.FC = () => {
                         <div className="space-y-1 flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             {getItemTypeBadge(item.type)}
-                            <h3 className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                            <h3 className="text-xs font-semibold text-[var(--text)]">
                               {item.title}
                             </h3>
                           </div>
-                          <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed pt-0.5">
+                          <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-0.5">
                             {item.description}
                           </p>
                         </div>
 
                         {item.badge && (
-                          <span className="self-start sm:self-center shrink-0 px-2 py-0.5 rounded text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200/70 dark:border-neutral-700/70">
+                          <span className="self-start sm:self-center shrink-0 px-2 py-0.5 rounded-sm text-[10px] font-mono font-medium text-[var(--muted)] bg-[var(--elevated)] border border-[var(--border)]">
                             {item.badge}
                           </span>
                         )}

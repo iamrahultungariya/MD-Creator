@@ -379,31 +379,31 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-xs font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 dark:bg-black/75 font-sans">
       <div 
-        className="w-full max-w-lg bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-lg bg-[var(--surface)] rounded-md border border-[var(--border)] shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="storage-modal-title"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100 dark:border-neutral-800/80">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center border border-neutral-200 dark:border-neutral-700 shrink-0">
+            <div className="w-9 h-9 rounded-sm bg-[var(--elevated)] text-[var(--text-secondary)] flex items-center justify-center border border-[var(--border)] shrink-0">
               <Database className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="storage-modal-title" className="text-base font-bold text-neutral-900 dark:text-white leading-tight">
+              <h2 id="storage-modal-title" className="text-base font-bold text-[var(--text)] leading-tight">
                 Local Storage
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
+              <p className="text-xs text-[var(--muted)] font-medium">
                 Browser IndexedDB usage and document breakdown
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--elevated)] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -414,7 +414,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-4">
           
           {/* Main Ring Gauge Banner */}
-          <div className="p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/40 flex items-center gap-5">
+          <div className="p-4 rounded-md border border-[var(--border)] bg-[var(--elevated)] flex items-center gap-5">
             <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
               <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
                 <circle
@@ -485,7 +485,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
           {/* Breakdown Items Grid */}
           <div className="grid grid-cols-2 gap-2.5">
             {/* Active Documents */}
-            <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
+            <div className="p-3 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
                   <FileText className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
@@ -501,7 +501,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             </div>
 
             {/* Revisions Snapshots */}
-            <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
+            <div className="p-3 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
                   <History className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
@@ -517,7 +517,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             </div>
 
             {/* Embedded Images */}
-            <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
+            <div className="p-3 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
                   <ImageIcon className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
@@ -533,7 +533,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             </div>
 
             {/* Recycle Bin / Trash */}
-            <div className="p-3 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
+            <div className="p-3 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 space-y-1">
               <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium">
                   <Trash2 className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
@@ -550,7 +550,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
           </div>
 
           {/* Document Revisions Breakdown Section */}
-          <div className="rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-950/30 overflow-hidden">
+          <div className="rounded-md border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-950/30 overflow-hidden">
             <button
               type="button"
               onClick={() => setIsRevisionsExpanded(!isRevisionsExpanded)}
@@ -602,7 +602,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                     {docRevisions.map((item) => (
                       <div
                         key={item.docId}
-                        className="px-2.5 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800 flex items-center justify-between gap-3 text-xs"
+                        className="px-2.5 py-2 rounded-sm bg-white dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800 flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold text-neutral-900 dark:text-white truncate">
@@ -656,7 +656,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                 type="button"
                 onClick={handleExportBackup}
                 disabled={isExporting}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors duration-150 shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs transition-colors duration-150 cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{isExporting ? 'Exporting...' : 'Export Backup (.json)'}</span>
@@ -667,7 +667,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                   type="button"
                   onClick={handleEmptyTrash}
                   disabled={isPurgingTrash}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 font-semibold text-xs transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 font-semibold text-xs transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{isPurgingTrash ? 'Purging...' : `Empty Trash (${breakdown.trashedCount})`}</span>
@@ -697,18 +697,6 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
             )}
           </div>
         </div>
-
-        {/* Modal Footer */}
-        <div className="px-5 py-3 border-t border-neutral-100 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-950/20 flex items-center justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-8 px-4 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors cursor-pointer shadow-2xs inline-flex items-center"
-          >
-            Close
-          </button>
-        </div>
-
       </div>
     </div>,
     document.body

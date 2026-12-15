@@ -197,7 +197,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.96 }}
       transition={{ duration: 0.16, ease: 'easeOut' }}
-      className="absolute bottom-full right-0 mb-2 w-80 sm:w-[350px] mimo-frost-popover rounded-2xl overflow-hidden z-50 select-none font-sans text-xs"
+      className="absolute bottom-full right-0 mb-2 w-80 sm:w-[350px] mimo-frost-popover rounded-md overflow-hidden z-50 select-none font-sans text-xs"
     >
       <MimoCornerFrostAccents />
       {/* Premium Minimal Header (Matching Mimo Drawer Header) */}
@@ -225,7 +225,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
+            className="p-1 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
             title="Close Settings (Esc)"
           >
             <X className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
             touchMimoActivity();
             setActiveTab('controls');
           }}
-          className={`flex-1 py-1.5 px-2 rounded-lg font-medium text-[11px] flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
+          className={`flex-1 py-1.5 px-2 rounded-sm font-medium text-[11px] flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
             activeTab === 'controls'
               ? 'mimo-winter-active text-slate-950 dark:text-white'
               : 'text-slate-600 dark:text-sky-100/70 hover:text-slate-950 dark:hover:text-white hover:bg-sky-100/50 dark:hover:bg-sky-900/30'
@@ -257,7 +257,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
             touchMimoActivity();
             setActiveTab('byok');
           }}
-          className={`flex-1 py-1.5 px-2 rounded-lg font-medium text-[11px] flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer relative ${
+          className={`flex-1 py-1.5 px-2 rounded-sm font-medium text-[11px] flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer relative ${
             activeTab === 'byok'
               ? 'mimo-winter-active text-slate-950 dark:text-white'
               : 'text-slate-600 dark:text-sky-100/70 hover:text-slate-950 dark:hover:text-white hover:bg-sky-100/50 dark:hover:bg-sky-900/30'
@@ -276,7 +276,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
             touchMimoActivity();
             setActiveTab('style');
           }}
-          className={`flex-1 py-1.5 px-1.5 rounded-lg font-medium text-[11px] flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer ${
+          className={`flex-1 py-1.5 px-1.5 rounded-sm font-medium text-[11px] flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer ${
             activeTab === 'style'
               ? 'mimo-winter-active text-slate-950 dark:text-white'
               : 'text-slate-600 dark:text-sky-100/70 hover:text-slate-950 dark:hover:text-white hover:bg-sky-100/50 dark:hover:bg-sky-900/30'
@@ -292,7 +292,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
             touchMimoActivity();
             setActiveTab('usage');
           }}
-          className={`flex-1 py-1.5 px-1.5 rounded-lg font-medium text-[11px] flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer ${
+          className={`flex-1 py-1.5 px-1.5 rounded-sm font-medium text-[11px] flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer ${
             activeTab === 'usage'
               ? 'mimo-winter-active text-slate-950 dark:text-white'
               : 'text-slate-600 dark:text-sky-100/70 hover:text-slate-950 dark:hover:text-white hover:bg-sky-100/50 dark:hover:bg-sky-900/30'
@@ -307,7 +307,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
       {activeTab === 'controls' && (
         <div className="relative z-10 p-3.5 space-y-2.5">
           {/* Model Switcher Card */}
-          <div className="p-2.5 rounded-xl mimo-frost-card space-y-2">
+          <div className="p-2.5 rounded-md mimo-frost-card space-y-2">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-neutral-800 dark:text-neutral-200">
                 AI Model Tier
@@ -324,7 +324,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   touchMimoActivity();
                   setSelectedModel('gemini-3.8-flash');
                 }}
-                className={`py-1.5 px-1.5 rounded-lg text-left transition-all duration-150 cursor-pointer border ${
+                className={`py-1.5 px-1.5 rounded-sm text-left transition-all duration-150 cursor-pointer border ${
                   selectedModel === 'gemini-3.8-flash'
                     ? 'mimo-winter-active text-slate-950 dark:text-white font-semibold'
                     : 'border-transparent text-slate-600 dark:text-sky-100/70 hover:bg-sky-100/60 dark:hover:bg-sky-900/35'
@@ -345,7 +345,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   touchMimoActivity();
                   setSelectedModel('gemini-3.5-flash');
                 }}
-                className={`py-1.5 px-1.5 rounded-lg text-left transition-all duration-150 cursor-pointer border ${
+                className={`py-1.5 px-1.5 rounded-sm text-left transition-all duration-150 cursor-pointer border ${
                   selectedModel === 'gemini-3.5-flash'
                     ? 'mimo-winter-active text-slate-950 dark:text-white font-semibold'
                     : 'border-transparent text-slate-600 dark:text-sky-100/70 hover:bg-sky-100/60 dark:hover:bg-sky-900/35'
@@ -366,7 +366,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   touchMimoActivity();
                   setSelectedModel('gemini-3.5-flash-lite');
                 }}
-                className={`py-1.5 px-1.5 rounded-lg text-left transition-all duration-150 cursor-pointer border ${
+                className={`py-1.5 px-1.5 rounded-sm text-left transition-all duration-150 cursor-pointer border ${
                   selectedModel === 'gemini-3.5-flash-lite'
                     ? 'mimo-winter-active text-slate-950 dark:text-white font-semibold'
                     : 'border-transparent text-slate-600 dark:text-sky-100/70 hover:bg-sky-100/60 dark:hover:bg-sky-900/35'
@@ -384,7 +384,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
           </div>
 
           {/* Toggle: Show Thinking */}
-          <div className="p-2.5 rounded-xl mimo-frost-card flex items-start justify-between gap-2.5">
+          <div className="p-2.5 rounded-md mimo-frost-card flex items-start justify-between gap-2.5">
             <div className="flex items-start gap-2.5 min-w-0">
               <div className="p-1 rounded-md bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 shrink-0 mt-0.5">
                 <Brain className="w-3.5 h-3.5" />
@@ -428,7 +428,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
 
           {/* Thinking Depth Pills (when thinking enabled) */}
           {showThinking && selectedModel === 'gemini-3.8-flash' && (
-            <div className="p-2.5 rounded-xl mimo-frost-card space-y-1.5">
+            <div className="p-2.5 rounded-md mimo-frost-card space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="text-neutral-500 dark:text-neutral-400 font-medium">
                   Reasoning Budget
@@ -438,7 +438,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-[10px]">
+              <div className="grid grid-cols-4 gap-1 p-0.5 rounded-sm bg-neutral-100 dark:bg-neutral-800/80 text-[10px]">
                 {(['AUTO', 'LOW', 'MEDIUM', 'HIGH'] as const).map((lvl) => (
                   <button
                     key={lvl}
@@ -466,7 +466,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
       {activeTab === 'byok' && (
         <div className="relative z-10 p-3.5 space-y-3">
           {userApiKey && !isEditingKey ? (
-              <div className="p-3 rounded-xl mimo-frost-card space-y-2">
+              <div className="p-3 rounded-md mimo-frost-card space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-neutral-900 dark:text-neutral-100 font-semibold text-xs">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -478,7 +478,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 font-mono text-xs">
+                <div className="flex items-center justify-between p-2 rounded-sm bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 font-mono text-xs">
                   <span className="text-neutral-800 dark:text-neutral-200 truncate">
                     {showKeyText ? userApiKey : maskKey(userApiKey)}
                   </span>
@@ -500,7 +500,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   <button
                     type="button"
                     onClick={handleClearApiKey}
-                    className="h-8 px-2.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-sm text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Remove</span>
@@ -508,16 +508,16 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   <button
                     type="button"
                     onClick={() => setIsEditingKey(true)}
-                    className="h-8 px-3 rounded-lg text-[11px] font-medium text-neutral-900 dark:text-white bg-neutral-200/80 hover:bg-neutral-300/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors cursor-pointer inline-flex items-center"
+                    className="h-8 px-3 rounded-sm text-[11px] font-medium text-neutral-900 dark:text-white bg-neutral-200/80 hover:bg-neutral-300/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors cursor-pointer inline-flex items-center"
                   >
                     Change Key
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="p-3 rounded-xl mimo-frost-card space-y-2.5">
+              <div className="p-3 rounded-md mimo-frost-card space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
+                  <div className="p-1.5 rounded-sm bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200">
                     <KeyRound className="w-3.5 h-3.5" />
                   </div>
                   <div>
@@ -546,7 +546,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                         }
                       }}
                       placeholder="AIza... or AQ..."
-                      className={`w-full px-3 py-2 pr-8 rounded-xl border bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 font-mono placeholder:text-neutral-400 focus:outline-none transition-colors ${
+                      className={`w-full px-3 py-2 pr-8 rounded-md border bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 font-mono placeholder:text-neutral-400 focus:outline-none transition-colors ${
                         keyValidationError
                           ? 'border-rose-500 ring-2 ring-rose-500/20'
                           : isKeyValid && keyInput.trim()
@@ -564,7 +564,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   </div>
 
                   {keyValidationError && (
-                    <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[10.5px] text-rose-700 dark:text-rose-300 space-y-1">
+                    <div className="p-2 rounded-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[10.5px] text-rose-700 dark:text-rose-300 space-y-1">
                       <div className="flex items-start gap-1">
                         <AlertCircle className="w-3 h-3 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
                         <span className="leading-relaxed">{keyValidationError}</span>
@@ -605,7 +605,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                           setIsEditingKey(false);
                           setKeyValidationError(null);
                         }}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-sm text-xs font-medium text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -614,7 +614,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                       type="button"
                       onClick={handleSaveApiKey}
                       disabled={!keyInput.trim() || isValidatingKey}
-                      className="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white font-semibold text-xs shadow-2xs transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                      className="px-3.5 py-1.5 rounded-md bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white font-semibold text-xs shadow-2xs transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                     >
                       {isValidatingKey ? (
                         <>
@@ -634,7 +634,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                 </div>
 
                 {keySavedToast && (
-                  <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/90 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold text-center animate-in fade-in">
+                  <div className="p-1.5 rounded-sm bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/90 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold text-center animate-in fade-in">
                     ✓ Personal API Key Connected
                   </div>
                 )}
@@ -648,7 +648,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
       {activeTab === 'style' && (
         <div className="p-3.5 space-y-2.5">
           {/* Tone Down-Arrow Dropdown Selector */}
-          <div className="p-2.5 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 space-y-2">
+          <div className="p-2.5 rounded-md border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
                 Author Voice Tone
@@ -666,7 +666,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   setIsToneDropdownOpen(!isToneDropdownOpen);
                   setIsFormatDropdownOpen(false);
                 }}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 flex items-center justify-between font-medium cursor-pointer shadow-2xs hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors"
+                className="w-full px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 flex items-center justify-between font-medium cursor-pointer shadow-2xs hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors"
               >
                 <span>
                   {tone === 'crisp-technical'
@@ -684,7 +684,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
 
               {isToneDropdownOpen && (
                 <div
-                  className="absolute top-full left-0 mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 space-y-0.5"
+                  className="absolute top-full left-0 mt-1 w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 space-y-0.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {[
@@ -702,7 +702,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                         setTone(item.id as StyleTone);
                         setIsToneDropdownOpen(false);
                       }}
-                      className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`w-full px-2 py-1.5 rounded-sm flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         tone === item.id
                           ? 'bg-neutral-100 dark:bg-neutral-800 font-semibold text-neutral-900 dark:text-white'
                           : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 hover:text-neutral-900 dark:hover:text-white'
@@ -723,7 +723,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
           </div>
 
           {/* Formatting Down-Arrow Dropdown Selector */}
-          <div className="p-2.5 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 space-y-2 text-[11px]">
+          <div className="p-2.5 rounded-md bg-neutral-50/70 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 space-y-2 text-[11px]">
             <div className="flex items-center justify-between">
               <span className="text-neutral-700 dark:text-neutral-300 font-semibold text-xs">
                 Formatting Structure
@@ -739,7 +739,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                   setIsFormatDropdownOpen(!isFormatDropdownOpen);
                   setIsToneDropdownOpen(false);
                 }}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 flex items-center justify-between font-medium cursor-pointer shadow-2xs hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors"
+                className="w-full px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 flex items-center justify-between font-medium cursor-pointer shadow-2xs hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors"
               >
                 <span>
                   {formatting === 'balanced'
@@ -753,7 +753,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
 
               {isFormatDropdownOpen && (
                 <div
-                  className="absolute top-full left-0 mt-1 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 space-y-0.5"
+                  className="absolute top-full left-0 mt-1 w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 space-y-0.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {[
@@ -769,7 +769,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
                         setFormatting(item.id as StyleFormatting);
                         setIsFormatDropdownOpen(false);
                       }}
-                      className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`w-full px-2 py-1.5 rounded-sm flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         formatting === item.id
                           ? 'bg-neutral-100 dark:bg-neutral-800 font-semibold text-neutral-900 dark:text-white'
                           : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 hover:text-neutral-900 dark:hover:text-white'
@@ -814,7 +814,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
           </div>
 
           {/* Custom Persona / Instructions (Max 150 words) */}
-          <div className="p-2.5 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 space-y-1.5">
+          <div className="p-2.5 rounded-md bg-neutral-50/70 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
                 Custom Instructions
@@ -836,7 +836,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
               }}
               rows={2}
               placeholder="e.g. Answer with direct action points, code snippets first, no fluff, speak in Hinglish when helpful..."
-              className="w-full p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-100 resize-none font-sans leading-relaxed"
+              className="w-full p-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-100 resize-none font-sans leading-relaxed"
             />
             <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
               Mimo will follow these exact response rules in every prompt.
@@ -844,7 +844,7 @@ export const MimoSettingsPopover: React.FC<MimoSettingsPopoverProps> = ({ isOpen
           </div>
 
           {/* Banned Words Protection Summary */}
-          <div className="p-2 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 text-[10.5px] text-neutral-600 dark:text-neutral-400 flex items-center justify-between">
+          <div className="p-2 rounded-md bg-neutral-50/70 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 text-[10.5px] text-neutral-600 dark:text-neutral-400 flex items-center justify-between">
             <span>AI Cliché Filter Active:</span>
             <span className="font-mono font-medium text-neutral-900 dark:text-neutral-200">
               {bannedWords.length} words blocked

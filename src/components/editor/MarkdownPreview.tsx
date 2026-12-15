@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import remarkBreaks from 'remark-breaks';
+import remarkDirective from 'remark-directive';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
@@ -18,6 +19,14 @@ import { findAllTablesInDocument, replaceTableInDocument, ParsedTable } from '..
 import { InteractiveTableOverlay } from './InteractiveTableOverlay';
 import { LinkHoverCard } from './LinkHoverCard';
 import { formatAndDetectCodeBlock } from '../../utils/codeBlockFormatter';
+import { LiveBlockProvider } from '../../features/live-blocks/LiveBlockContext';
+import { ChartBlock } from '../../features/live-blocks/charts/ChartBlock';
+import { CalculatorBlock } from '../../features/live-blocks/calculator/CalculatorBlock';
+import { DataTableBlock } from '../../features/live-blocks/tables/DataTableBlock';
+import { parsedTableToDataTableSpec } from '../../features/live-blocks/tables/tableDataParser';
+import { remarkLiveLayouts, normalizeDirectiveNesting } from '../../features/live-blocks/layouts/remarkLiveLayouts';
+import { LiveLayoutRenderer } from '../../features/live-blocks/layouts/LayoutBlocks';
+import { useThemeStore } from '../../stores/useThemeStore';
 
 // Lazy-load heavy 3.44 MB Mermaid engine only on-demand when a diagram exists
 const MermaidBlock = React.lazy(() =>
@@ -28,7 +37,7 @@ const MermaidBlock = React.lazy(() =>
 const PreCodeBlockContext = React.createContext<boolean>(false);
 
 // Static plugin arrays to avoid re-constructing the unified AST processor pipeline on every render/keystroke
-const STATIC_REMARK_PLUGINS: any[] = [remarkGfm, remarkMath, remarkBreaks];
+const STATIC_REMARK_PLUGINS: any[] = [remarkGfm, remarkMath, remarkBreaks, remarkDirective, remarkLiveLayouts];
 const STATIC_REHYPE_PLUGINS: any[] = [
   rehypeRaw,
   [rehypeSanitize, markdownSanitizeSchema],
@@ -43,6 +52,49 @@ interface MarkdownPreviewProps {
   className?: string;
   forceTheme?: 'light' | 'dark';
 }
+
+const LazyDataTableExplore: React.FC<{
+  table: ParsedTable;
+  onTableChange: (updatedTable: ParsedTable) => void;
+}> = ({ table, onTableChange }) => {
+  const [exploreMode, setExploreMode] = useState(false);
+
+  if (exploreMode) {
+    const spec = parsedTableToDataTableSpec(table);
+    return (
+      <DataTableBlock
+        specOverride={spec}
+        headerAction={
+          <button
+            type="button"
+            onClick={() => setExploreMode(false)}
+            className="px-2 py-1 rounded-md border border-current/20 text-[11px] font-medium hover:bg-current/[0.06] cursor-pointer"
+          >
+            Edit Table
+          </button>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="relative group/explore">
+      <button
+        type="button"
+        onClick={() => setExploreMode(true)}
+        className="no-print absolute top-2 right-2 z-10 opacity-0 group-hover/explore:opacity-100 focus:opacity-100 transition-opacity px-2 py-0.5 rounded border border-current/20 bg-white/90 dark:bg-neutral-900/90 text-[10px] font-medium cursor-pointer shadow-xs"
+        title="Switch to interactive sort/filter/CSV table"
+      >
+        Explore
+      </button>
+      <InteractiveTableOverlay
+        table={table}
+        isEditable={true}
+        onTableChange={onTableChange}
+      />
+    </div>
+  );
+};
 
 export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ content, onToggleTask, onUpdateContent, className, forceTheme }) => {
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
@@ -94,9 +146,9 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
   const rawFrontmatter = frontmatterMatch ? frontmatterMatch[1] : null;
   const rawMarkdownBody = frontmatterMatch ? deferredContent.slice(frontmatterMatch[0].length) : deferredContent;
 
-  // Sanitize math comparisons & unescaped tokens for rehype-raw
+  // Sanitize math comparisons & unescaped tokens for rehype-raw, then normalize nested directives
   const sanitizedMarkdownBody = useMemo(() => {
-    return sanitizeMarkdownForPreview(rawMarkdownBody);
+    return normalizeDirectiveNesting(sanitizeMarkdownForPreview(rawMarkdownBody));
   }, [rawMarkdownBody]);
 
   // Locate Markdown tables for interactive inline editing
@@ -113,7 +165,25 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
     setTimeout(() => setCopiedCodeId(null), 2000);
   };
 
+  const isDarkTheme = useThemeStore((s) => s.isDark);
+  const resolvedLiveTheme = forceTheme ?? (isDarkTheme ? 'dark' : 'light');
+
+  const handleUpdateFenceSource = useMemo(() => {
+    if (!onUpdateContent) return undefined;
+    return (language: string, previousRaw: string, nextRaw: string) => {
+      const normalizedPrev = previousRaw.replace(/\r\n/g, '\n');
+      const normalizedDoc = content.replace(/\r\n/g, '\n');
+      const targetFence = `\`\`\`${language}\n${normalizedPrev}\n\`\`\``;
+      const idx = normalizedDoc.indexOf(targetFence);
+      if (idx === -1) return;
+      const replacement = `\`\`\`${language}\n${nextRaw}\n\`\`\``;
+      const updated = normalizedDoc.slice(0, idx) + replacement + normalizedDoc.slice(idx + targetFence.length);
+      onUpdateContent(updated);
+    };
+  }, [content, onUpdateContent]);
+
   return (
+    <LiveBlockProvider theme={resolvedLiveTheme} onUpdateFenceSource={handleUpdateFenceSource}>
     <div 
       data-markdown-preview="true" 
       className={`w-full max-w-full leading-relaxed select-text break-words prose-container ${className || 'text-neutral-800 dark:text-neutral-200 text-sm'}`}
@@ -123,6 +193,26 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
         remarkPlugins={STATIC_REMARK_PLUGINS}
         rehypePlugins={STATIC_REHYPE_PLUGINS}
         components={{
+          div: ({ node: _node, children, ...props }: any) => {
+            const layoutType = props['data-live-layout'];
+            if (layoutType) {
+              return (
+                <LiveLayoutRenderer
+                  layoutType={String(layoutType)}
+                  cols={props['data-cols'] ? String(props['data-cols']) : undefined}
+                  label={props['data-label'] ? String(props['data-label']) : undefined}
+                  value={props['data-value'] ? String(props['data-value']) : undefined}
+                  delta={props['data-delta'] ? String(props['data-delta']) : undefined}
+                  status={props['data-status'] ? String(props['data-status']) : undefined}
+                  title={props['data-title'] ? String(props['data-title']) : undefined}
+                >
+                  {children}
+                </LiveLayoutRenderer>
+              );
+            }
+            return <div {...props}>{children}</div>;
+          },
+
           // Headings with stable IDs and scroll-margin for outline synchronization
           h1: ({ children }) => {
             const plainText = extractTextFromReactNode(children);
@@ -301,7 +391,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
           // Collapsible Accordion (details & summary)
           details: ({ children, ...props }: any) => (
             <details 
-              className="my-3.5 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/40 dark:bg-neutral-900/40 overflow-hidden transition-colors duration-150 group open:bg-white dark:open:bg-neutral-900 shadow-2xs"
+              className="my-3.5 rounded-md border border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/40 dark:bg-neutral-900/40 overflow-hidden transition-colors duration-150 group open:bg-white dark:open:bg-neutral-900 shadow-2xs"
               {...props}
             >
               {children}
@@ -344,9 +434,8 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
 
             if (onUpdateContent && located) {
               return (
-                <InteractiveTableOverlay
+                <LazyDataTableExplore
                   table={located.table}
-                  isEditable={true}
                   onTableChange={(updatedTable: ParsedTable) => {
                     const newBody = replaceTableInDocument(rawMarkdownBody, currentTableIndex, updatedTable);
                     const finalDoc = frontmatterMatch ? `${frontmatterMatch[0]}${newBody}` : newBody;
@@ -357,7 +446,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
             }
 
             return (
-              <div className="table-wrapper-responsive overflow-x-auto my-5 rounded-xl border border-current/20 shadow-2xs max-w-full">
+              <div className="table-wrapper-responsive overflow-x-auto my-5 rounded-md border border-current/20 shadow-2xs max-w-full">
                 <table className="min-w-full w-full text-left text-xs divide-y divide-current/15">
                   {children}
                 </table>
@@ -412,12 +501,27 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
               match ? match[1] : undefined
             );
 
+            // Interactive Chart Live Block (Custom Line Chart + Lazy ECharts)
+            if (match && match[1]?.toLowerCase() === 'chart') {
+              return <ChartBlock rawSource={rawCode} />;
+            }
+
+            // Interactive Calculator Live Block (Safe Math AST + Isolated State)
+            if (match && match[1]?.toLowerCase() === 'calculator') {
+              return <CalculatorBlock rawSource={rawCode} />;
+            }
+
+            // Interactive DataTable Live Block (TanStack Table)
+            if (match && match[1]?.toLowerCase() === 'datatable') {
+              return <DataTableBlock rawSource={rawCode} />;
+            }
+
             // Interactive Mermaid Diagram (Lazy-loaded on demand)
             if (detectedLanguage === 'mermaid' || (match && match[1] === 'mermaid')) {
               return (
                 <React.Suspense
                   fallback={
-                    <div className="my-4 p-5 rounded-2xl border border-current/15 bg-current/[0.03] text-inherit flex items-center justify-center gap-2 text-xs font-mono">
+                    <div className="my-4 p-5 rounded-md border border-current/15 bg-current/[0.03] text-inherit flex items-center justify-center gap-2 text-xs font-mono">
                       <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse" />
                       <span>Loading diagram engine...</span>
                     </div>
@@ -451,7 +555,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
             const codeToCopy = shouldRenderFormatted ? formattedCode : rawCode;
 
             return (
-              <div className={`relative my-4 rounded-xl overflow-hidden border ${codeContainerClass} shadow-2xs group transition-colors`}>
+              <div className={`relative my-4 rounded-md overflow-hidden border ${codeContainerClass} shadow-2xs group transition-colors`}>
                 {/* Code Header Bar */}
                 <div className={`flex items-center justify-between px-3.5 py-1.5 ${codeHeaderClass} text-[11px] font-mono select-none transition-colors`}>
                   <span className="uppercase tracking-wider text-[10px] font-semibold">
@@ -543,7 +647,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
             <img
               src={activeLightboxImage.src}
               alt={activeLightboxImage.alt || 'Full size preview'}
-              className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl"
+              className="max-w-full max-h-[80vh] object-contain rounded-md shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             />
             {activeLightboxImage.title && (
@@ -567,6 +671,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
         />
       )}
     </div>
+    </LiveBlockProvider>
   );
 });
 

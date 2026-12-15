@@ -98,6 +98,33 @@ const ALL_COMMANDS: CommandItem[] = [
     category: 'Structure',
   },
   {
+    id: 'convert-bullet-list',
+    title: 'Convert to Bullet List',
+    description: 'Convert current line or selection to bullets',
+    iconName: 'list',
+    shortcut: '/to-bullet',
+    insertSnippet: '__ACTION_CONVERT_LIST_BULLET__',
+    category: 'Structure',
+  },
+  {
+    id: 'convert-numbered-list',
+    title: 'Convert to Numbered List',
+    description: 'Convert current line or selection to numbered list',
+    iconName: 'list-ordered',
+    shortcut: '/to-numbered',
+    insertSnippet: '__ACTION_CONVERT_LIST_ORDERED__',
+    category: 'Structure',
+  },
+  {
+    id: 'convert-task-list',
+    title: 'Convert to Task Checklist',
+    description: 'Convert current line or selection to tasks',
+    iconName: 'check-square',
+    shortcut: '/to-task',
+    insertSnippet: '__ACTION_CONVERT_LIST_TASK__',
+    category: 'Structure',
+  },
+  {
     id: 'quote',
     title: 'Blockquote',
     description: 'Indented quotation block',
@@ -127,6 +154,15 @@ const ALL_COMMANDS: CommandItem[] = [
     category: 'Rich Blocks',
   },
   {
+    id: 'datatable',
+    title: 'Interactive Data Table',
+    description: 'Sortable, filterable, paginated CSV/Markdown table',
+    iconName: 'table-2',
+    shortcut: '/datatable',
+    insertSnippet: '```datatable\ntitle: Project Tracker\npageSize: 10\naggregate: sum\nComponent, Status, Progress\nMarkdown Parser, Completed, 100\nLive Charts, Completed, 100\nCalculators, In Progress, 85\nData Tables, Pending, 40\n```\n',
+    category: 'Rich Blocks',
+  },
+  {
     id: 'table-builder',
     title: 'Visual Table Builder',
     description: 'Interactive modal table designer',
@@ -145,13 +181,67 @@ const ALL_COMMANDS: CommandItem[] = [
     category: 'Rich Blocks',
   },
   {
+    id: 'chart',
+    title: 'Interactive Chart',
+    description: 'Line, pie, bar, radar, or scatter chart',
+    iconName: 'bar-chart-2',
+    shortcut: '/chart',
+    insertSnippet: '```chart\ntype: line\ntitle: Monthly Growth\ncolor: #8257F5\nwidth: 2.5\nsmooth: true\narea: false\npoints: true\ndata:\n  Jan: 120\n  Feb: 185\n  Mar: 240\n  Apr: 310\n  May: 390\n```\n',
+    category: 'Rich Blocks',
+  },
+  {
     id: 'mermaid',
-    title: 'Mermaid Diagram',
-    description: 'Architecture flowchart & sequence graph',
+    title: 'Diagram / Flowchart',
+    description: 'Mermaid flowchart, sequence, mindmap & Gantt',
     iconName: 'git-branch',
-    shortcut: '/mermaid',
+    shortcut: '/diagram',
     insertSnippet: '```mermaid\ngraph TD\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Result 1]\n    B -->|No| D[Result 2]\n```\n',
     category: 'Rich Blocks',
+  },
+  {
+    id: 'calculator',
+    title: 'Interactive Calculator',
+    description: 'Sliders, inputs, and live safe math formulas',
+    iconName: 'activity',
+    shortcut: '/calculator',
+    insertSnippet: '```calculator\ntitle: Startup Revenue Calculator\ncurrency: ₹\nlocale: en-IN\ninputs:\n  price: 499\n  customers: slider(0, 1000, 180, 10)\n  expenses: 5000\noutputs:\n  revenue: price * customers\n  profit: revenue - expenses\n  annual: revenue * 12\n```\n',
+    category: 'Rich Blocks',
+  },
+  {
+    id: 'columns',
+    title: 'Two-Column Layout',
+    description: 'Side-by-side comparison or report columns',
+    iconName: 'columns',
+    shortcut: '/columns',
+    insertSnippet: '::::columns{cols=2}\n:::metric{label="Load time" value="0.8s" delta="+12%"}\n:::\n:::metric{label="Offline support" value="100%"}\n:::\n::::\n',
+    category: 'Rich Blocks',
+  },
+  {
+    id: 'metric',
+    title: 'Metric KPI Card',
+    description: 'Highlight a key number and delta badge',
+    iconName: 'activity',
+    shortcut: '/metric',
+    insertSnippet: ':::metric{label="Active Users" value="12,480" delta="+18%"}\n:::\n',
+    category: 'Rich Blocks',
+  },
+  {
+    id: 'tabs',
+    title: 'Tabbed Content Block',
+    description: 'Interactive multi-tab container',
+    iconName: 'folder',
+    shortcut: '/tabs',
+    insertSnippet: '::::tabs\n:::tab{label="Overview"}\nSummary content goes here.\n:::\n:::tab{label="Details"}\nDetailed notes go here.\n:::\n::::\n',
+    category: 'Rich Blocks',
+  },
+  {
+    id: 'callout',
+    title: 'Callout Block',
+    description: 'GitHub-style note/tip callout',
+    iconName: 'info',
+    shortcut: '/callout',
+    insertSnippet: '> [!NOTE]\n> Key highlight or contextual note.\n',
+    category: 'Callouts',
   },
   {
     id: 'highlight',
@@ -335,6 +425,15 @@ const ALL_COMMANDS: CommandItem[] = [
     insertSnippet: '__ACTION_INSERT_TIME__',
     category: 'Media & Tools',
   },
+  {
+    id: 'format-markdown',
+    title: 'Format Document',
+    description: 'Normalize headings, lists, and align tables',
+    iconName: 'sparkles',
+    shortcut: '/format',
+    insertSnippet: '__ACTION_FORMAT_DOCUMENT__',
+    category: 'Media & Tools',
+  },
 ];
 
 export interface CaretCoords {
@@ -409,7 +508,7 @@ export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
     <div 
       data-slash-menu="true" 
       style={caretCoords ? positionStyle : undefined}
-      className={`z-50 select-none overflow-hidden rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xl flex flex-col p-1.5 animate-in fade-in zoom-in-95 duration-100 ${
+      className={`z-50 select-none overflow-hidden rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xl flex flex-col p-1.5 animate-in fade-in zoom-in-95 duration-100 ${
         !caretCoords
           ? 'fixed bottom-14 left-4 right-4 sm:left-auto sm:right-auto sm:w-[300px] sm:bottom-16 sm:left-6'
           : ''

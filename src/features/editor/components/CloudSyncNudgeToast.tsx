@@ -56,9 +56,9 @@ export const CloudSyncNudgeToast: React.FC<CloudSyncNudgeToastProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 max-w-sm w-full p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl animate-in slide-in-from-bottom-3 duration-200 font-sans text-xs select-none">
+    <div className="fixed bottom-6 right-6 z-40 max-w-sm w-full p-4 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl animate-in slide-in-from-bottom-3 duration-200 font-sans text-xs select-none">
       <div className="flex items-start justify-between gap-3">
-        <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20">
+        <div className="w-8 h-8 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20">
           <Cloud className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
@@ -81,14 +81,14 @@ export const CloudSyncNudgeToast: React.FC<CloudSyncNudgeToastProps> = ({
           <div className="flex items-center gap-2 mt-3">
             <button
               onClick={handleConnect}
-              className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold transition-colors duration-150 cursor-pointer flex items-center gap-1 shadow-2xs"
+              className="px-3 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white font-semibold transition-colors duration-150 cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <span>Back Up to Cloud</span>
               <ArrowRight className="w-3 h-3" />
             </button>
             <button
               onClick={handleDismiss}
-              className="px-2.5 py-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               Later
             </button>

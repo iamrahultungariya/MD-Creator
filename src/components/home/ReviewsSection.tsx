@@ -50,7 +50,7 @@ export const ReviewsSection: React.FC = () => {
         {/* Two-Column Action Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: Complaints, Bugs & Feature Requests */}
-          <div className="p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex flex-col justify-between space-y-6">
+          <div className="p-6 sm:p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 <MessageSquareWarning className="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-300" />
@@ -77,7 +77,7 @@ export const ReviewsSection: React.FC = () => {
           </div>
 
           {/* Card 2: Email Reviews Showcase */}
-          <div className="p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex flex-col justify-between space-y-6">
+          <div className="p-6 sm:p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 <Mail className="w-3.5 h-3.5" />
@@ -101,7 +101,7 @@ export const ReviewsSection: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href={`mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent('WriterMD Review')}`}
-                className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-neutral-950 text-xs font-semibold transition-colors shadow-2xs"
+                className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-sm bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-neutral-950 text-xs font-semibold transition-colors shadow-2xs"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Email Your Review</span>

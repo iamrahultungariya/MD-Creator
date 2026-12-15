@@ -8,6 +8,7 @@ import { FindReplaceBar } from './FindReplaceBar';
 import { useReaderAppearance } from '../hooks/useReaderAppearance';
 import { WritingModeCanvas } from './WritingModeCanvas';
 import { CodeMirrorEditor, CodeMirrorEditorHandle } from './CodeMirrorEditor';
+import type { LintIssue } from '../extensions/markdownLinter';
 import { EditorPreviewPane } from './EditorPreviewPane';
 import { useEditorWorkspaceSyncScroll } from '../hooks/useEditorWorkspaceSyncScroll';
 
@@ -65,6 +66,7 @@ interface EditorWorkspaceProps {
   onSelectMobileTab?: (tab: 'edit' | 'preview') => void;
   onToast?: (message: string) => void;
   onVimModeChange?: (mode: 'NORMAL' | 'INSERT' | 'VISUAL' | 'REPLACE') => void;
+  onLintIssuesChange?: (issues: LintIssue[]) => void;
 }
 
 export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
@@ -115,6 +117,7 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
   onSelectMobileTab,
   onToast,
   onVimModeChange,
+  onLintIssuesChange,
 }) => {
   const [internalMobileTab, setInternalMobileTab] = useState<'edit' | 'preview'>('edit');
   const mobileTab = propMobileTab !== undefined ? propMobileTab : internalMobileTab;
@@ -324,7 +327,7 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
       {/* Mobile-Only Edit / Preview Segmented Tab Bar (< 768px) */}
       {viewMode === 'split' && (
         <div className="md:hidden flex items-center justify-center py-2 px-4 bg-neutral-100/90 dark:bg-neutral-900/90 border-b border-neutral-200 dark:border-neutral-800 select-none z-20">
-          <div className="inline-flex rounded-lg bg-neutral-200/80 dark:bg-neutral-800 p-0.5 text-xs font-sans font-medium">
+          <div className="inline-flex rounded-sm bg-neutral-200/80 dark:bg-neutral-800 p-0.5 text-xs font-sans font-medium">
             <button
               onClick={() => setMobileTab('edit')}
               className={`px-3.5 py-1.5 rounded-md flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
@@ -439,6 +442,7 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
               onKeyDown={onKeyDown}
               onToast={onToast}
               onVimModeChange={onVimModeChange}
+              onLintIssuesChange={onLintIssuesChange}
               className="flex-1 w-full"
             />
 
@@ -494,6 +498,8 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
         <MobileEditorToolbar
           onInsertBold={handleInsertBold}
           onInsertHighlight={handleInsertHighlight}
+          onIndent={() => editorRef?.current?.runEditorCommand('indent-line')}
+          onOutdent={() => editorRef?.current?.runEditorCommand('outdent-line')}
           onInsertLink={handleInsertLink}
           onOpenImageModal={onOpenImageModal || (() => {})}
           onTriggerSlash={() => setIsSlashMenuOpen((prev) => !prev)}

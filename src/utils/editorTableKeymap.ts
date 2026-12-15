@@ -1,4 +1,5 @@
 import { EditorView, KeyBinding } from '@codemirror/view';
+import { computeTableTabTransaction } from '../features/editor/extensions/tableEditor';
 
 /**
  * Checks if a given line text represents a Markdown table row or separator.
@@ -17,118 +18,34 @@ export function countColumns(lineText: string): number {
   return clean.split('|').length;
 }
 
+function isVimNonInsertMode(view: EditorView): boolean {
+  return view.dom.querySelector('.cm-fat-cursor') !== null;
+}
+
 /**
- * Creates CodeMirror keybindings for smart Markdown table navigation (Tab, Shift-Tab, Enter).
+ * Creates CodeMirror keybindings for smart Markdown table navigation (Tab, Shift-Tab, Enter)
+ * with automatic column width alignment.
  */
 export function createTableKeybindings(): KeyBinding[] {
   return [
     {
       key: 'Tab',
       run: (view: EditorView) => {
-        const state = view.state;
-        const head = state.selection.main.head;
-        const line = state.doc.lineAt(head);
-
-        if (!isTableLine(line.text)) return false;
-
-        const lineFrom = line.from;
-        const offsetInLine = head - lineFrom;
-        const text = line.text;
-
-        // Find pipe positions on the current line
-        const pipes: number[] = [];
-        for (let i = 0; i < text.length; i++) {
-          if (text[i] === '|') pipes.push(i);
-        }
-
-        if (pipes.length < 2) return false;
-
-        // Find next pipe after current cursor
-        const nextPipe = pipes.find((p) => p > offsetInLine);
-
-        if (nextPipe !== undefined && nextPipe < pipes[pipes.length - 1]) {
-          // Move cursor right after the next pipe (inside the cell)
-          const targetPos = lineFrom + nextPipe + (text[nextPipe + 1] === ' ' ? 2 : 1);
-          view.dispatch({ selection: { anchor: Math.min(targetPos, line.to) } });
-          return true;
-        }
-
-        // If at the end of the line, check next line
-        if (line.number < state.doc.lines) {
-          const nextLine = state.doc.line(line.number + 1);
-          if (isTableLine(nextLine.text)) {
-            // Jump to first cell in next line
-            const firstPipe = nextLine.text.indexOf('|');
-            const targetPos =
-              nextLine.from + firstPipe + (nextLine.text[firstPipe + 1] === ' ' ? 2 : 1);
-            view.dispatch({ selection: { anchor: targetPos } });
-            return true;
-          }
-        }
-
-        // Last row in table: append a new row with matching column count
-        const colCount = countColumns(line.text);
-        const newRowText = '\n| ' + Array(colCount).fill(' ').join(' | ') + ' |';
-        const insertPos = line.to;
-
-        view.dispatch({
-          changes: { from: insertPos, insert: newRowText },
-          selection: { anchor: insertPos + 3 },
-        });
+        if (isVimNonInsertMode(view)) return false;
+        const spec = computeTableTabTransaction(view.state, 'next');
+        if (!spec) return false;
+        view.dispatch(spec);
         return true;
       },
     },
     {
       key: 'Shift-Tab',
       run: (view: EditorView) => {
-        const state = view.state;
-        const head = state.selection.main.head;
-        const line = state.doc.lineAt(head);
-
-        if (!isTableLine(line.text)) return false;
-
-        const lineFrom = line.from;
-        const offsetInLine = head - lineFrom;
-        const text = line.text;
-
-        // Find pipe positions on the current line
-        const pipes: number[] = [];
-        for (let i = 0; i < text.length; i++) {
-          if (text[i] === '|') pipes.push(i);
-        }
-
-        if (pipes.length < 2) return false;
-
-        // Find previous pipe before current cursor
-        const prevPipes = pipes.filter((p) => p < offsetInLine - 1);
-        if (prevPipes.length > 0) {
-          const targetPipe = prevPipes[prevPipes.length - 1];
-          const targetPos = lineFrom + targetPipe + (text[targetPipe + 1] === ' ' ? 2 : 1);
-          view.dispatch({ selection: { anchor: targetPos } });
-          return true;
-        }
-
-        // If at the beginning of the line, jump to previous line's last cell
-        if (line.number > 1) {
-          const prevLine = state.doc.line(line.number - 1);
-          if (isTableLine(prevLine.text)) {
-            const prevPipesOnLine: number[] = [];
-            for (let i = 0; i < prevLine.text.length; i++) {
-              if (prevLine.text[i] === '|') prevPipesOnLine.push(i);
-            }
-            if (prevPipesOnLine.length >= 2) {
-              const secondToLast = prevPipesOnLine[prevPipesOnLine.length - 2];
-              const targetPos =
-                prevLine.from +
-                secondToLast +
-                (prevLine.text[secondToLast + 1] === ' ' ? 2 : 1);
-              view.dispatch({ selection: { anchor: targetPos } });
-              return true;
-            }
-          }
-        }
-
-        return false;
+        if (isVimNonInsertMode(view)) return false;
+        const spec = computeTableTabTransaction(view.state, 'prev');
+        if (!spec) return false;
+        view.dispatch(spec);
+        return true;
       },
     },
     {

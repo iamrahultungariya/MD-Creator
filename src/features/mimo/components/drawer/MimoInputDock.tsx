@@ -182,10 +182,10 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
     };
   }, [pinnedDocIds]);
   return (
-    <div className="relative z-20 p-3 border-t border-sky-200/60 dark:border-sky-300/20 bg-sky-50/45 dark:bg-slate-950/55 backdrop-blur-md shrink-0 space-y-2">
+    <div className="relative z-20 p-3 border-t border-[var(--border)] bg-[var(--surface)] shrink-0 space-y-2">
       {/* Active Text Selection Indicator */}
       {activeSelection && (
-        <div className="flex items-center justify-between px-2.5 py-1.5 mimo-frost-card rounded-lg text-[11px] text-slate-700 dark:text-sky-100">
+        <div className="flex items-center justify-between px-2.5 py-1.5 mimo-frost-card rounded-sm text-[11px] text-slate-700 dark:text-sky-100">
           <div className="flex items-center gap-1.5 truncate">
             <span className="font-medium text-neutral-500 dark:text-neutral-400">Context:</span>
             <span className="truncate italic">
@@ -216,7 +216,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                 touchMimoActivity();
                 setIsModelMenuOpen(!isModelMenuOpen);
               }}
-              className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
+              className={`h-7 px-2.5 rounded-sm border text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                 isModelMenuOpen
                   ? 'mimo-winter-active text-slate-950 dark:text-white'
                   : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
@@ -244,7 +244,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
 
             {isModelMenuOpen && (
               <div
-                className="absolute bottom-full left-0 mb-1.5 w-56 rounded-xl mimo-frost-popover p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none overflow-hidden"
+                className="absolute bottom-full left-0 mb-1.5 w-56 rounded-md mimo-frost-popover p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
               >
                 <MimoCornerFrostAccents />
@@ -285,7 +285,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                         setIsModelMenuOpen(false);
                         touchMimoActivity();
                       }}
-                      className={`relative z-10 w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`relative z-10 w-full px-2 py-1.5 rounded-sm flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         isSelected
                           ? 'mimo-winter-active font-semibold text-slate-950 dark:text-white'
                           : 'text-slate-600 dark:text-sky-100/75 hover:bg-sky-100/60 dark:hover:bg-sky-900/35 hover:text-slate-950 dark:hover:text-white'
@@ -317,7 +317,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                   touchMimoActivity();
                   setIsThinkingMenuOpen(!isThinkingMenuOpen);
                 }}
-                className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
+                className={`h-7 px-2.5 rounded-sm border text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer ${
                   isThinkingMenuOpen
                     ? 'mimo-winter-active text-slate-950 dark:text-white'
                     : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
@@ -330,7 +330,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
 
               {isThinkingMenuOpen && (
                 <div
-                  className="absolute bottom-full left-0 mb-1.5 w-48 rounded-xl mimo-frost-popover p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none overflow-hidden"
+                  className="absolute bottom-full left-0 mb-1.5 w-48 rounded-md mimo-frost-popover p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100 select-none overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <MimoCornerFrostAccents />
@@ -351,7 +351,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                         setIsThinkingMenuOpen(false);
                         touchMimoActivity();
                       }}
-                      className={`relative z-10 w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`relative z-10 w-full px-2 py-1.5 rounded-sm flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         thinkingLevel === item.id
                           ? 'mimo-winter-active font-semibold text-slate-950 dark:text-white'
                           : 'text-slate-600 dark:text-sky-100/75 hover:bg-sky-100/60 dark:hover:bg-sky-900/35 hover:text-slate-950 dark:hover:text-white'
@@ -385,7 +385,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
               touchMimoActivity();
               setIsPinModalOpen(true);
             }}
-            className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors duration-150 ${
+            className={`h-7 px-2.5 rounded-sm border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors duration-150 ${
               pinnedDocIds.length > 0
                 ? 'border-emerald-500/50 bg-emerald-50/75 dark:bg-emerald-950/35 text-emerald-700 dark:text-emerald-300'
                 : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
@@ -409,7 +409,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                 touchMimoActivity();
                 setIsSettingsOpen(!isSettingsOpen);
               }}
-              className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all duration-150 ${
+              className={`h-7 px-2.5 rounded-sm border text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all duration-150 ${
                 isSettingsOpen || showThinking
                   ? 'mimo-winter-active text-slate-950 dark:text-white'
                   : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
@@ -442,7 +442,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
           {pinnedDocsMeta.map((doc) => (
             <span
               key={doc.id}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 text-[10px] text-emerald-800 dark:text-emerald-200 font-medium"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 text-[10px] text-emerald-800 dark:text-emerald-200 font-medium"
             >
               <span className="truncate max-w-[120px]">{doc.title}</span>
               <button
@@ -485,7 +485,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
       )}
 
       {/* Text Area & Action */}
-      <div className="relative flex items-end gap-2 bg-white/70 dark:bg-slate-900/75 border border-sky-200/60 dark:border-sky-300/20 rounded-xl p-2.5 focus-within:border-sky-400 dark:focus-within:border-sky-300/50 transition-colors backdrop-blur-sm">
+      <div className="relative flex items-end gap-2 bg-white/70 dark:bg-slate-900/75 border border-sky-200/60 dark:border-sky-300/20 rounded-md p-2.5 focus-within:border-sky-400 dark:focus-within:border-sky-300/50 transition-colors backdrop-blur-sm">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 560 116"
@@ -733,7 +733,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
         {/* Floating Slash Quick Actions Popover (Text-only, Zero Icons) */}
         {isSlashActive && !isAiExcluded && (
           <div
-            className="absolute bottom-full left-0 right-0 mb-2 rounded-xl mimo-frost-popover p-1.5 z-30 select-none animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
+            className="absolute bottom-full left-0 right-0 mb-2 rounded-md mimo-frost-popover p-1.5 z-30 select-none animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <MimoCornerFrostAccents />
@@ -762,7 +762,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
                         setInputPrompt('');
                         onSend(cmd.prompt);
                       }}
-                      className={`relative z-10 w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                      className={`relative z-10 w-full px-2.5 py-1.5 rounded-sm flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                         isSelected
                           ? 'mimo-winter-active font-semibold text-slate-950 dark:text-white'
                           : 'text-slate-600 dark:text-sky-100/75 hover:bg-sky-100/60 dark:hover:bg-sky-900/35 hover:text-slate-950 dark:hover:text-white'
@@ -847,7 +847,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
         {isGenerating ? (
           <button
             onClick={onStop}
-            className="relative z-10 shrink-0 p-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-rose-400 cursor-pointer transition-colors"
+            className="relative z-10 shrink-0 p-2 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-rose-400 cursor-pointer transition-colors"
             title="Stop generation"
           >
             <StopCircle className="w-4 h-4" />
@@ -856,7 +856,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
           <button
             onClick={() => onSend()}
             disabled={!inputPrompt.trim() || isAiExcluded}
-            className="relative z-10 shrink-0 p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white disabled:opacity-30 cursor-pointer transition-colors"
+            className="relative z-10 shrink-0 p-2 rounded-sm bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white disabled:opacity-30 cursor-pointer transition-colors"
             title="Send prompt"
           >
             <Send className="w-3.5 h-3.5" />

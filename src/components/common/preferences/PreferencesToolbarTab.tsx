@@ -49,7 +49,7 @@ export const PreferencesToolbarTab: React.FC = () => {
                   enableAction(action.id);
                 }
               }}
-              className={`p-2.5 rounded-lg border flex items-center justify-between text-left transition-colors duration-150 cursor-pointer ${
+              className={`p-2.5 rounded-sm border flex items-center justify-between text-left transition-colors duration-150 cursor-pointer ${
                 isEnabled
                   ? 'border-neutral-900 dark:border-neutral-100 bg-neutral-100/80 dark:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 font-medium'
                   : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-neutral-500 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700 hover:text-neutral-900 dark:hover:text-neutral-100'

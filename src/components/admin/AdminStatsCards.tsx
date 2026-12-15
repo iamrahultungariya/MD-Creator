@@ -32,7 +32,7 @@ export const AdminStatsCards: React.FC<AdminStatsCardsProps> = ({
         {/* Card 1: Pending Blogs */}
         <div 
           onClick={() => onNavigateTab('blogs')}
-          className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
+          className="p-4 rounded-md bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
         >
           <div className="flex items-center justify-between text-neutral-400">
             <span className="text-[11px] font-medium tracking-tight">Pending Blog Articles</span>
@@ -61,7 +61,7 @@ export const AdminStatsCards: React.FC<AdminStatsCardsProps> = ({
         {/* Card 2: Pending Reviews */}
         <div 
           onClick={() => onNavigateTab('reviews')}
-          className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
+          className="p-4 rounded-md bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
         >
           <div className="flex items-center justify-between text-neutral-400">
             <span className="text-[11px] font-medium tracking-tight">Pending Reviews</span>
@@ -90,7 +90,7 @@ export const AdminStatsCards: React.FC<AdminStatsCardsProps> = ({
         {/* Card 3: Feedback & Bugs */}
         <div 
           onClick={() => onNavigateTab('feedback')}
-          className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
+          className="p-4 rounded-md bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
         >
           <div className="flex items-center justify-between text-neutral-400">
             <span className="text-[11px] font-medium tracking-tight">Feedback &amp; Inquiries</span>
@@ -121,7 +121,7 @@ export const AdminStatsCards: React.FC<AdminStatsCardsProps> = ({
         {/* Card 4: Total Live Published */}
         <div 
           onClick={() => onNavigateTab('blogs')}
-          className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
+          className="p-4 rounded-md bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer group text-left space-y-2"
         >
           <div className="flex items-center justify-between text-neutral-400">
             <span className="text-[11px] font-medium tracking-tight">Live Published Articles</span>

@@ -43,7 +43,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
 
           <Link
             to="/editor"
-            className="px-3 py-1.5 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity"
+            className="px-3 py-1.5 rounded-sm bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity"
           >
             Open Editor
           </Link>
@@ -62,7 +62,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
             </p>
           </div>
 
-          <div className="inline-flex p-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+          <div className="inline-flex p-1 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
             <button
               onClick={() => handleTabChange('privacy')}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${

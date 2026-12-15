@@ -317,3 +317,68 @@ export function cycleColumnAlignment(table: ParsedTable, colIndex: number): Pars
   alignments[colIndex] = nextAlign[current];
   return { ...table, alignments };
 }
+
+/**
+ * Sets explicit alignment for a column.
+ */
+export function setColumnAlignment(
+  table: ParsedTable,
+  colIndex: number,
+  alignment: ColumnAlignment
+): ParsedTable {
+  if (colIndex < 0 || colIndex >= table.headers.length) return table;
+  const alignments = [...table.alignments];
+  alignments[colIndex] = alignment;
+  return { ...table, alignments };
+}
+
+/**
+ * Moves a data row up or down within the table.
+ */
+export function moveRowInTable(
+  table: ParsedTable,
+  rowIndex: number,
+  direction: 'up' | 'down'
+): ParsedTable {
+  const targetIndex = direction === 'up' ? rowIndex - 1 : rowIndex + 1;
+  if (
+    rowIndex < 0 ||
+    rowIndex >= table.rows.length ||
+    targetIndex < 0 ||
+    targetIndex >= table.rows.length
+  ) {
+    return table;
+  }
+  const rows = [...table.rows];
+  [rows[rowIndex], rows[targetIndex]] = [rows[targetIndex], rows[rowIndex]];
+  return { ...table, rows };
+}
+
+/**
+ * Moves a column left or right within the table (headers, alignments, and all rows).
+ */
+export function moveColumnInTable(
+  table: ParsedTable,
+  colIndex: number,
+  direction: 'left' | 'right'
+): ParsedTable {
+  const targetIndex = direction === 'left' ? colIndex - 1 : colIndex + 1;
+  if (
+    colIndex < 0 ||
+    colIndex >= table.headers.length ||
+    targetIndex < 0 ||
+    targetIndex >= table.headers.length
+  ) {
+    return table;
+  }
+  const swap = <T>(arr: T[]): T[] => {
+    const next = [...arr];
+    [next[colIndex], next[targetIndex]] = [next[targetIndex], next[colIndex]];
+    return next;
+  };
+  return {
+    headers: swap(table.headers),
+    alignments: swap(table.alignments),
+    rows: table.rows.map(swap),
+  };
+}

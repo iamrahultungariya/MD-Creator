@@ -99,7 +99,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
           onClick={onClose} 
         />
 
-        <div className="relative w-full max-w-4xl bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden z-10 flex flex-col max-h-[85vh] font-sans">
+        <div className="relative w-full max-w-4xl bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden z-10 flex flex-col max-h-[85vh] font-sans">
         {/* Header */}
         <div className="px-6 py-4 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/50 dark:bg-neutral-900/40">
           <div>
@@ -113,7 +113,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer flex items-center justify-center"
+            className="w-8 h-8 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -128,7 +128,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
               placeholder="Search templates..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8.5 pr-3 py-1.5 text-xs rounded-lg bg-neutral-100/80 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              className="w-full pl-8.5 pr-3 py-1.5 text-xs rounded-sm bg-neutral-100/80 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </div>
 
@@ -137,7 +137,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                className={`px-3 py-1 rounded-sm text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                   selectedCategory === cat
                     ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-semibold shadow-2xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -162,7 +162,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                 <div
                   key={template.id}
                   onClick={() => setSelectedTemplateId(template.id)}
-                  className={`p-3 rounded-lg border text-left cursor-pointer transition-[border-color,background-color] duration-150 ${
+                  className={`p-3 rounded-sm border text-left cursor-pointer transition-[border-color,background-color] duration-150 ${
                     isSelected
                       ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/20 shadow-2xs'
                       : 'border-neutral-200/80 dark:border-neutral-800/80 hover:bg-neutral-50 dark:hover:bg-neutral-900/60'
@@ -217,7 +217,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                   <button
                     onClick={() => handleApplyTemplate(activeTemplate)}
                     disabled={isCreating}
-                    className="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-colors duration-150 shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-sm bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-colors duration-150 shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     {isCreating ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -230,7 +230,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto mt-3 p-3.5 rounded-lg border border-neutral-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 font-mono text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-wrap select-text">
+                <div className="flex-1 overflow-y-auto mt-3 p-3.5 rounded-sm border border-neutral-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 font-mono text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-wrap select-text">
                   {activeTemplate.content.slice(0, 1800)}
                   {activeTemplate.content.length > 1800 && '\n\n... [Full blueprint includes complete structure & diagrams]'}
                 </div>
@@ -248,9 +248,9 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
               exit={{ opacity: 0 }}
               className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans"
             >
-              <div className="w-full max-w-sm bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl p-6 space-y-4 text-left font-sans">
+              <div className="w-full max-w-sm bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/90 dark:border-neutral-800 shadow-2xl p-6 space-y-4 text-left font-sans">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
+                  <div className="w-8 h-8 rounded-sm bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
                     <Zap className="w-4 h-4" />
                   </div>
                   <div>
@@ -268,14 +268,14 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                 <div className="space-y-2 pt-2">
                   <button
                     onClick={() => handleConfirmAction('insert')}
-                    className="w-full py-2 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer flex items-center justify-between"
+                    className="w-full py-2 px-3 rounded-sm border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer flex items-center justify-between"
                   >
                     <span>Append at Cursor Position</span>
                     <ArrowRight className="w-3.5 h-3.5 text-neutral-400" />
                   </button>
                   <button
                     onClick={() => handleConfirmAction('replace')}
-                    className="w-full py-2 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs flex items-center justify-between"
+                    className="w-full py-2 px-3 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs flex items-center justify-between"
                   >
                     <span>Replace All Content</span>
                     <Check className="w-3.5 h-3.5" />

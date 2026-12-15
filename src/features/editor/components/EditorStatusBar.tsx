@@ -5,10 +5,14 @@ import {
   Pause, 
   RotateCcw, 
   Volume2, 
-  VolumeX 
+  VolumeX,
+  AlertTriangle,
+  CheckCircle2,
+  Wrench
 } from 'lucide-react';
 import { CursorPosition, ViewMode } from '../types';
 import { usePreferencesStore } from '../../../stores/usePreferencesStore';
+import type { LintIssue } from '../extensions/markdownLinter';
 
 interface EditorStatusBarProps {
   viewMode: ViewMode;
@@ -36,6 +40,10 @@ interface EditorStatusBarProps {
   onResetSprint: () => void;
   onOpenSwitcher?: () => void;
   vimMode?: 'NORMAL' | 'INSERT' | 'VISUAL' | 'REPLACE';
+  lintIssues?: LintIssue[];
+  onJumpToLine?: (lineNumber: number) => void;
+  onFixLintIssue?: (issue: LintIssue) => void;
+  onFixAllLintIssues?: () => void;
 }
 
 export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
@@ -63,16 +71,22 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
   onPauseSprint,
   onResetSprint,
   vimMode = 'NORMAL',
+  lintIssues = [],
+  onJumpToLine,
+  onFixLintIssue,
+  onFixAllLintIssues,
 }) => {
   const typewriterMode = usePreferencesStore((s) => s.typewriterMode);
   const setTypewriterMode = usePreferencesStore((s) => s.setTypewriterMode);
   const focusMode = usePreferencesStore((s) => s.focusMode);
   const setFocusMode = usePreferencesStore((s) => s.setFocusMode);
   const keymapMode = usePreferencesStore((s) => s.keymapMode);
+  const lintEnabled = usePreferencesStore((s) => s.lintEnabled);
 
   const [selectedSprintMode, setSelectedSprintMode] = React.useState<'time' | 'words'>(sprintMode);
   const [selectedMins, setSelectedMins] = React.useState<number>(sprintDuration || 25);
   const [selectedGoal, setSelectedGoal] = React.useState<number>(targetWords || 250);
+  const [isLintPopoverOpen, setIsLintPopoverOpen] = React.useState(false);
 
   return (
     <footer
@@ -138,7 +152,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
 
           {/* Sprint Flow Popover (Aligned to bottom-left) */}
           {isSprintPopoverOpen && (
-            <div className="absolute bottom-9 left-0 w-64 bg-white dark:bg-[#141415] border border-neutral-200/90 dark:border-neutral-800/90 rounded-xl shadow-2xl p-3.5 z-50 text-xs space-y-3 font-sans animate-in fade-in zoom-in-95 duration-100 select-none">
+            <div className="absolute bottom-9 left-0 w-64 bg-white dark:bg-[#141415] border border-neutral-200/90 dark:border-neutral-800/90 rounded-md shadow-2xl p-3.5 z-50 text-xs space-y-3 font-sans animate-in fade-in zoom-in-95 duration-100 select-none">
               {/* Popover Header */}
               <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
                 <span className="font-bold text-neutral-900 dark:text-white flex items-center gap-1.5 text-xs font-sans">
@@ -155,7 +169,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
 
               {/* Live Sprint Stats if Active */}
               {isSprintActive && (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-2">
+                <div className="p-2.5 rounded-sm bg-amber-500/10 border border-amber-500/20 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-sans">
                     <span className="font-semibold text-amber-700 dark:text-amber-400">
                       ⚡ Velocity: {wpm} WPM
@@ -249,7 +263,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
                     onClick={() => {
                       onStartSprint(selectedMins, selectedSprintMode, selectedGoal);
                     }}
-                    className="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer text-xs shadow-sm transition-colors duration-150"
+                    className="flex-1 py-2 rounded-sm bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer text-xs shadow-sm transition-colors duration-150"
                   >
                     <Play className="w-3 h-3 fill-white" />
                     <span>Start {selectedSprintMode === 'time' ? `${selectedMins}m Sprint` : `${selectedGoal}w Goal`}</span>
@@ -258,7 +272,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
                   <button
                     type="button"
                     onClick={onPauseSprint}
-                    className="flex-1 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 active:scale-95 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer text-xs shadow-sm transition-colors duration-150"
+                    className="flex-1 py-2 rounded-sm bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 active:scale-95 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer text-xs shadow-sm transition-colors duration-150"
                   >
                     <Pause className="w-3 h-3 fill-current" />
                     <span>Pause</span>
@@ -268,7 +282,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
                 <button
                   type="button"
                   onClick={onResetSprint}
-                  className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer transition-colors"
+                  className="p-2 rounded-sm border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer transition-colors"
                   title="Reset Sprint"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -278,7 +292,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
                   <button
                     type="button"
                     onClick={onToggleSound}
-                    className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                    className={`p-2 rounded-sm border transition-colors cursor-pointer ${
                       soundEnabled
                         ? 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/20'
                         : 'border-neutral-200 dark:border-neutral-800 text-neutral-400'
@@ -294,8 +308,118 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = React.memo(({
         </div>
       </div>
 
-      {/* Right Stats: Cursor, Document Telemetry & Vim Mode */}
-      <div className="flex items-center gap-3">
+      {/* Right Stats: Cursor, Document Telemetry, Linter & Vim Mode */}
+      <div className="flex items-center gap-3 relative">
+        {lintEnabled && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsLintPopoverOpen((prev) => !prev)}
+              className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border transition-colors cursor-pointer ${
+                lintIssues.length === 0
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
+                  : lintIssues.some((i) => i.severity === 'error')
+                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
+                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
+              }`}
+              title="Toggle Markdown Linter Diagnostics"
+            >
+              {lintIssues.length === 0 ? (
+                <>
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>Clean</span>
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-3 h-3" />
+                  <span>
+                    {lintIssues.length} {lintIssues.length === 1 ? 'issue' : 'issues'}
+                  </span>
+                </>
+              )}
+            </button>
+
+            {isLintPopoverOpen && (
+              <div className="absolute bottom-full right-0 mb-2 w-80 max-h-72 flex flex-col rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-lg z-50 overflow-hidden">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/80">
+                  <span className="text-[11px] font-semibold text-neutral-800 dark:text-neutral-200">
+                    Markdown Linter ({lintIssues.length})
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {lintIssues.some((i) => i.quickFix) && onFixAllLintIssues && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onFixAllLintIssues();
+                        }}
+                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-brand-500/15 text-brand-600 dark:text-brand-400 hover:bg-brand-500/25 cursor-pointer"
+                      >
+                        <Wrench className="w-2.5 h-2.5" />
+                        Fix all
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsLintPopoverOpen(false)}
+                      className="text-[10px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800/80">
+                  {lintIssues.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-[11px] text-neutral-500 dark:text-neutral-400">
+                      No structural issues found.
+                    </div>
+                  ) : (
+                    lintIssues.map((issue) => (
+                      <div
+                        key={issue.id}
+                        className="px-3 py-2 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 flex items-start justify-between gap-2"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onJumpToLine?.(issue.line);
+                            setIsLintPopoverOpen(false);
+                          }}
+                          className="text-left flex-1 min-w-0 cursor-pointer"
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-[10px] font-mono font-semibold ${
+                                issue.severity === 'error'
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-amber-600 dark:text-amber-400'
+                              }`}
+                            >
+                              Ln {issue.line}
+                            </span>
+                            <span className="text-[11px] text-neutral-800 dark:text-neutral-200 truncate">
+                              {issue.message}
+                            </span>
+                          </div>
+                        </button>
+                        {issue.quickFix && onFixLintIssue && (
+                          <button
+                            type="button"
+                            onClick={() => onFixLintIssue(issue)}
+                            className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                            title={issue.quickFix.label}
+                          >
+                            Fix
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <span className="font-mono">
           Ln {cursorPos.line}, Col {cursorPos.col}
         </span>

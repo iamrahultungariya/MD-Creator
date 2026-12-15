@@ -342,9 +342,9 @@ if (!password.trim() || isVerifyingPassword) return;
   if (status === 'password_required' || status === 'invalid_password' || status === 'rate_limited') {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-neutral-50 dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 font-sans">
-        <div className="max-w-md w-full p-8 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl space-y-6 font-sans">
+        <div className="max-w-md w-full p-8 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl space-y-6 font-sans">
           <div className="flex flex-col items-center text-center space-y-2">
-            <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 shadow-2xs">
+            <div className="w-12 h-12 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 shadow-2xs">
               <Lock className="w-6 h-6" />
             </div>
             <h1 className="text-lg font-bold text-neutral-900 dark:text-white">
@@ -363,7 +363,7 @@ if (!password.trim() || isVerifyingPassword) return;
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter passphrase..."
-                className="w-full px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent text-sm focus:outline-none focus:border-brand-500 font-mono"
+                className="w-full px-4 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-transparent text-sm focus:outline-none focus:border-brand-500 font-mono"
               />
             </div>
 
@@ -384,7 +384,7 @@ if (!password.trim() || isVerifyingPassword) return;
             <button
               type="submit"
 disabled={isVerifyingPassword}
-              className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold text-xs transition-colors cursor-pointer shadow-2xs flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-md bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold text-xs transition-colors cursor-pointer shadow-2xs flex items-center justify-center gap-2"
             >
               {isVerifyingPassword ? (
                 <>
@@ -405,8 +405,8 @@ disabled={isVerifyingPassword}
   if (status === 'not_found' || !doc) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-neutral-50 dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 font-sans">
-        <div className="max-w-md w-full p-8 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl text-center space-y-5 font-sans">
-          <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-500 mx-auto flex items-center justify-center border border-neutral-200/60 dark:border-neutral-700/60">
+        <div className="max-w-md w-full p-8 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl text-center space-y-5 font-sans">
+          <div className="w-12 h-12 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-500 mx-auto flex items-center justify-center border border-neutral-200/60 dark:border-neutral-700/60">
             <FileText className="w-6 h-6" />
           </div>
           <div className="space-y-1">
@@ -419,7 +419,7 @@ disabled={isVerifyingPassword}
           </div>
           <Link
             to="/editor"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition-colors"
           >
             <PenTool className="w-4 h-4" />
             <span>Open WriterMD</span>
@@ -453,7 +453,7 @@ disabled={isVerifyingPassword}
             <img 
               src="/logo.png" 
               alt="WriterMD" 
-              className="w-6 h-6 rounded-lg object-contain shadow-xs" 
+              className="w-6 h-6 rounded-sm object-contain shadow-xs" 
             />
             <span className="hidden sm:inline font-bold tracking-tight">WriterMD</span>
           </Link>
@@ -480,7 +480,7 @@ disabled={isVerifyingPassword}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Mobile Edit / Preview Toggle in Edit Mode */}
           {isEditMode && (
-            <div className="inline-flex rounded-lg bg-neutral-200/80 dark:bg-neutral-800 p-0.5 text-xs font-medium shrink-0">
+            <div className="inline-flex rounded-sm bg-neutral-200/80 dark:bg-neutral-800 p-0.5 text-xs font-medium shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileTab('edit')}
@@ -510,7 +510,7 @@ disabled={isVerifyingPassword}
           <button
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg border border-current/15 hover:bg-current/5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="p-1.5 sm:px-2.5 sm:py-1 rounded-sm border border-current/15 hover:bg-current/5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label="Toggle Theme"
           >
@@ -530,7 +530,7 @@ disabled={isVerifyingPassword}
           {/* Copy Markdown */}
           <button
             onClick={handleCopyMarkdown}
-            className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors duration-150 shadow-2xs ${
+            className={`p-1.5 sm:px-2.5 sm:py-1 rounded-sm border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors duration-150 shadow-2xs ${
               isCopied
                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 ring-1 ring-emerald-500/30'
                 : 'border-current/15 hover:bg-current/5 font-medium'
@@ -544,7 +544,7 @@ disabled={isVerifyingPassword}
           {/* Download */}
           <button
             onClick={handleDownload}
-            className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg border border-current/15 hover:bg-current/5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="p-1.5 sm:px-2.5 sm:py-1 rounded-sm border border-current/15 hover:bg-current/5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
             title="Download .md"
           >
             <Download className="w-3.5 h-3.5 opacity-70" />
@@ -564,7 +564,7 @@ disabled={isVerifyingPassword}
             <button
               key={bDoc.id}
               onClick={() => handleSelectBundleDoc(bDoc.id)}
-              className={`px-3 py-1 rounded-lg whitespace-nowrap transition-colors duration-150 cursor-pointer text-xs font-medium ${
+              className={`px-3 py-1 rounded-sm whitespace-nowrap transition-colors duration-150 cursor-pointer text-xs font-medium ${
                 activeBundleDocId === bDoc.id
                   ? 'bg-brand-600 text-white font-bold shadow-2xs'
                   : 'bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
@@ -609,12 +609,12 @@ disabled={isVerifyingPassword}
         /* Minimal Modern Layout for View & Edit */
         <div className="flex-1 flex flex-col max-w-5xl w-full mx-auto p-3 sm:p-6 space-y-3 font-sans">
           {/* Mobile/Desktop Edit Toolbar */}
-          <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200/80 dark:border-neutral-800/80 text-xs">
+          <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200/80 dark:border-neutral-800/80 text-xs">
             <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
               <button
                 type="button"
                 onClick={() => insertFormatting('**', '**')}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
+                className="p-1.5 rounded-sm hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
                 title="Bold"
               >
                 <Bold className="w-3.5 h-3.5" />
@@ -622,7 +622,7 @@ disabled={isVerifyingPassword}
               <button
                 type="button"
                 onClick={() => insertFormatting('*', '*')}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
+                className="p-1.5 rounded-sm hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
                 title="Italic"
               >
                 <Italic className="w-3.5 h-3.5" />
@@ -630,7 +630,7 @@ disabled={isVerifyingPassword}
               <button
                 type="button"
                 onClick={() => insertFormatting('## ')}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
+                className="p-1.5 rounded-sm hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
                 title="Heading"
               >
                 <Heading2 className="w-3.5 h-3.5" />
@@ -638,7 +638,7 @@ disabled={isVerifyingPassword}
               <button
                 type="button"
                 onClick={() => insertFormatting('- ')}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
+                className="p-1.5 rounded-sm hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
                 title="Bullet List"
               >
                 <List className="w-3.5 h-3.5" />
@@ -646,7 +646,7 @@ disabled={isVerifyingPassword}
               <button
                 type="button"
                 onClick={() => insertFormatting('- [ ] ')}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
+                className="p-1.5 rounded-sm hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
                 title="Task Box"
               >
                 <CheckSquare className="w-3.5 h-3.5" />
@@ -654,7 +654,7 @@ disabled={isVerifyingPassword}
               <button
                 type="button"
                 onClick={() => insertFormatting('`', '`')}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
+                className="p-1.5 rounded-sm hover:bg-white dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors"
                 title="Code"
               >
                 <Code className="w-3.5 h-3.5" />
@@ -666,7 +666,7 @@ disabled={isVerifyingPassword}
               <button
                 type="button"
                 onClick={() => setIsDiffModalOpen(true)}
-                className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 text-neutral-700 dark:text-neutral-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 text-neutral-700 dark:text-neutral-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 title="Preview only changed lines"
               >
                 <Layers className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
@@ -677,7 +677,7 @@ disabled={isVerifyingPassword}
                 type="button"
                 disabled={isSubmittingEdit || editableContent === originalContent}
                 onClick={handleSubmitEdits}
-                className="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors duration-150 active:translate-y-[1px]"
+                className="px-3.5 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors duration-150 active:translate-y-[1px]"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{isSubmittingEdit ? 'Submitting...' : 'Submit Changes'}</span>
@@ -689,7 +689,7 @@ disabled={isVerifyingPassword}
           <div className="flex-1 flex flex-col md:flex-row gap-4 min-h-[60vh]">
             {/* Editor Canvas (Visible when edit tab is selected or desktop) */}
             <div
-              className={`flex-1 flex flex-col rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs ${
+              className={`flex-1 flex flex-col rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs ${
                 mobileTab === 'edit' ? 'flex' : 'hidden md:flex'
               }`}
             >
@@ -708,7 +708,7 @@ disabled={isVerifyingPassword}
 
             {/* Live Markdown Preview (Visible when preview tab is selected or desktop) */}
             <div
-              className={`flex-1 flex flex-col rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs ${
+              className={`flex-1 flex flex-col rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs ${
                 mobileTab === 'preview' ? 'flex' : 'hidden md:flex'
               }`}
             >
@@ -768,7 +768,7 @@ disabled={isVerifyingPassword}
       {isDiffModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm font-sans">
           <div
-            className="relative w-full max-w-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+            className="relative w-full max-w-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-3 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
@@ -778,7 +778,7 @@ disabled={isVerifyingPassword}
               </h3>
               <button
                 onClick={() => setIsDiffModalOpen(false)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                className="p-1 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -799,7 +799,7 @@ disabled={isVerifyingPassword}
               </span>
               <button
                 onClick={() => setIsDiffModalOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold"
+                className="px-4 py-1.5 rounded-sm bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold"
               >
                 Close Preview
               </button>

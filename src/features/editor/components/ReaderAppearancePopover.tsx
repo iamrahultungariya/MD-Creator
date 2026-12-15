@@ -115,7 +115,7 @@ export const ReaderAppearancePopover: React.FC<ReaderAppearancePopoverProps> = (
   return (
     <div
       ref={popoverRef}
-      className="absolute top-14 right-2 sm:right-6 w-80 max-w-[calc(100vw-1rem)] rounded-xl bg-white dark:bg-[#1a1b20] border border-neutral-200 dark:border-neutral-800 shadow-2xl p-4 z-50 text-neutral-900 dark:text-neutral-100 font-sans select-none animate-in fade-in duration-100 will-change-transform"
+      className="absolute top-14 right-2 sm:right-6 w-80 max-w-[calc(100vw-1rem)] rounded-md bg-white dark:bg-[#1a1b20] border border-neutral-200 dark:border-neutral-800 shadow-2xl p-4 z-50 text-neutral-900 dark:text-neutral-100 font-sans select-none animate-in fade-in duration-100 will-change-transform"
     >
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100 dark:border-neutral-800/80">
         <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export const ReaderAppearancePopover: React.FC<ReaderAppearancePopoverProps> = (
                 <button
                   key={t.id}
                   onClick={() => setTheme(t.id)}
-                  className={`p-2.5 rounded-lg border flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${t.bg} ${t.border} ${t.text} ${
+                  className={`p-2.5 rounded-sm border flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${t.bg} ${t.border} ${t.text} ${
                     isSelected ? 'ring-2 ring-brand-500 dark:ring-brand-400 shadow-xs font-bold' : 'opacity-85 hover:opacity-100 hover:scale-[1.02]'
                   }`}
                 >
@@ -163,7 +163,7 @@ export const ReaderAppearancePopover: React.FC<ReaderAppearancePopoverProps> = (
           <label className="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 mb-2 font-sans">
             Typography Style
           </label>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-700/60 font-sans">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-sm bg-neutral-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-700/60 font-sans">
             {FONT_FAMILIES.map((f) => {
               const isSelected = fontFamily === f.id;
               return (
@@ -195,7 +195,7 @@ export const ReaderAppearancePopover: React.FC<ReaderAppearancePopoverProps> = (
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-700/60">
+          <div className="flex items-center justify-between gap-2 p-1.5 rounded-sm bg-neutral-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-700/60">
             <button
               onClick={() => handleStepFontSize(-1)}
               disabled={fontSize === 'sm'}
@@ -242,7 +242,7 @@ export const ReaderAppearancePopover: React.FC<ReaderAppearancePopoverProps> = (
               {COLUMN_WIDTHS.find((w) => w.id === columnWidth)?.desc}
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-700/60 text-xs font-sans">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-sm bg-neutral-100 dark:bg-neutral-800/70 border border-neutral-200/60 dark:border-neutral-700/60 text-xs font-sans">
             {COLUMN_WIDTHS.map((w) => {
               const isSelected = columnWidth === w.id;
               return (

@@ -7,7 +7,11 @@ import {
   AlignRight, 
   Copy, 
   Check,
-  Edit3
+  Edit3,
+  ArrowUp,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
 import { 
   ParsedTable, 
@@ -17,6 +21,8 @@ import {
   removeColumnFromTable, 
   updateTableCell, 
   cycleColumnAlignment,
+  moveRowInTable,
+  moveColumnInTable,
   serializeMarkdownTable
 } from '../../utils/markdownTable';
 import { replaceRichIconsInReactNode } from '../../utils/richIcons';
@@ -291,7 +297,7 @@ export const InteractiveTableOverlay: React.FC<InteractiveTableOverlayProps> = (
       )}
 
       {/* Rendered Table Canvas */}
-      <div className="overflow-x-auto rounded-xl border border-current/20 shadow-2xs max-w-full">
+      <div className="overflow-x-auto rounded-md border border-current/20 shadow-2xs max-w-full">
         <table className="min-w-full w-max text-left text-xs divide-y divide-current/15">
           {/* Table Header */}
           <thead className="bg-current/[0.04] text-inherit font-semibold uppercase tracking-wider text-[10px]">
@@ -324,24 +330,54 @@ export const InteractiveTableOverlay: React.FC<InteractiveTableOverlayProps> = (
                           {renderCellContent(header)}
                         </span>
                         {isEditable && onTableChange && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                              handleCycleAlign(cIdx);
-                            }}
-                            className="opacity-0 group-hover/th:opacity-80 hover:opacity-100 text-neutral-400 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded cursor-pointer shrink-0"
-                            title={`Alignment: ${align} (click to cycle)`}
-                          >
-                            {align === 'center' ? (
-                              <AlignCenter className="w-3 h-3" />
-                            ) : align === 'right' ? (
-                              <AlignRight className="w-3 h-3" />
-                            ) : (
-                              <AlignLeft className="w-3 h-3" />
+                          <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover/th:opacity-90 transition-opacity">
+                            {cIdx > 0 && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                  onTableChange(moveColumnInTable(table, cIdx, 'left'));
+                                }}
+                                className="text-neutral-400 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded-sm cursor-pointer"
+                                title="Move column left"
+                              >
+                                <ArrowLeft className="w-3 h-3" />
+                              </button>
                             )}
-                          </button>
+                            {cIdx < table.headers.length - 1 && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                  onTableChange(moveColumnInTable(table, cIdx, 'right'));
+                                }}
+                                className="text-neutral-400 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded-sm cursor-pointer"
+                                title="Move column right"
+                              >
+                                <ArrowRight className="w-3 h-3" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                handleCycleAlign(cIdx);
+                              }}
+                              className="text-neutral-400 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded-sm cursor-pointer"
+                              title={`Alignment: ${align} (click to cycle)`}
+                            >
+                              {align === 'center' ? (
+                                <AlignCenter className="w-3 h-3" />
+                              ) : align === 'right' ? (
+                                <AlignRight className="w-3 h-3" />
+                              ) : (
+                                <AlignLeft className="w-3 h-3" />
+                              )}
+                            </button>
+                          </div>
                         )}
                       </div>
                     )}
@@ -354,7 +390,7 @@ export const InteractiveTableOverlay: React.FC<InteractiveTableOverlayProps> = (
           {/* Table Body */}
           <tbody className="divide-y divide-current/10">
             {table.rows.map((row, rIdx) => (
-              <tr key={`tr_${rIdx}`} className="hover:bg-current/[0.02] transition-colors">
+              <tr key={`tr_${rIdx}`} className="group/tr hover:bg-current/[0.02] transition-colors">
                 {row.map((cell, cIdx) => {
                   const isEditing = editingCell?.r === rIdx && editingCell?.c === cIdx;
                   const align = table.alignments[cIdx] || 'none';
@@ -379,7 +415,35 @@ export const InteractiveTableOverlay: React.FC<InteractiveTableOverlayProps> = (
                         <div className={`flex items-center gap-1.5 min-h-[1.5rem] ${align === 'center' ? 'justify-center text-center' : align === 'right' ? 'justify-end text-right' : 'justify-between text-left'}`}>
                           <span>{cell ? renderCellContent(cell) : <span className="opacity-30 italic text-[11px]">&lt;empty&gt;</span>}</span>
                           {isEditable && onTableChange && (
-                            <Edit3 className="w-2.5 h-2.5 opacity-0 group-hover/td:opacity-40 text-neutral-400 shrink-0" />
+                            <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover/tr:opacity-80 transition-opacity">
+                              {cIdx === row.length - 1 && rIdx > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onTableChange(moveRowInTable(table, rIdx, 'up'));
+                                  }}
+                                  className="text-neutral-400 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded-sm cursor-pointer"
+                                  title="Move row up"
+                                >
+                                  <ArrowUp className="w-2.5 h-2.5" />
+                                </button>
+                              )}
+                              {cIdx === row.length - 1 && rIdx < table.rows.length - 1 && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onTableChange(moveRowInTable(table, rIdx, 'down'));
+                                  }}
+                                  className="text-neutral-400 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded-sm cursor-pointer"
+                                  title="Move row down"
+                                >
+                                  <ArrowDown className="w-2.5 h-2.5" />
+                                </button>
+                              )}
+                              <Edit3 className="w-2.5 h-2.5 opacity-40 text-neutral-400" />
+                            </div>
                           )}
                         </div>
                       )}

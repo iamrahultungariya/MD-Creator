@@ -95,7 +95,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-sm select-none font-sans animate-in fade-in duration-150">
       <div 
-        className="relative w-full max-w-4xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] dark:shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[85vh] text-neutral-900 dark:text-neutral-100 font-sans"
+        className="relative w-full max-w-4xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-md shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] dark:shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[85vh] text-neutral-900 dark:text-neutral-100 font-sans"
         role="dialog"
         aria-modal="true"
         aria-label="Revision History"
@@ -131,7 +131,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
             <button
               onClick={handleTakeSnapshot}
               disabled={isCreating}
-              className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+              className="px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
               title="Save a manual checkpoint immediately"
             >
               <Plus className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
@@ -139,7 +139,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
             </button>
             <button 
               onClick={onClose}
-              className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="p-1 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -173,7 +173,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
                   <button
                     key={rev.id || idx}
                     onClick={() => setSelectedRevision(rev)}
-                    className={`w-full text-left p-3 rounded-xl border transition-colors duration-150 cursor-pointer flex flex-col gap-1.5 ${
+                    className={`w-full text-left p-3 rounded-md border transition-colors duration-150 cursor-pointer flex flex-col gap-1.5 ${
                       isSelected
                         ? 'bg-white dark:bg-[#1e1b29] border-brand-500 shadow-xs ring-1 ring-brand-500/30'
                         : 'bg-white/60 dark:bg-neutral-900/60 border-neutral-200/80 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -222,7 +222,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
                 <div className="px-5 py-2.5 border-b border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between bg-neutral-50/40 dark:bg-neutral-800 text-xs shrink-0">
                   <div className="flex items-center gap-3">
                     {/* View Switcher: Diff vs Raw */}
-                    <div className="inline-flex rounded-lg bg-neutral-200/80 dark:bg-neutral-800 p-0.5 text-xs font-medium">
+                    <div className="inline-flex rounded-sm bg-neutral-200/80 dark:bg-neutral-800 p-0.5 text-xs font-medium">
                       <button
                         type="button"
                         onClick={() => setViewType('diff')}
@@ -255,7 +255,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
 
                   <button
                     onClick={() => handleRestore(selectedRevision)}
-                    className="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99]"
+                    className="px-3 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.99]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Revert to this Version</span>
@@ -296,7 +296,7 @@ export const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-3 py-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer text-xs"
+            className="px-3 py-1 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer text-xs"
           >
             Close
           </button>

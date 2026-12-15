@@ -91,7 +91,7 @@ export const DocumentSwitcherModal: React.FC<DocumentSwitcherModalProps> = ({
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-xs animate-in fade-in duration-150 font-sans" onClick={onClose}>
         <div 
-          className="w-full max-w-xl bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col max-h-[80vh] font-sans"
+          className="w-full max-w-xl bg-white dark:bg-neutral-900 rounded-md border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col max-h-[80vh] font-sans"
           onClick={(e) => e.stopPropagation()}
         >
         {/* Search Header */}
@@ -111,7 +111,7 @@ export const DocumentSwitcherModal: React.FC<DocumentSwitcherModalProps> = ({
           />
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-1 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -171,14 +171,14 @@ export const DocumentSwitcherModal: React.FC<DocumentSwitcherModalProps> = ({
                   key={doc.id}
                   onClick={() => handleSelectDoc(doc.id)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full text-left p-2.5 rounded-lg flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${
+                  className={`w-full text-left p-2.5 rounded-sm flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${
                     isSelected
                       ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white'
                       : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-3">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    <div className={`w-8 h-8 rounded-sm flex items-center justify-center shrink-0 ${
                       isCurrent ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400' : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400'
                     }`}>
                       <FileText className="w-4 h-4" />

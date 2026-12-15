@@ -66,7 +66,7 @@ const QuestionRow: React.FC<QuestionRowProps> = ({
                 key={opt}
                 type="button"
                 onClick={() => onSelect(isSelected ? '' : opt)}
-                className={`text-xs px-2.5 py-1 rounded-lg border transition-colors cursor-pointer font-medium ${
+                className={`text-xs px-2.5 py-1 rounded-sm border transition-colors cursor-pointer font-medium ${
                   isSelected
                     ? 'border-[#8257F5] bg-[#8257F5] text-white'
                     : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
@@ -190,7 +190,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="feedback-modal-title"
-          className="relative w-full max-w-lg bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-[var(--text)] font-sans animate-in zoom-in-95 duration-150"
+          className="relative w-full max-w-lg bg-[var(--surface)] border border-[var(--border)] rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh] text-[var(--text)] font-sans animate-in zoom-in-95 duration-150"
         >
           {/* Editorial Header */}
           <div className="px-5 py-4 border-b border-[var(--border)] flex items-start justify-between gap-4 shrink-0">
@@ -209,7 +209,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -222,7 +222,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
               <label className="text-xs font-semibold text-[var(--text)] block mb-2">
                 How has your writing experience been?
               </label>
-              <div className="grid grid-cols-5 gap-1 p-1 rounded-lg bg-[var(--elevated)] border border-[var(--border)]">
+              <div className="grid grid-cols-5 gap-1 p-1 rounded-sm bg-[var(--elevated)] border border-[var(--border)]">
                 {RATING_OPTIONS.map((item) => {
                   const isSelected = experience === item.key;
                   return (
@@ -297,7 +297,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
 
             {/* Section 3: Email / Identity */}
             {user ? (
-              <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--elevated)] border border-[var(--border)] text-xs">
+              <div className="flex items-center justify-between px-3 py-2 rounded-sm bg-[var(--elevated)] border border-[var(--border)] text-xs">
                 <span className="text-[var(--muted)]">Replying as</span>
                 <span className="font-mono text-[11px] text-[var(--text)] truncate max-w-[240px]">
                   {user.email}
@@ -317,7 +317,7 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--elevated)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#8257F5]/30 focus:border-[#8257F5] transition-colors"
+                  className="w-full text-xs px-3 py-2 rounded-sm border border-[var(--border)] bg-[var(--elevated)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#8257F5]/30 focus:border-[#8257F5] transition-colors"
                   required
                 />
               </div>
@@ -343,12 +343,12 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
                 value={freeText}
                 onChange={(e) => setFreeText(e.target.value)}
                 placeholder="Share anything else on your mind..."
-                className="w-full text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--elevated)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#8257F5]/30 focus:border-[#8257F5] focus:bg-[var(--surface)] transition-colors resize-none"
+                className="w-full text-xs p-3 rounded-sm border border-[var(--border)] bg-[var(--elevated)] text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#8257F5]/30 focus:border-[#8257F5] focus:bg-[var(--surface)] transition-colors resize-none"
               />
             </div>
 
             {errorMessage && (
-              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs">
+              <div className="p-2.5 rounded-sm bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs">
                 {errorMessage}
               </div>
             )}
@@ -358,14 +358,14 @@ export const FeedbackPromptModal: React.FC<FeedbackPromptModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--elevated)] text-[var(--text-secondary)] transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-medium rounded-sm border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--elevated)] text-[var(--text-secondary)] transition-colors cursor-pointer"
               >
                 Maybe Later
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[#8257F5] hover:bg-[#6D3FE0] text-white transition-colors cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 text-xs font-semibold rounded-sm bg-[#8257F5] hover:bg-[#6D3FE0] text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? 'Sending...' : 'Submit Feedback'}
               </button>

@@ -188,12 +188,12 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="relative w-full max-w-xl bg-white dark:bg-neutral-900 rounded-xl shadow-2xl border border-neutral-200/90 dark:border-neutral-800 overflow-hidden z-10 flex flex-col max-h-[90vh] font-sans"
+            className="relative w-full max-w-xl bg-white dark:bg-neutral-900 rounded-md shadow-2xl border border-neutral-200/90 dark:border-neutral-800 overflow-hidden z-10 flex flex-col max-h-[90vh] font-sans"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100 dark:border-neutral-800 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center shadow-2xs border border-brand-500/20">
+                <div className="w-8 h-8 rounded-sm bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center shadow-2xs border border-brand-500/20">
                   <ImageIcon className="w-4 h-4" />
                 </div>
                 <div>
@@ -208,7 +208,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
 
               <button
                 onClick={onClose}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-sm flex items-center justify-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -265,7 +265,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                       onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
                       onDragLeave={() => setIsDragOver(false)}
                       onDrop={handleDrop}
-                      className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors duration-150 ${
+                      className={`border-2 border-dashed rounded-md p-8 text-center cursor-pointer transition-colors duration-150 ${
                         isDragOver
                           ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/20'
                           : 'border-neutral-300 dark:border-neutral-700 hover:border-brand-400 dark:hover:border-brand-500 hover:bg-neutral-50/60 dark:hover:bg-neutral-800/30'
@@ -283,7 +283,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center space-y-2 py-2">
-                          <div className="w-11 h-11 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-500 mb-1 border border-neutral-200/80 dark:border-neutral-700">
+                          <div className="w-11 h-11 rounded-sm bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-500 mb-1 border border-neutral-200/80 dark:border-neutral-700">
                             <UploadCloud className="w-5 h-5" />
                           </div>
                           <p className="font-bold text-neutral-900 dark:text-white text-sm">
@@ -297,12 +297,12 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                     </div>
                   ) : (
                     /* Compression & Preview Result Card */
-                    <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/40 p-4 space-y-3">
+                    <div className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/40 p-4 space-y-3">
                       <div className="flex items-start gap-4">
                         <img
                           src={compressionResult.dataUrl}
                           alt="Preview"
-                          className="w-20 h-20 object-cover rounded-lg border border-neutral-200 dark:border-neutral-700 shrink-0 bg-white"
+                          className="w-20 h-20 object-cover rounded-sm border border-neutral-200 dark:border-neutral-700 shrink-0 bg-white"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
@@ -365,7 +365,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                           setIsUrlValid(null);
                         }}
                         onBlur={handleUrlBlur}
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                        className="w-full px-3.5 py-2.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                       />
                       {isValidatingUrl && (
                         <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -377,7 +377,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
 
                   {/* URL Live Preview Card */}
                   {imageUrl.trim() && isUrlValid === true && (
-                    <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 p-2.5 flex items-center gap-3 bg-neutral-50 dark:bg-neutral-800/50">
+                    <div className="rounded-sm border border-neutral-200 dark:border-neutral-800 p-2.5 flex items-center gap-3 bg-neutral-50 dark:bg-neutral-800/50">
                       <img
                         src={imageUrl}
                         alt="Test preview"
@@ -414,7 +414,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                     placeholder="Brief description of the image"
                     value={altText}
                     onChange={(e) => setAltText(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full px-3.5 py-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
 
@@ -427,7 +427,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                     placeholder="Figure 1. Architecture diagram"
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full px-3.5 py-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -443,7 +443,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-sm text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -451,7 +451,7 @@ export const ImageEmbedModal: React.FC<ImageEmbedModalProps> = ({
                   type="button"
                   onClick={handleInsert}
                   disabled={!canInsert}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors duration-150 flex items-center gap-1.5 shadow-2xs ${
+                  className={`px-4 py-1.5 rounded-sm text-xs font-bold transition-colors duration-150 flex items-center gap-1.5 shadow-2xs ${
                     canInsert
                       ? 'bg-brand-600 hover:bg-brand-700 text-white cursor-pointer'
                       : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-400 cursor-not-allowed'

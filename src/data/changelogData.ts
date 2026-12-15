@@ -21,384 +21,334 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.2.0',
+    versionLabel: 'v3.2.0',
+    date: 'December 2026',
+    title: 'AST Word (.docx) Export, Auto-Sync Trash & Frontmatter Redesign',
+    summary:
+      'v3.2.0 adds AST-based Word (.docx) export with OMML math equations, smart .txt/.md file import with drag-and-drop, automatic trash synchronization, and a redesigned frontmatter inspector.',
+    tag: 'Latest',
+    items: [
+      {
+        type: 'added',
+        title: 'AST-Based Word (.docx) Export & OMML Math',
+        description:
+          'Added a full AST-to-DOCX exporter supporting headings, lists, tables, code blocks, callouts, and native Office Math (OMML) equations.',
+        badge: 'Export',
+      },
+      {
+        type: 'added',
+        title: 'Smart .txt / .md Import & Drag-and-Drop',
+        description:
+          'Added drag-and-drop document import with an AI formatting prompt option for plain text and markdown files.',
+        badge: 'Vault',
+      },
+      {
+        type: 'changed',
+        title: 'Auto-Sync Trash & 3-State Save Indicator',
+        description:
+          'Soft-deleted documents in Recycle Bin sync across devices automatically, and the editor header displays a 3-state save indicator (cloud synced, saved locally, or unsaved).',
+      },
+      {
+        type: 'changed',
+        title: 'Frontmatter Redesign & Timestamp Preservation',
+        description:
+          'Redesigned the YAML frontmatter panel and fixed markdown emoji parsing so timestamps like 0:08: are preserved without false shortcode matches.',
+      },
+    ],
+  },
+  {
     version: '3.1.6',
     versionLabel: 'v3.1.6',
-    date: 'December 8, 2026',
-    title: 'Centered Editor Mode Switcher, Compact Header & Mobile Bar Polish',
+    date: 'December 2026',
+    title: 'Centered Editor Mode Switcher & Mobile Navigation Polish',
     summary:
-      'v3.1.6 refines the editor header with uniform button sizing, a truly centered workspace mode switcher, a compact save status indicator, and cleaner mobile navigation routing.',
-    tag: 'Latest',
-    metrics: [
-      { label: 'Header Controls', value: 'Uniform 32px' },
-      { label: 'Mode Switcher', value: 'True Center Grid' },
-      { label: 'Save Indicator', value: 'Compact Status' },
-    ],
+      'Refines the editor header layout with uniform 32px controls, a centered workspace mode switcher, and cleaner mobile bottom navigation routing.',
+    tag: 'Stable',
     items: [
       {
         type: 'changed',
-        title: 'Centered Mode Switcher & Uniform Editor Header Buttons',
+        title: 'Centered Mode Switcher & Uniform Header Controls',
         description:
-          'Switched the editor navbar to a 3-column grid so the Split/Write/Read/Present mode selector stays mathematically centered across all screen sizes, with all header buttons standardized to 32px height.',
+          'Updated the editor header to a 3-column grid so the Split, Write, Read, and Present switcher stays centered across screen sizes with uniform 32px button heights.',
         badge: 'Editor UI',
       },
       {
-        type: 'changed',
-        title: 'Compact Save Status Indicator',
-        description:
-          'Replaced the verbose Local Saved / Cloud Synced pill with a compact status indicator that saves horizontal space on mobile and desktop.',
-      },
-      {
         type: 'fixed',
-        title: 'Mobile Bottom Nav Routing & Editor Slash Trigger',
+        title: 'Mobile Bottom Nav & Slash Trigger Alignment',
         description:
-          'Kept the mobile bottom navigation visible on Documents Vault while hiding it on Editor routes, aligned the mobile editor "/" slash trigger button to match adjacent toolbar controls, and removed the redundant Studio button from navigation.',
-        badge: 'Hotfix',
+          'Kept mobile bottom navigation visible on Documents Vault while hiding it on Editor routes, aligned the mobile slash trigger button, and removed the redundant Studio link.',
       },
     ],
   },
   {
     version: '3.1.5',
     versionLabel: 'v3.1.5',
-    date: 'December 8, 2026',
-    title: 'Mobile Bottom Navigation, Skill Blueprint & Vault Refinements',
+    date: 'November 2026',
+    title: 'Mobile Bottom Navigation, Skill Template & Vault Fixes',
     summary:
-      'v3.1.5 introduces a fixed mobile bottom navigation bar with a More drawer, adds the Agent Skill Blueprint template, eliminates dark-to-light theme switching lag, and tightens Documents Vault mobile usability.',
+      'Adds dedicated mobile bottom navigation, a new skill document template, and local vault reliability fixes.',
     tag: 'Stable',
-    metrics: [
-      { label: 'Mobile Nav', value: 'Bottom Bar + Drawer' },
-      { label: 'Theme Switch', value: 'Zero-Lag 200ms' },
-      { label: 'New Template', value: 'SKILL.md Base' },
-    ],
     items: [
       {
         type: 'added',
-        title: 'Mobile Bottom Navigation & More Drawer',
+        title: 'Mobile Bottom Navigation & Skill Template',
         description:
-          'Added a viewport-anchored mobile bottom navigation bar with quick access to Home, Documents, Pricing, and a More bottom sheet for remaining links and command search.',
-        badge: 'Navigation',
+          'Added a mobile bottom navigation bar for quick switching and introduced a structured Skill template in the templates gallery.',
+        badge: 'Mobile',
       },
       {
-        type: 'added',
-        title: 'Agent Skill Blueprint (SKILL.md) Template',
+        type: 'fixed',
+        title: 'Local Vault Sync & UI Refinements',
         description:
-          'Added a dedicated Skill template category and starter blueprint with YAML frontmatter, trigger conditions, execution steps, and verification checklists.',
-        badge: 'Templates',
-      },
-      {
-        type: 'performance',
-        title: 'Instant Dark-to-Light Theme Switching',
-        description:
-          'Disabled competing CSS color transitions during active theme swaps and streamlined the radial view transition to eliminate dark-to-light frame drops.',
-      },
-      {
-        type: 'changed',
-        title: 'Documents Vault Grouping, Mobile Pagination & Typography Polish',
-        description:
-          'Locked mobile Documents Vault pagination to 6 notes per page, hid the desktop per-page selector on mobile, grouped Select/Import/Tools controls, fixed Tools menu alignment, standardized profile trigger height, modernized active nav indicators, and refined global typography.',
+          'Resolved edge cases in local IndexedDB vault synchronization and refined spacing across document cards.',
       },
     ],
   },
   {
     version: '3.1.0',
     versionLabel: 'v3.1.0',
-    date: 'December 7, 2026',
-    title: 'Resilient PWA Architecture, Three-Layer Local Vault & Hybrid Offline Sync',
+    date: 'November 2026',
+    title: 'Image Studio, PWA Offline Hardening & Feedback Hub',
     summary:
-      'v3.1.0 hardens WriterMD as a local-first progressive web app with cache-busting deployment safety, network-aware offline export warming, a three-layer data protection vault, and queued cloud synchronization.',
+      'Introduces Image Studio, hardens PWA offline caching and update reloads, and adds the in-app feedback prompt.',
     tag: 'Stable',
-    metrics: [
-      { label: 'Data Protection', value: '3-Layer Vault' },
-      { label: 'Offline Readiness', value: 'PDF / DOCX / Mermaid / KaTeX' },
-      { label: 'Sync Recovery', value: 'Auto-Drain Queue' },
-    ],
     items: [
       {
         type: 'added',
-        title: 'Three-Layer Zero-Data-Loss Vault',
+        title: 'Image Studio & In-App Feedback Hub',
         description:
-          'Combines Browser Persistent Storage Shield, debounced Local Disk Auto-Mirroring to real .md files via the File System Access API, and full portable JSON vault backup and restore including embedded images.',
-        badge: 'Storage',
+          'Added local image management tools, a streamlined feedback prompt modal, and a decluttered navigation bar.',
+        badge: 'Studio',
       },
       {
         type: 'performance',
-        title: 'Network-Aware Offline Export & Diagram Pack',
+        title: 'PWA Offline Cache & Reliable App Update Reload',
         description:
-          'Warms KaTeX, Mermaid, jsPDF, and DOCX modules during browser idle time only on fast, non-Data-Saver connections, plus a manual Offline Pack control in Storage Preferences.',
-      },
-      {
-        type: 'added',
-        title: 'Persistent Offline Sync Queue & Graceful AI State',
-        description:
-          'Offline document edits coalesce in an IndexedDB sync_queue and automatically push to Supabase upon reconnect, while Mimo displays a clear offline status banner without failing requests.',
-      },
-      {
-        type: 'fixed',
-        title: 'Cache Hardening & Self-Healing Preload Recovery',
-        description:
-          'Adds strict no-cache headers for entrypoints, immutable asset caching, Workbox outdated cache cleanup, and automatic stale-cache purging on Vite preload errors.',
+          'Hardened service worker precaching, offline warmup, and reload handling so app updates apply cleanly without stale banners.',
+        badge: 'PWA',
       },
     ],
   },
   {
     version: '3.0.0',
     versionLabel: 'v3.0.0',
-    date: 'December 5, 2026',
-    title: 'WriterMD 3.0 — Unified Brand, Cleaner Workspace & Refined Controls',
+    date: 'October 2026',
+    title: 'WriterMD Rebrand, Mimo 2.0 & Apple iOS Emoji Engine',
     summary:
-      'Welcome to WriterMD v3.0.0. This major release unifies the WriterMD name across your entire writing space, introduces a calmer and more consistent interface, and refines how you organize, rename, and manage your notes.',
-    tag: 'Stable',
-    metrics: [
-      { label: 'Brand Identity', value: 'WriterMD' },
-      { label: 'Interface Polish', value: 'Unified Controls' },
-      { label: 'Release', value: 'v3.0.0' },
-    ],
+      'Major milestone unifying the brand to WriterMD, launching Mimo 2.0 with interactive cards, and adding pagination, Apple iOS emoji rendering, and SEO/prerender updates.',
+    tag: 'Major',
     items: [
       {
-        type: 'changed',
-        title: 'Unified WriterMD Identity & Starter Guides',
+        type: 'added',
+        title: 'Mimo 2.0 Companion & Interactive Cards',
         description:
-          'Every page, export, help article, and starter document—including Welcome to WriterMD and the User Guide & Quick Reference—now shares the unified WriterMD name.',
+          'Introduced Mimo 2.0 with document-aware context, clarification cards, diff preview cards, slash commands, and /compact history compaction.',
+        badge: 'Mimo',
+      },
+      {
+        type: 'added',
+        title: 'Apple iOS Emoji Engine & Document Pagination',
+        description:
+          'Added native-style emoji rendering, document list pagination, and static prerendering for core marketing and documentation routes.',
       },
       {
         type: 'changed',
-        title: 'Refreshed Home Page & Interactive Preview',
+        title: 'Unified Brand Identity to WriterMD',
         description:
-          'Clearer, jargon-free messaging across the landing page, an interactive workspace preview with matching checklist items, and a dedicated section to report issues or share your review.',
-      },
-      {
-        type: 'changed',
-        title: 'Cleaner Documents Library & Rename Dialog',
-        description:
-          'Renaming a note now opens a spacious, dedicated dialog instead of a cramped inline box. Tag filters are streamlined to three primary pills with an overflow menu, and the multi-select action bar stays cleanly above the footer.',
-      },
-      {
-        type: 'changed',
-        title: 'Minimal Storage Overview & Cleaner Editor Workspace',
-        description:
-          'Redesigned the local storage summary into a calm, distraction-free view, removed unused editor clutter, and simplified assistant model choices.',
-      },
-      {
-        type: 'changed',
-        title: 'Consistent Buttons & Monochrome Navigation',
-        description:
-          'Standardized button heights and rounded corners across the navigation bar, documents library, dialogs, and editor, paired with a taller navigation bar and monochrome theme and install controls.',
-      },
-      {
-        type: 'performance',
-        title: 'Faster Initial Page Loading',
-        description:
-          'Pages now load noticeably faster on first visit with cleaner page titles and descriptions.',
+          'Updated branding, Open Graph metadata, llms.txt, and structured JSON-LD schemas across the application.',
       },
     ],
   },
   {
-    version: '2.3.0',
-    versionLabel: 'v2.3.0',
-    date: 'November 11, 2026',
-    title: 'Gemini 3.x AI Companion, Modular Intent Architecture & Modern Studio Launch',
+    version: '2.6.0',
+    versionLabel: 'v2.6.0',
+    date: 'September 2026',
+    title: 'Live Mermaid Diagrams, Callout Alerts & Local Snapshots',
     summary:
-      'Official v2.3.0 release featuring modular intent micro-prompts for Mimo AI, 65% token drop on conceptual queries, thinking token budget clamping, transparent pricing tiers, and a refined developer-first landing experience.',
+      'Adds debounced Mermaid diagram rendering, distinct GitHub-style alert colors, accordion blocks, and local revision snapshots.',
     tag: 'Stable',
-    metrics: [
-      { label: 'Token Reduction', value: 'Up to 80%' },
-      { label: 'Supported AI Family', value: 'Gemini 3.x Only' },
-      { label: 'Local Cold Boot', value: '<80ms' },
-    ],
     items: [
       {
-        type: 'performance',
-        title: 'Modular Mimo Intent Engine',
+        type: 'added',
+        title: 'Live Mermaid Diagrams & Distinct Callout Alerts',
         description:
-          'Mimo replaces monolithic prompts with specialized micro-prompts per intent. General conceptual questions no longer ingest active document lines, saving thousands of tokens per conversation.',
+          'Added debounced Mermaid diagram previews and distinct styling for Note, Tip, Important, Warning, and Caution callouts.',
+        badge: 'Markdown',
       },
       {
         type: 'added',
-        title: 'Dynamic Thinking Token Budget Clamping',
+        title: 'Local Revision Snapshots',
         description:
-          'Direct edits, grammar checks, and translations now execute with 0 thinking token burn for instant streaming, while complex research synthesis accesses full deep reasoning.',
-      },
-      {
-        type: 'added',
-        title: 'Studio Pricing & Transparent Tier Architecture',
-        description:
-          'Clear 3-tier structure: Free (100% Local-First with Gemini 3.x BYOK), Pro ($8/mo or $49 Lifetime Early-Bird), and Team workspaces.',
-      },
-      {
-        type: 'changed',
-        title: 'Streamlined Codebase & Bundle Diet',
-        description:
-          'Pruned intrusive feedback popups and heavy WebGL runtimes in favor of responsive 60fps 2D animated mascot states and lightweight local persistence.',
+          'Added local IndexedDB revision history so writers can inspect and restore previous document states offline.',
       },
     ],
   },
   {
-    version: '2.2.2',
-    versionLabel: 'v2.2.2',
-    date: 'November 11, 2026',
-    title: 'Document Privacy Protection, Reliable Exports & Writing Polish',
+    version: '2.5.0',
+    versionLabel: 'v2.5.0',
+    date: 'August 2026',
+    title: 'Outline Navigator, Global Confirm & Cloud Sync',
     summary:
-      'This update secures public document sharing, keeps math equations clean alongside everyday prices, ensures Word exports include all images without cutoffs, and keeps your editor place intact during background sync.',
+      'Introduces the document outline navigator, global confirmation dialogs, and multi-device cloud synchronization.',
     tag: 'Stable',
     items: [
       {
-        type: 'fixed',
-        title: 'Protected Public Document Sharing',
+        type: 'added',
+        title: 'Outline Navigator & Global Confirm Dialog',
         description:
-          'Password-protected shared links now remain strictly locked until the correct password is entered. Shared notes also preserve an automatic version backup before any collaborator submits edits.',
+          'Added a heading outline sidebar for navigating long documents and a unified confirmation dialog for destructive actions.',
+        badge: 'Workspace',
       },
       {
-        type: 'fixed',
-        title: 'Accurate Math & Formula Typesetting',
+        type: 'added',
+        title: 'Cloud Sync & Batch Document Actions',
         description:
-          'Everyday prices and currency values like $20 and $50 are no longer confused with math formulas. Mathematical equations and AI text changes preserve display symbols and formatting cleanly.',
-      },
-      {
-        type: 'fixed',
-        title: 'Complete Microsoft Word (.docx) Exports',
-        description:
-          'Exported Word documents now include embedded photos and illustrations, and longer documents with code blocks or divider lines will no longer get cut off.',
-      },
-      {
-        type: 'fixed',
-        title: 'Editor Cursor & Scroll Retention',
-        description:
-          'When updates sync from your other devices or tabs in the background, your cursor and scroll position remain right where you are reading or typing.',
-      },
-      {
-        type: 'fixed',
-        title: 'Task Checkbox Accuracy',
-        description:
-          'Clicking interactive checkboxes in the preview window toggles the exact checklist item clicked, even when code examples or snippets are present in your note.',
-      },
-      {
-        type: 'fixed',
-        title: 'Lighter Device Storage for Version History',
-        description:
-          'Saved revision history now stores compact changes rather than duplicating the entire text on every edit, keeping your note history complete while saving local disk space.',
-      },
-      {
-        type: 'fixed',
-        title: 'Presentation Mode Keyboard Navigation',
-        description:
-          'Pressing Escape during a slideshow now dismisses open notes or shortcuts first before leaving fullscreen or exiting the presentation.',
+          'Added Supabase cloud synchronization, bulk document selection, and multi-document export/delete actions.',
       },
     ],
   },
   {
-    version: '2.2.1',
-    versionLabel: 'v2.2.1',
-    date: 'November 11, 2026',
-    title: 'Instant Multi-Device Sync, Realtime Conflict Guard & Sub-3s App Update Detection',
+    version: '2.1.0',
+    versionLabel: 'v2.1.0',
+    date: 'July 2026',
+    title: 'Mimo Context Engine, BYOK Gemini Keys & Cross-Note Linking',
     summary:
-      'This release brings real-time cross-device note synchronization in under 500ms with non-destructive conflict prevention, instant multi-tab communication (<5ms), and sub-3-second app update notifications paired with a seamless minimalist update experience.',
+      'Expands Mimo with Google AI Studio BYOK support, live quota telemetry, Style DNA, and cross-note linking.',
     tag: 'Stable',
-    metrics: [
-      { label: 'Cross-Device Sync', value: '< 500ms Latency' },
-      { label: 'Multi-Tab Sync', value: '< 5ms (Broadcast)' },
-      { label: 'Update Detection', value: '< 3s Latency' },
-      { label: 'Conflict Safety', value: '100% Non-Destructive' },
-    ],
     items: [
       {
-        type: 'performance',
-        title: 'Sub-500ms Cross-Device Realtime Sync',
+        type: 'added',
+        title: 'Bring Your Own Key (BYOK) for Gemini & Live Telemetry',
         description:
-          'Document edits and cloud changes reflect across your devices in under half a second over persistent Supabase Realtime channels. When waking or focusing a tab, an unthrottled lightweight delta sync pulls modified notes in <100ms.',
-        badge: 'Instant Sync',
+          'Added local encrypted storage for user Gemini API keys with daily request/token usage meters and model selection.',
+        badge: 'Mimo',
       },
       {
         type: 'added',
-        title: 'Non-Destructive Conflict Guard',
+        title: 'Cross-Note Insights & Style DNA',
         description:
-          'Incoming remote edits never clobber active typing. An automated revision snapshot is preserved before conflicts arise, and an interactive conflict banner lets you cleanly choose between your local draft and remote edits.',
-        badge: 'Zero Overwrites',
-      },
-      {
-        type: 'added',
-        title: 'Instant App Update Detection (<3s)',
-        description:
-          'New app versions are detected in under 3 seconds using an ultra-lightweight 52-byte endpoint. A minimalist elevated update banner features a smooth progress sweep and atomic, draft-safe reloads without infinite refresh loops.',
-        badge: 'Seamless Updates',
-      },
-      {
-        type: 'performance',
-        title: 'Instant Multi-Tab Broadcast Sync',
-        description:
-          'Open tabs on the same device synchronize instantly (<5ms) using native BroadcastChannel events, completely eliminating tab-switching freezes and redundant server queries.',
-        badge: '< 5ms Broadcast',
-      },
-      {
-        type: 'fixed',
-        title: 'Automatic Content Caching on Remote Events',
-        description:
-          'Fixed an issue where remote update events only synchronized metadata. Note contents are now immediately fetched and stored in local indexed storage for instant offline and preview availability.',
-        badge: 'Reliable Cache',
+          'Enabled Mimo to reference pinned workspace notes and match document tone using Style DNA settings.',
       },
     ],
   },
   {
-    version: '2.2.0',
-    versionLabel: 'v2.2.0',
-    date: 'November 9, 2026',
-    title: 'Faster Startup, Calmer Design & Smarter Suggestions',
+    version: '2.0.0',
+    versionLabel: 'v2.0.0',
+    date: 'June 2026',
+    title: 'Real-Time Sync Migrations, CodeMirror & Web Worker Parser',
     summary:
-      'This update cleans up the entire workspace for a faster, distraction-free writing experience. The app opens noticeably quicker, pages load with instant previews, and Mimo now remembers the writing tasks you use most.',
-    tag: 'Stable',
-    metrics: [
-      { label: 'App Startup', value: 'Opens Instantly' },
-      { label: 'Page Transitions', value: 'Instant Previews' },
-      { label: 'Visual Design', value: 'Calm & Minimal' },
-      { label: 'Cloud Backup', value: 'Automatic & Silent' },
-    ],
+      'Major editor architecture upgrade moving to CodeMirror 6, a dedicated Web Worker markdown parser, and real-time sync.',
+    tag: 'Major',
     items: [
       {
-        type: 'performance',
-        title: 'Faster Page Load Times',
+        type: 'added',
+        title: 'CodeMirror 6 Editor & Web Worker Markdown Parser',
         description:
-          'Cleaned up unused background fonts so the app opens noticeably faster on both desktop and mobile, especially over cellular or slower networks.',
-        badge: 'Faster Load',
+          'Switched to CodeMirror 6 with on-demand chunking, Vim mode support, and off-main-thread markdown parsing in a Web Worker.',
+        badge: 'Core',
+      },
+      {
+        type: 'added',
+        title: 'Presentation Mode, Interactive Tables & Public Publishing',
+        description:
+          'Added slide presentation view, interactive markdown table editing, local folder vault support, and public document links.',
+      },
+    ],
+  },
+  {
+    version: '1.2.5',
+    versionLabel: 'v1.2.5',
+    date: 'May 2026',
+    title: 'ErrorBoundary, KaTeX Math & Storage Telemetry',
+    summary:
+      'Hardens application stability with global ErrorBoundary, KaTeX math rendering, and storage usage telemetry.',
+    tag: 'Stable',
+    items: [
+      {
+        type: 'added',
+        title: 'KaTeX Formula Rendering & Global ErrorBoundary',
+        description:
+          'Configured global KaTeX CSS and rehype-katex math support alongside a global ErrorBoundary for extension and runtime resilience.',
+        badge: 'Stability',
       },
       {
         type: 'changed',
-        title: 'Instant Screen Previews',
+        title: 'Storage Telemetry & Security Sanitization',
         description:
-          'Replaced the old spinning loading screen with instant skeleton previews. Switching between your notes, settings, and documents now feels instant and smooth.',
-        badge: 'Smooth Feel',
+          'Refined IndexedDB storage breakdown metrics and hardened HTML sanitization and CSP headers.',
+      },
+    ],
+  },
+  {
+    version: '1.0.0',
+    versionLabel: 'v1.0.0',
+    date: 'April 2026',
+    title: 'Official Launch: Design System Tokens & Preferences',
+    summary:
+      'Official v1.0.0 release introducing semantic design system tokens, the Preferences modal, and clipboard table pasting.',
+    tag: 'Major',
+    items: [
+      {
+        type: 'added',
+        title: 'Design System Tokens & Preferences Modal',
+        description:
+          'Standardized light and dark surface/border/accent CSS variables and launched the 3-tab Preferences modal for editor, toolbar, and storage settings.',
+        badge: 'Design',
       },
       {
         type: 'added',
-        title: 'Mimo Learns Your Writing Habits',
+        title: 'Clipboard Table Parser & Link Hover Previews',
         description:
-          'Mimo quietly notices what you ask for most—such as quick summaries, comparison tables, or proofreading—and puts those suggestions first so you spend less time typing prompts.',
-        badge: 'Personalized',
+          'Added automatic conversion of pasted spreadsheet data into markdown tables and rich hover previews for external links.',
+      },
+    ],
+  },
+  {
+    version: '0.8.0',
+    versionLabel: 'v0.8.0',
+    date: 'March 2026',
+    title: 'Templates Studio, Find & Replace & Slash Commands',
+    summary:
+      'Adds a 2-pane Templates Studio, in-editor Find & Replace, and expanded slash commands.',
+    tag: 'Stable',
+    items: [
+      {
+        type: 'added',
+        title: '2-Pane Templates Studio & Advanced Slash Commands',
+        description:
+          'Added browsable starter templates and slash command insertion for headings, lists, code blocks, and tables.',
+        badge: 'Editor',
       },
       {
         type: 'added',
-        title: 'Seamless Device Sync',
+        title: 'In-Editor Find & Replace & Export Hub',
         description:
-          'Your learned writing shortcuts and preferences automatically sync across your laptop, tablet, and phone in the background without any manual steps.',
-        badge: 'Multi-Device',
+          'Added in-editor search and replace along with a unified Export Modal for PDF, Markdown, and HTML.',
       },
+    ],
+  },
+  {
+    version: '0.1.0',
+    versionLabel: 'v0.1.0',
+    date: 'February 2026',
+    title: 'Initial Release: Offline-First Markdown Workspace & PDF Studio',
+    summary:
+      'First release of the local-first Markdown editor, IndexedDB document library, PDF Export Studio, and Visual Table Builder.',
+    tag: 'Major',
+    items: [
       {
-        type: 'changed',
-        title: 'Compact, Helpful Suggestions',
+        type: 'added',
+        title: 'Split-Pane Markdown Editor & Document Library',
         description:
-          'Replaced bulky suggestion boxes with neat, single-line recommendation chips anchored right above the chat bar, giving you quick actions based on your current note.',
-        badge: 'Clean Workspace',
-      },
-      {
-        type: 'removed',
-        title: 'Distraction-Free Visuals',
-        description:
-          'Cleaned up flashy neon colors, busy icon boxes, and visual clutter across menus and buttons, leaving a calm, studio-grade writing space focused on your words.',
-        badge: 'Focused',
+          'Launched the offline-first IndexedDB document vault with live split-pane markdown preview and document management.',
+        badge: 'Core',
       },
       {
         type: 'added',
-        title: 'Quick Slash Commands (/)',
+        title: 'PDF Export Studio & Visual Table Builder',
         description:
-          'Type "/" inside Mimo\'s prompt box or the editor to instantly see shortcuts for summarizing, generating tables, cleaning markdown notes, and polishing prose.',
-        badge: 'Shortcuts',
+          'Included printable PDF export themes and a visual table builder for generating markdown tables.',
       },
     ],
   },

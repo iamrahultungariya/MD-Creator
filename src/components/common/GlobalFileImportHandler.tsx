@@ -146,8 +146,8 @@ export const GlobalFileImportHandler: React.FC = () => {
       {isDraggingOver &&
         createPortal(
           <div className="fixed inset-0 z-[90] flex items-center justify-center bg-neutral-950/45 backdrop-blur-xs pointer-events-none p-6 font-sans">
-            <div className="px-7 py-6 rounded-2xl bg-white dark:bg-neutral-900 border-2 border-dashed border-brand-500 shadow-2xl flex items-center gap-3.5 text-neutral-900 dark:text-white">
-              <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+            <div className="px-7 py-6 rounded-md bg-white dark:bg-neutral-900 border-2 border-dashed border-brand-500 shadow-2xl flex items-center gap-3.5 text-neutral-900 dark:text-white">
+              <div className="w-10 h-10 rounded-md bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
                 <FileUp className="w-5 h-5" />
               </div>
               <div>
@@ -168,7 +168,7 @@ export const GlobalFileImportHandler: React.FC = () => {
               className="fixed inset-0"
               onClick={() => !isProcessing && setPendingFile(null)}
             />
-            <div className="relative z-10 w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+            <div className="relative z-10 w-full max-w-md rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
               <div className="px-5 py-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
                 <div className="min-w-0 pr-3">
                   <h2 className="text-sm font-semibold text-neutral-950 dark:text-white truncate">
@@ -182,7 +182,7 @@ export const GlobalFileImportHandler: React.FC = () => {
                   type="button"
                   disabled={Boolean(isProcessing)}
                   onClick={() => setPendingFile(null)}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
+                  className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
                   aria-label="Close import dialog"
                 >
                   <X className="w-4 h-4" />
@@ -194,9 +194,9 @@ export const GlobalFileImportHandler: React.FC = () => {
                   type="button"
                   disabled={Boolean(isProcessing)}
                   onClick={() => handleImportChoice('ai')}
-                  className="w-full p-3.5 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/50 dark:bg-brand-500/10 hover:bg-brand-50 dark:hover:bg-brand-500/15 text-left transition-colors cursor-pointer disabled:opacity-60 flex items-start gap-3"
+                  className="w-full p-3.5 rounded-md border border-brand-200 dark:border-brand-500/30 bg-brand-50/50 dark:bg-brand-500/10 hover:bg-brand-50 dark:hover:bg-brand-500/15 text-left transition-colors cursor-pointer disabled:opacity-60 flex items-start gap-3"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-sm bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
                     {isProcessing === 'ai' ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
@@ -220,9 +220,9 @@ export const GlobalFileImportHandler: React.FC = () => {
                   type="button"
                   disabled={Boolean(isProcessing)}
                   onClick={() => handleImportChoice('simple')}
-                  className="w-full p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 hover:bg-neutral-100/80 dark:hover:bg-neutral-800 text-left transition-colors cursor-pointer disabled:opacity-60 flex items-start gap-3"
+                  className="w-full p-3.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 hover:bg-neutral-100/80 dark:hover:bg-neutral-800 text-left transition-colors cursor-pointer disabled:opacity-60 flex items-start gap-3"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-sm bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200 flex items-center justify-center shrink-0 mt-0.5">
                     {isProcessing === 'simple' ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (

@@ -8,7 +8,6 @@ import { MimoPrivacyModal } from './MimoPrivacyModal';
 import { MimoDrawerHeader } from './drawer/MimoDrawerHeader';
 import { MimoStarterCards } from './drawer/MimoStarterCards';
 import { MimoInputDock } from './drawer/MimoInputDock';
-import { MimoDrawerWinterBackdrop } from './drawer/MimoWinterOverlay';
 import { useMimoChatStream } from '../hooks/useMimoChatStream';
 import { useMimoDocumentActions } from '../hooks/useMimoDocumentActions';
 import { useMimoInactivityTimer } from '../hooks/useMimoInactivityTimer';
@@ -146,9 +145,8 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
       <div
         onMouseMove={touchMimoActivity}
         onClick={touchMimoActivity}
-        className="fixed inset-y-0 right-0 z-40 w-full sm:w-[460px] md:w-[490px] mimo-winter-drawer shadow-2xl flex flex-col font-sans select-text overflow-hidden"
+        className="fixed inset-y-0 right-0 z-40 w-full sm:w-[460px] md:w-[490px] mimo-winter-drawer shadow-xl flex flex-col font-sans select-text overflow-hidden"
       >
-        <MimoDrawerWinterBackdrop />
 
         {/* Header */}
         <MimoDrawerHeader
@@ -161,7 +159,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
         {/* Message Feed */}
         <div className="relative z-10 flex-1 overflow-y-auto p-4 space-y-3">
           {isAiExcluded && (
-            <div className="p-3 rounded-lg mimo-frost-card text-neutral-800 dark:text-neutral-200 text-xs flex items-start gap-2.5">
+            <div className="p-3 rounded-sm mimo-frost-card text-neutral-800 dark:text-neutral-200 text-xs flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
               <div>
                 <div className="font-medium text-neutral-900 dark:text-neutral-100">AI scanning excluded</div>
@@ -203,7 +201,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
 
         {/* Offline Notice Banner */}
         {!isOnline && (
-          <div className="relative z-10 mx-3 mb-2 px-3 py-2 rounded-lg border border-amber-300/70 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/40 backdrop-blur-sm flex items-center gap-2 text-[11px] text-amber-800 dark:text-amber-300">
+          <div className="relative z-10 mx-3 mb-2 px-3 py-2 rounded-sm border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950 flex items-center gap-2 text-[11px] text-amber-800 dark:text-amber-300">
             <WifiOff className="w-3.5 h-3.5 shrink-0" />
             <span>Offline Mode — Mimo AI is paused until your internet reconnects.</span>
           </div>

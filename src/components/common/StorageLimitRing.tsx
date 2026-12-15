@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { calculateVaultStorageBreakdown } from '../../db';
 import { StorageDetailsModal } from './StorageDetailsModal';
 
-export const SOFT_LIMIT_MB = 300;
+export const SOFT_LIMIT_MB = 150;
 export const SOFT_LIMIT_BYTES = SOFT_LIMIT_MB * 1024 * 1024;
 
 interface StorageUsageData {
@@ -133,7 +133,7 @@ export const StorageLimitRing: React.FC<StorageLimitRingProps> = ({
           tabIndex={0}
           onClick={handleClick}
           onKeyDown={handleKeyDown}
-          className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/90 dark:bg-neutral-900/60 hover:border-brand-500/50 hover:bg-neutral-100/90 dark:hover:bg-neutral-800/80 font-sans text-xs font-medium text-neutral-700 dark:text-neutral-300 shadow-2xs select-none cursor-pointer transition-colors duration-150 ${className}`}
+          className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-sm border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/90 dark:bg-neutral-900/60 hover:border-brand-500/50 hover:bg-neutral-100/90 dark:hover:bg-neutral-800/80 font-sans text-xs font-medium text-neutral-700 dark:text-neutral-300 shadow-2xs select-none cursor-pointer transition-colors duration-150 ${className}`}
           title={`Storage usage: ${usedMb} MB of ${SOFT_LIMIT_MB} MB`}
         >
           <svg className="w-4 h-4 -rotate-90 shrink-0" viewBox="0 0 24 24">
@@ -215,7 +215,7 @@ export const StorageLimitRing: React.FC<StorageLimitRingProps> = ({
           tabIndex={0}
           onClick={handleClick}
           onKeyDown={handleKeyDown}
-          className={`p-3.5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/40 hover:border-brand-500/50 hover:bg-neutral-100/70 dark:hover:bg-neutral-850/60 font-sans text-xs space-y-3 select-none cursor-pointer transition-[border-color,background-color] duration-150 group ${className}`}
+          className={`p-3.5 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/40 hover:border-brand-500/50 hover:bg-neutral-100/70 dark:hover:bg-neutral-850/60 font-sans text-xs space-y-3 select-none cursor-pointer transition-[border-color,background-color] duration-150 group ${className}`}
           title={`Storage usage: ${usedMb} MB of ${SOFT_LIMIT_MB} MB`}
         >
           <div className="flex items-center justify-between gap-3">

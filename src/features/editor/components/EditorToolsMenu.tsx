@@ -9,6 +9,7 @@ import {
   Globe,
   Printer,
   Info,
+  Link2,
 } from 'lucide-react';
 
 interface EditorToolsMenuProps {
@@ -61,7 +62,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
           onBeforeOpen?.();
           setIsOpen((prev) => !prev);
         }}
-        className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs font-sans ${
+        className={`h-8 px-2.5 rounded-sm border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs font-sans ${
           isOpen
             ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 border-transparent shadow-xs'
             : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200'
@@ -80,7 +81,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
+          <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
             <div className="px-3 py-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 font-sans">
               Writing Studio Tools
             </div>
@@ -92,7 +93,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                   setIsOpen(false);
                   onOpenPublish();
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
               >
                 <div className="flex items-center gap-2.5">
                   <Globe className="w-4 h-4 text-brand-600 dark:text-brand-400" />
@@ -112,7 +113,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                   setIsOpen(false);
                   onOpenPdfStudio();
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
               >
                 <div className="flex items-center gap-2.5">
                   <Printer className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
@@ -131,7 +132,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                   setIsOpen(false);
                   onOpenExportModal();
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
               >
                 <div className="flex items-center gap-2.5">
                   <Download className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
@@ -152,7 +153,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                   setIsOpen(false);
                   onExportDocx();
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
               >
                 <div className="flex items-center gap-2.5">
                   <FileText className="w-4 h-4 text-brand-600 dark:text-brand-400" />
@@ -171,7 +172,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                 setIsOpen(false);
                 onOpenOutline();
               }}
-              className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+              className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
             >
               <div className="flex items-center gap-2.5">
                 <ListTree className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
@@ -189,7 +190,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                 setIsOpen(false);
                 onOpenRevisions();
               }}
-              className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+              className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
             >
               <div className="flex items-center gap-2.5">
                 <History className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
@@ -201,6 +202,24 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
               <span className="text-[10px] font-medium text-neutral-400 font-sans">History</span>
             </button>
 
+            {/* 4.5 Link & Reference Manager */}
+            <button
+              onClick={() => {
+                setIsOpen(false);
+                window.dispatchEvent(new CustomEvent('md-writer-open-link-manager'));
+              }}
+              className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+            >
+              <div className="flex items-center gap-2.5">
+                <Link2 className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
+                <div>
+                  <div className="font-semibold text-neutral-900 dark:text-white">Link &amp; Reference Manager</div>
+                  <div className="text-[10px] text-neutral-500">Audit anchors, duplicates, footnotes &amp; refs</div>
+                </div>
+              </div>
+              <span className="text-[10px] font-medium text-neutral-400 font-sans">Links</span>
+            </button>
+
             {/* 5. Document Info & Details */}
             {onOpenDrawer && (
               <button
@@ -208,7 +227,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
                   setIsOpen(false);
                   onOpenDrawer();
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
               >
                 <div className="flex items-center gap-2.5">
                   <Info className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />

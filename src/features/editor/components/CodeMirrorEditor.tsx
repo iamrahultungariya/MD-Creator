@@ -19,13 +19,54 @@ import { useThemeStore } from '../../../stores/useThemeStore';
 import { usePreferencesStore } from '../../../stores/usePreferencesStore';
 import { getThemeExtensions } from '../utils/codeMirrorThemes';
 import { createTableKeybindings } from '../../../utils/editorTableKeymap';
+import {
+  createSmartIndentKeymap,
+  createIndentGuidesExtension,
+  computeSmartIndentTransaction,
+  computeSmartOutdentTransaction,
+} from '../extensions/smartIndent';
+import {
+  createSmartListKeymap,
+  orderedListAutoRenumberFilter,
+  computeOrderedListRenumberChanges,
+  computeConvertListTransaction,
+} from '../extensions/smartLists';
+import {
+  insertTableRowCommand,
+  deleteTableRowCommand,
+  insertTableColumnCommand,
+  deleteTableColumnCommand,
+  moveTableRowCommand,
+  moveTableColumnCommand,
+  setTableAlignmentCommand,
+} from '../extensions/tableEditor';
+import { computeFormatMarkdownTransaction } from '../services/markdownFormatter';
+import {
+  createSmartPasteKeymap,
+  executeClipboardPasteMode,
+} from '../extensions/smartPaste';
+import {
+  createMarkdownLinterExtension,
+  computeFixAllLintTransaction,
+  LintIssue,
+} from '../extensions/markdownLinter';
+import {
+  moveBlockOrSectionCommand,
+  duplicateBlockCommand,
+  deleteBlockCommand,
+  selectBlockCommand,
+  mergeParagraphsCommand,
+  splitParagraphCommand,
+  promoteOrDemoteHeadingCommand,
+} from '../extensions/blockManipulation';
+import { createMultiCursorExtensions } from '../extensions/multiCursor';
 import { 
   createFocusDimmingExtension, 
   getEditorTypographyTheme, 
   highlightViewPlugin 
 } from '../utils/editorExtensions';
 import { createEditorDomEventHandlers } from '../utils/editorDomHandlers';
-import { CodeMirrorEditorHandle, CodeMirrorEditorProps } from '../types/editorComponentTypes';
+import { CodeMirrorEditorHandle, CodeMirrorEditorProps, EditorCommandId } from '../types/editorComponentTypes';
 
 export type { CodeMirrorEditorHandle, CodeMirrorEditorProps };
 
@@ -44,6 +85,7 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
   onKeyDown,
   onToast,
   onVimModeChange,
+  onLintIssuesChange,
   editorRef,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,7 +95,9 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
   const fontSize = usePreferencesStore((s) => s.fontSize);
   const lineHeight = usePreferencesStore((s) => s.lineHeight);
   const wordWrap = usePreferencesStore((s) => s.wordWrap);
-  const tabSize = usePreferencesStore((s) => s.tabSize);
+  const showIndentGuides = usePreferencesStore((s) => s.showIndentGuides);
+  const lintEnabled = usePreferencesStore((s) => s.lintEnabled);
+  const lintRules = usePreferencesStore((s) => s.lintRules);
   const prefLineNumbers = usePreferencesStore((s) => s.lineNumbers);
   const autoCloseBrackets = usePreferencesStore((s) => s.autoCloseBrackets);
   const typewriterMode = usePreferencesStore((s) => s.typewriterMode);
@@ -72,7 +116,7 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
   const themeCompartment = useRef(new Compartment());
   const typographyCompartment = useRef(new Compartment());
   const wrapCompartment = useRef(new Compartment());
-  const tabSizeCompartment = useRef(new Compartment());
+  const indentGuidesCompartment = useRef(new Compartment());
   const closeBracketsCompartment = useRef(new Compartment());
   const vimCompartment = useRef(new Compartment());
   const focusDimmingCompartment = useRef(new Compartment());
@@ -98,6 +142,13 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
   onKeyDownRef.current = onKeyDown;
   const onToastRef = useRef(onToast);
   onToastRef.current = onToast;
+  const onLintIssuesChangeRef = useRef(onLintIssuesChange);
+  onLintIssuesChangeRef.current = onLintIssuesChange;
+  const lintEnabledRef = useRef(lintEnabled);
+  lintEnabledRef.current = lintEnabled;
+  const lintRulesRef = useRef(lintRules);
+  lintRulesRef.current = lintRules;
+  const lintCompartment = useRef(new Compartment());
 
   // Buffer & debounce keystrokes so React state is not updated on every single keypress
   const changeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -129,6 +180,75 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
       },
       flush: () => {
         flushChange();
+      },
+      runEditorCommand: (command: EditorCommandId) => {
+        if (!viewRef.current) return;
+        const view = viewRef.current;
+        if (command === 'paste-plain') {
+          void executeClipboardPasteMode(view, 'plain');
+          return;
+        }
+        if (command === 'paste-raw') {
+          void executeClipboardPasteMode(view, 'raw');
+          return;
+        }
+        if (command === 'paste-as-code') {
+          void executeClipboardPasteMode(view, 'code');
+          return;
+        }
+        const state = view.state;
+        const commandSpecMap: Record<
+          Exclude<EditorCommandId, 'paste-plain' | 'paste-raw' | 'paste-as-code'>,
+          () => ReturnType<typeof computeConvertListTransaction>
+        > = {
+          'indent-line': () => computeSmartIndentTransaction(state),
+          'outdent-line': () => computeSmartOutdentTransaction(state),
+          'convert-list-bullet': () => computeConvertListTransaction(state, 'bullet'),
+          'convert-list-ordered': () => computeConvertListTransaction(state, 'ordered'),
+          'convert-list-task': () => computeConvertListTransaction(state, 'task'),
+          'format-document': () => computeFormatMarkdownTransaction(state),
+          'lint-fix-all': () => computeFixAllLintTransaction(state, lintRulesRef.current),
+          'block-move-up': () => moveBlockOrSectionCommand(state, 'up'),
+          'block-move-down': () => moveBlockOrSectionCommand(state, 'down'),
+          'block-duplicate': () => duplicateBlockCommand(state),
+          'block-delete': () => deleteBlockCommand(state),
+          'block-select': () => selectBlockCommand(state),
+          'paragraph-merge': () => mergeParagraphsCommand(state),
+          'paragraph-split': () => splitParagraphCommand(state),
+          'heading-promote': () => promoteOrDemoteHeadingCommand(state, 'promote'),
+          'heading-demote': () => promoteOrDemoteHeadingCommand(state, 'demote'),
+          'table-insert-row-above': () => insertTableRowCommand(state, 'above'),
+          'table-insert-row-below': () => insertTableRowCommand(state, 'below'),
+          'table-delete-row': () => deleteTableRowCommand(state),
+          'table-insert-col-left': () => insertTableColumnCommand(state, 'left'),
+          'table-insert-col-right': () => insertTableColumnCommand(state, 'right'),
+          'table-delete-col': () => deleteTableColumnCommand(state),
+          'table-move-row-up': () => moveTableRowCommand(state, 'up'),
+          'table-move-row-down': () => moveTableRowCommand(state, 'down'),
+          'table-move-col-left': () => moveTableColumnCommand(state, 'left'),
+          'table-move-col-right': () => moveTableColumnCommand(state, 'right'),
+          'table-align-left': () => setTableAlignmentCommand(state, 'left'),
+          'table-align-center': () => setTableAlignmentCommand(state, 'center'),
+          'table-align-right': () => setTableAlignmentCommand(state, 'right'),
+        };
+        const spec = commandSpecMap[command]?.();
+        if (spec) {
+          view.dispatch(spec);
+          view.focus();
+          if (command === 'format-document') {
+            onToastRef.current?.('Formatted Markdown');
+          } else if (command === 'lint-fix-all') {
+            onToastRef.current?.('Applied Markdown lint fixes');
+          }
+        }
+      },
+      applyLintQuickFix: (issue: LintIssue) => {
+        if (!viewRef.current || !issue.quickFix) return;
+        const spec = issue.quickFix.apply(viewRef.current.state);
+        if (spec) {
+          viewRef.current.dispatch(spec);
+          viewRef.current.focus();
+        }
       },
       setValue: (val: string, preserveViewport = false) => {
         if (!viewRef.current) return;
@@ -433,15 +553,60 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
                 return true;
               },
             },
+            {
+              key: 'Alt-Shift-f',
+              run: (view) => {
+                const spec = computeFormatMarkdownTransaction(view.state);
+                if (spec) {
+                  view.dispatch(spec);
+                  onToastRef.current?.('Formatted Markdown');
+                }
+                return true;
+              },
+            },
           ])
         ),
         Prec.high(keymap.of(createTableKeybindings())),
+        createSmartPasteKeymap(),
         vimCompartment.current.of([]),
+        keymap.of([
+          ...createSmartIndentKeymap((nextState) => {
+            const sel = nextState.selection.main;
+            const startLn = nextState.doc.lineAt(sel.from).number;
+            const endLn = nextState.doc.lineAt(sel.to).number;
+            const seeds: number[] = [];
+            for (let ln = Math.max(1, startLn - 1); ln <= Math.min(nextState.doc.lines, endLn + 1); ln++) {
+              seeds.push(ln);
+            }
+            return computeOrderedListRenumberChanges(nextState.doc, seeds);
+          }),
+          ...createSmartListKeymap(),
+        ]),
+        orderedListAutoRenumberFilter,
+        createMultiCursorExtensions(),
         focusDimmingCompartment.current.of(createFocusDimmingExtension(focusMode || typewriterMode)),
         history(),
         bracketMatching(),
         closeBracketsCompartment.current.of(autoCloseBrackets ? [closeBrackets()] : []),
-        tabSizeCompartment.current.of(EditorState.tabSize.of(tabSize)),
+        EditorState.tabSize.of(2),
+        indentGuidesCompartment.current.of(createIndentGuidesExtension(showIndentGuides)),
+        lintCompartment.current.of(
+          createMarkdownLinterExtension({
+            enabledRef: lintEnabledRef,
+            rulesRef: lintRulesRef,
+            onIssuesChangeRef: onLintIssuesChangeRef,
+          })
+        ),
+        EditorView.baseTheme({
+          '.cm-lint-warning': {
+            textDecoration: 'underline wavy rgba(245, 158, 11, 0.75)',
+            textUnderlineOffset: '3px',
+          },
+          '.cm-lint-error': {
+            textDecoration: 'underline wavy rgba(239, 68, 68, 0.85)',
+            textUnderlineOffset: '3px',
+          },
+        }),
         indentOnInput(),
         drawSelection(),
         EditorView.contentAttributes.of({ autocorrect: 'on', spellcheck: 'true' }),
@@ -554,15 +719,29 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
     });
   }, [wordWrap]);
 
-  // Dynamically adjust tab size
+  // Dynamically toggle indentation guides
   useEffect(() => {
     if (!viewRef.current) return;
     viewRef.current.dispatch({
-      effects: tabSizeCompartment.current.reconfigure(
-        EditorState.tabSize.of(tabSize)
+      effects: indentGuidesCompartment.current.reconfigure(
+        createIndentGuidesExtension(showIndentGuides)
       ),
     });
-  }, [tabSize]);
+  }, [showIndentGuides]);
+
+  // Dynamically re-run linter when lintEnabled or lintRules change
+  useEffect(() => {
+    if (!viewRef.current) return;
+    viewRef.current.dispatch({
+      effects: lintCompartment.current.reconfigure(
+        createMarkdownLinterExtension({
+          enabledRef: lintEnabledRef,
+          rulesRef: lintRulesRef,
+          onIssuesChangeRef: onLintIssuesChangeRef,
+        })
+      ),
+    });
+  }, [lintEnabled, lintRules]);
 
   // Dynamically toggle auto close brackets
   useEffect(() => {

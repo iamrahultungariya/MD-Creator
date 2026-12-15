@@ -36,7 +36,7 @@ export const UpdateAvailableModal: React.FC = () => {
       role="status"
       aria-live="polite"
       aria-label={`${APP_VERSION_LABEL} is live`}
-      className="fixed bottom-5 right-5 z-[90] w-[calc(100vw-2.5rem)] max-w-xs rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-lg p-3.5"
+      className="fixed bottom-5 right-5 z-[90] w-[calc(100vw-2.5rem)] max-w-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-lg p-3.5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
@@ -65,14 +65,14 @@ export const UpdateAvailableModal: React.FC = () => {
         <button
           type="button"
           onClick={closeUpdate}
-          className="px-2.5 py-1 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="px-2.5 py-1 rounded-sm text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
         >
           Dismiss
         </button>
         <button
           type="button"
           onClick={handleCheckoutChanges}
-          className="px-3 py-1 rounded-lg text-xs font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
+          className="px-3 py-1 rounded-sm text-xs font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
         >
           Check out changes
         </button>

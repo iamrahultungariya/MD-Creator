@@ -16,6 +16,14 @@ import {
   Type,
   X,
   Sparkles,
+  List,
+  ListOrdered,
+  CheckSquare,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Table2,
+  Wand2,
 } from 'lucide-react';
 import { db, DocumentMetadata, createNewDocument } from '../../db';
 import { useThemeStore } from '../../stores/useThemeStore';
@@ -261,6 +269,289 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       },
     });
 
+    if (location.pathname.startsWith('/editor')) {
+      const dispatchEditorCmd = (command: string) => {
+        window.dispatchEvent(
+          new CustomEvent('md-writer-editor-command', { detail: { command } })
+        );
+        onClose();
+      };
+
+      list.push(
+        {
+          id: 'editor-format-doc',
+          title: 'Format Markdown Document / Selection',
+          category: 'Actions & Navigation',
+          description: 'Normalize headings, lists, blank lines, and align tables',
+          icon: Wand2,
+          shortcut: 'Alt+Shift+F',
+          perform: () => dispatchEditorCmd('format-document'),
+        },
+        {
+          id: 'editor-lint-fix-all',
+          title: 'Fix All Markdown Lint Issues',
+          category: 'Actions & Navigation',
+          description: 'Apply all available quick fixes for linter warnings and errors',
+          icon: Wand2,
+          perform: () => dispatchEditorCmd('lint-fix-all'),
+        },
+        {
+          id: 'editor-paste-plain',
+          title: 'Paste as Plain Text',
+          category: 'Actions & Navigation',
+          description: 'Paste clipboard text without smart Markdown conversion',
+          icon: FileText,
+          shortcut: 'Ctrl+Shift+V',
+          perform: () => dispatchEditorCmd('paste-plain'),
+        },
+        {
+          id: 'editor-paste-raw',
+          title: 'Paste Raw Clipboard Text',
+          category: 'Actions & Navigation',
+          description: 'Insert raw clipboard text verbatim',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('paste-raw'),
+        },
+        {
+          id: 'editor-paste-code',
+          title: 'Paste as Code Block',
+          category: 'Actions & Navigation',
+          description: 'Wrap clipboard contents in a fenced code block or inline code',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('paste-as-code'),
+        },
+        {
+          id: 'editor-open-link-manager',
+          title: 'Open Link & Reference Manager',
+          category: 'Actions & Navigation',
+          description: 'Audit duplicate URLs, broken #heading links, unused refs, and footnotes',
+          icon: FileText,
+          perform: () => {
+            window.dispatchEvent(new CustomEvent('md-writer-open-link-manager'));
+            onClose();
+          },
+        },
+        {
+          id: 'editor-block-move-up',
+          title: 'Move Block / Section Up',
+          category: 'Actions & Navigation',
+          description: 'Move current Markdown block or heading section upward',
+          icon: Wand2,
+          shortcut: 'Alt+Shift+Up',
+          perform: () => dispatchEditorCmd('block-move-up'),
+        },
+        {
+          id: 'editor-block-move-down',
+          title: 'Move Block / Section Down',
+          category: 'Actions & Navigation',
+          description: 'Move current Markdown block or heading section downward',
+          icon: Wand2,
+          shortcut: 'Alt+Shift+Down',
+          perform: () => dispatchEditorCmd('block-move-down'),
+        },
+        {
+          id: 'editor-block-duplicate',
+          title: 'Duplicate Block',
+          category: 'Actions & Navigation',
+          description: 'Duplicate the current paragraph, list, or code block below',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('block-duplicate'),
+        },
+        {
+          id: 'editor-block-delete',
+          title: 'Delete Block',
+          category: 'Actions & Navigation',
+          description: 'Delete the current Markdown block',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('block-delete'),
+        },
+        {
+          id: 'editor-block-select',
+          title: 'Select Entire Block / Section',
+          category: 'Actions & Navigation',
+          description: 'Select the active block or full heading section',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('block-select'),
+        },
+        {
+          id: 'editor-paragraph-merge',
+          title: 'Merge Paragraphs',
+          category: 'Actions & Navigation',
+          description: 'Join current paragraph with the following paragraph',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('paragraph-merge'),
+        },
+        {
+          id: 'editor-paragraph-split',
+          title: 'Split Paragraph',
+          category: 'Actions & Navigation',
+          description: 'Split current paragraph at cursor into two paragraphs',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('paragraph-split'),
+        },
+        {
+          id: 'editor-heading-promote',
+          title: 'Promote Heading Level',
+          category: 'Actions & Navigation',
+          description: 'Promote heading (e.g. H3 to H2)',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('heading-promote'),
+        },
+        {
+          id: 'editor-heading-demote',
+          title: 'Demote Heading Level',
+          category: 'Actions & Navigation',
+          description: 'Demote heading (e.g. H2 to H3)',
+          icon: FileText,
+          perform: () => dispatchEditorCmd('heading-demote'),
+        },
+        {
+          id: 'editor-convert-bullet',
+          title: 'Convert to Bullet List',
+          category: 'Actions & Navigation',
+          description: 'Toggle or convert current line/selection to bullet list',
+          icon: List,
+          shortcut: '/to-bullet',
+          perform: () => dispatchEditorCmd('convert-list-bullet'),
+        },
+        {
+          id: 'editor-convert-ordered',
+          title: 'Convert to Numbered List',
+          category: 'Actions & Navigation',
+          description: 'Toggle or convert current line/selection to ordered list',
+          icon: ListOrdered,
+          shortcut: '/to-numbered',
+          perform: () => dispatchEditorCmd('convert-list-ordered'),
+        },
+        {
+          id: 'editor-convert-task',
+          title: 'Convert to Task Checklist',
+          category: 'Actions & Navigation',
+          description: 'Toggle or convert current line/selection to task checklist',
+          icon: CheckSquare,
+          shortcut: '/to-task',
+          perform: () => dispatchEditorCmd('convert-list-task'),
+        },
+        {
+          id: 'table-insert-row-below',
+          title: 'Table: Insert Row Below',
+          category: 'Actions & Navigation',
+          description: 'Insert a new row below the active table row',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-insert-row-below'),
+        },
+        {
+          id: 'table-insert-row-above',
+          title: 'Table: Insert Row Above',
+          category: 'Actions & Navigation',
+          description: 'Insert a new row above the active table row',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-insert-row-above'),
+        },
+        {
+          id: 'table-delete-row',
+          title: 'Table: Delete Current Row',
+          category: 'Actions & Navigation',
+          description: 'Remove the active row from the table',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-delete-row'),
+        },
+        {
+          id: 'table-insert-col-right',
+          title: 'Table: Insert Column Right',
+          category: 'Actions & Navigation',
+          description: 'Insert a new column to the right of the active column',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-insert-col-right'),
+        },
+        {
+          id: 'table-insert-col-left',
+          title: 'Table: Insert Column Left',
+          category: 'Actions & Navigation',
+          description: 'Insert a new column to the left of the active column',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-insert-col-left'),
+        },
+        {
+          id: 'table-delete-col',
+          title: 'Table: Delete Current Column',
+          category: 'Actions & Navigation',
+          description: 'Remove the active column from the table',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-delete-col'),
+        },
+        {
+          id: 'table-move-row-up',
+          title: 'Table: Move Row Up',
+          category: 'Actions & Navigation',
+          description: 'Swap the active table row with the row above',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-move-row-up'),
+        },
+        {
+          id: 'table-move-row-down',
+          title: 'Table: Move Row Down',
+          category: 'Actions & Navigation',
+          description: 'Swap the active table row with the row below',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-move-row-down'),
+        },
+        {
+          id: 'table-move-col-left',
+          title: 'Table: Move Column Left',
+          category: 'Actions & Navigation',
+          description: 'Swap the active table column with the column on the left',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-move-col-left'),
+        },
+        {
+          id: 'table-move-col-right',
+          title: 'Table: Move Column Right',
+          category: 'Actions & Navigation',
+          description: 'Swap the active table column with the column on the right',
+          icon: Table2,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-move-col-right'),
+        },
+        {
+          id: 'table-align-left',
+          title: 'Table: Align Column Left',
+          category: 'Actions & Navigation',
+          description: 'Set active table column alignment to left',
+          icon: AlignLeft,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-align-left'),
+        },
+        {
+          id: 'table-align-center',
+          title: 'Table: Align Column Center',
+          category: 'Actions & Navigation',
+          description: 'Set active table column alignment to center',
+          icon: AlignCenter,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-align-center'),
+        },
+        {
+          id: 'table-align-right',
+          title: 'Table: Align Column Right',
+          category: 'Actions & Navigation',
+          description: 'Set active table column alignment to right',
+          icon: AlignRight,
+          shortcut: 'Table',
+          perform: () => dispatchEditorCmd('table-align-right'),
+        }
+      );
+    }
+
     return list;
   }, [
     documents,
@@ -439,7 +730,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="relative w-full max-w-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-neutral-900 dark:text-neutral-100 font-sans z-10"
+                className="relative w-full max-w-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-neutral-900 dark:text-neutral-100 font-sans z-10"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Command Palette"
@@ -499,7 +790,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       type="button"
                       onClick={() => action.perform()}
                       onMouseEnter={() => setSelectedIndex(idx)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors cursor-pointer ${
+                      className={`w-full text-left px-3.5 py-2.5 rounded-md flex items-center justify-between transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
                           : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800/60'
@@ -548,7 +839,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             ) : (
               /* Quick-Create Note state when no matches */
               <div className="py-10 px-4 flex flex-col items-center justify-center text-center">
-                <div className="w-10 h-10 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-2.5 text-neutral-400">
+                <div className="w-10 h-10 rounded-md bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-2.5 text-neutral-400">
                   <FileCode className="w-5 h-5" />
                 </div>
                 <h3 className="text-xs font-semibold text-neutral-900 dark:text-white mb-1">
@@ -566,7 +857,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       navigate(`/editor/${newId}`);
                       onClose();
                     }}
-                    className="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-3.5 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Create "{search.endsWith('.md') ? search : `${search}.md`}"</span>

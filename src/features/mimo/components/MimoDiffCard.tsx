@@ -23,7 +23,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
   };
 
   return (
-    <div className="w-full my-3 rounded-xl mimo-frost-card overflow-hidden text-xs font-sans">
+    <div className="w-full my-3 rounded-md mimo-frost-card overflow-hidden text-xs font-sans">
       {/* Premium Minimal Header */}
       <div className="px-3.5 py-2.5 bg-sky-50/55 dark:bg-slate-900/60 border-b border-sky-200/55 dark:border-sky-300/15 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
@@ -138,7 +138,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
           <button
             type="button"
             onClick={onDiscard}
-            className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-300 dark:hover:border-rose-800 text-neutral-600 dark:text-neutral-300 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-medium cursor-pointer transition-colors flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-300 dark:hover:border-rose-800 text-neutral-600 dark:text-neutral-300 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-medium cursor-pointer transition-colors flex items-center gap-1"
           >
             <X className="w-3 h-3" />
             <span>Discard</span>
@@ -146,7 +146,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
           <button
             type="button"
             onClick={onApply}
-            className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:hover:bg-neutral-200 dark:text-neutral-950 text-xs font-semibold cursor-pointer transition-colors duration-150 flex items-center gap-1.5 shadow-2xs hover:shadow-xs"
+            className="px-3 py-1.5 rounded-sm bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:hover:bg-neutral-200 dark:text-neutral-950 text-xs font-semibold cursor-pointer transition-colors duration-150 flex items-center gap-1.5 shadow-2xs hover:shadow-xs"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Apply Changes</span>

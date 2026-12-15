@@ -207,7 +207,7 @@ export const CheckoutModal: React.FC = () => {
         {...({ closedby: 'any' } as any)}
         aria-labelledby="checkout-dialog-title"
         onClose={handleDialogClose}
-        className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-0 text-neutral-900 dark:text-neutral-100 shadow-2xl font-sans"
+        className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-0 text-neutral-900 dark:text-neutral-100 shadow-2xl font-sans"
       >
         {/* Header */}
         <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-4">
@@ -236,7 +236,7 @@ export const CheckoutModal: React.FC = () => {
             type="button"
             onClick={closeCheckout}
             aria-label="Close checkout"
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -260,7 +260,7 @@ export const CheckoutModal: React.FC = () => {
                 <div
                   role="group"
                   aria-label="Pro Studio billing interval"
-                  className="inline-flex items-center p-0.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900"
+                  className="inline-flex items-center p-0.5 rounded-sm border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900"
                 >
                   <button
                     type="button"
@@ -313,7 +313,7 @@ export const CheckoutModal: React.FC = () => {
 
           {/* Inline Error Notice */}
           {errorMessage && (
-            <div className="px-3 py-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300">
+            <div className="px-3 py-2.5 rounded-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300">
               {errorMessage}
             </div>
           )}
@@ -330,7 +330,7 @@ export const CheckoutModal: React.FC = () => {
               <button
                 type="button"
                 onClick={closeCheckout}
-                className="w-full py-2.5 px-4 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
               >
                 Continue to Studio
               </button>
@@ -347,7 +347,7 @@ export const CheckoutModal: React.FC = () => {
               <button
                 type="button"
                 onClick={closeCheckout}
-                className="w-full py-2.5 px-4 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
               >
                 Done
               </button>
@@ -384,14 +384,14 @@ export const CheckoutModal: React.FC = () => {
                   onChange={(e) => setEmail(sanitizeEmail(e.target.value))}
                   placeholder="you@domain.com"
                   maxLength={254}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs sm:text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs sm:text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:translate-y-[1px] disabled:opacity-60"
+                className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:translate-y-[1px] disabled:opacity-60"
               >
                 {isSubmitting
                   ? 'Locking in rate...'
@@ -421,7 +421,7 @@ export const CheckoutModal: React.FC = () => {
             <div className="space-y-4">
               {!user ? (
                 <div className="py-2 space-y-3">
-                  <div className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 space-y-1.5">
+                  <div className="p-3.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 space-y-1.5">
                     <div className="text-xs font-semibold text-neutral-900 dark:text-white">
                       Sign-In Required
                     </div>
@@ -432,7 +432,7 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsAuthModalOpen(true)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
                   >
                     Sign In / Create Account
                   </button>
@@ -469,7 +469,7 @@ export const CheckoutModal: React.FC = () => {
                       maxLength={32}
                       autoComplete="off"
                       spellCheck={false}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs sm:text-sm font-mono uppercase tracking-wider text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 transition-colors"
+                      className="w-full px-3.5 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs sm:text-sm font-mono uppercase tracking-wider text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 transition-colors"
                     />
                     <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1.5 leading-relaxed">
                       Valid coupons activate 1 month of Pro Studio free (applies to monthly plan).
@@ -479,7 +479,7 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting || !promoCode.trim()}
-                    className="w-full py-2.5 px-4 rounded-xl bg-neutral-950 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:translate-y-[1px] disabled:opacity-60"
+                    className="w-full py-2.5 px-4 rounded-md bg-neutral-950 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:translate-y-[1px] disabled:opacity-60"
                   >
                     {isSubmitting ? 'Validating...' : 'Apply Code'}
                   </button>

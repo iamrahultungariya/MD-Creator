@@ -104,11 +104,11 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
           </span>
           <span className="text-[10px] font-mono text-neutral-400 font-normal">Theme Isolation</span>
         </label>
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80">
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80">
           <button
             type="button"
             onClick={() => onChangePdfTheme('light')}
-            className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+            className={`py-2 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               pdfTheme === 'light'
                 ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-xs font-bold'
                 : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -120,7 +120,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
           <button
             type="button"
             onClick={() => onChangePdfTheme('dark')}
-            className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+            className={`py-2 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               pdfTheme === 'dark'
                 ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-xs font-bold'
                 : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -151,7 +151,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPreset(item.id as PdfPreset)}
-                className={`p-3 rounded-xl border text-left transition-colors duration-150 cursor-pointer ${
+                className={`p-3 rounded-md border text-left transition-colors duration-150 cursor-pointer ${
                   isSelected
                     ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950 shadow-md font-semibold'
                     : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300'
@@ -190,7 +190,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
                 key={f.id}
                 type="button"
                 onClick={() => onChangeFontFamily(f.id as FontFamily)}
-                className={`py-1.5 px-2 rounded-lg border text-center font-medium transition-colors cursor-pointer ${
+                className={`py-1.5 px-2 rounded-sm border text-center font-medium transition-colors cursor-pointer ${
                   fontFamily === f.id
                     ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/30 text-brand-600 dark:text-brand-400 font-bold'
                     : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800'
@@ -234,7 +234,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <span className="text-neutral-600 dark:text-neutral-400 font-medium">Paper Format</span>
-            <div className="flex rounded-lg border border-neutral-200 dark:border-neutral-800 p-0.5 bg-neutral-100 dark:bg-neutral-800">
+            <div className="flex rounded-sm border border-neutral-200 dark:border-neutral-800 p-0.5 bg-neutral-100 dark:bg-neutral-800">
               <button
                 type="button"
                 onClick={() => onChangePageSize('a4')}
@@ -258,7 +258,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
 
           <div className="space-y-1.5">
             <span className="text-neutral-600 dark:text-neutral-400 font-medium">Page Margins</span>
-            <div className="flex rounded-lg border border-neutral-200 dark:border-neutral-800 p-0.5 bg-neutral-100 dark:bg-neutral-800">
+            <div className="flex rounded-sm border border-neutral-200 dark:border-neutral-800 p-0.5 bg-neutral-100 dark:bg-neutral-800">
               {(['compact', 'normal', 'wide'] as MarginSize[]).map((m) => (
                 <button
                   key={m}
@@ -284,7 +284,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
         </label>
 
         {/* Cover Page Toggle */}
-        <div className="space-y-2 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
+        <div className="space-y-2 p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-neutral-800 dark:text-neutral-200">
               Standalone Cover Page
@@ -326,7 +326,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
         </div>
 
         {/* Auto Table of Contents */}
-        <div className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
+        <div className="flex items-center justify-between p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
           <div>
             <span className="font-semibold text-neutral-800 dark:text-neutral-200 block">
               Table of Contents (TOC)
@@ -344,7 +344,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
         </div>
 
         {/* Running Header & Footers */}
-        <div className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
+        <div className="flex items-center justify-between p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
           <div>
             <span className="font-semibold text-neutral-800 dark:text-neutral-200 block">
               Page Numbers & Header
@@ -362,7 +362,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
         </div>
 
         {/* Watermark */}
-        <div className="space-y-1.5 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
+        <div className="space-y-1.5 p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
           <span className="font-semibold text-neutral-800 dark:text-neutral-200 block">
             Document Watermark
           </span>

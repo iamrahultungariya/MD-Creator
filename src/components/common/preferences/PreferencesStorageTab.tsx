@@ -180,7 +180,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
 
   return (
     <div className="space-y-4">
-      {/* 300 MB Workspace Storage Limit Ring */}
+      {/* 150 MB Workspace Storage Limit Ring */}
       <StorageLimitRing variant="card" />
 
       {/* Flat Scannable Rows */}
@@ -202,7 +202,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
               type="button"
               onClick={handleExportAll}
               disabled={isExporting}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isExporting ? 'Exporting...' : 'Export Vault (JSON)'}</span>
@@ -211,7 +211,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
             <button
               type="button"
               onClick={() => restoreInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Restore Vault</span>
@@ -286,7 +286,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                 type="button"
                 onClick={handleLinkMirrorFolder}
                 disabled={isSyncingMirror}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 <FolderSync className={`w-3.5 h-3.5 ${isSyncingMirror ? 'animate-spin' : ''}`} />
                 <span>{mirrorFolderName ? 'Change Folder' : 'Link Backup Folder'}</span>
@@ -298,14 +298,14 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
                     type="button"
                     onClick={handleSyncMirrorNow}
                     disabled={isSyncingMirror}
-                    className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-600 dark:text-neutral-300 text-xs font-medium cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-600 dark:text-neutral-300 text-xs font-medium cursor-pointer disabled:opacity-50"
                   >
                     {isSyncingMirror ? 'Syncing...' : 'Sync All Now'}
                   </button>
                   <button
                     type="button"
                     onClick={handleToggleAutoMirror}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${
+                    className={`px-2.5 py-1.5 rounded-sm text-xs font-medium cursor-pointer border ${
                       autoMirror
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                         : 'border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400'
@@ -359,7 +359,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
               type="button"
               onClick={() => handleDownloadOfflinePack(offlinePackReady)}
               disabled={isWarmingPack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isWarmingPack ? 'animate-spin' : ''}`} />
               <span>
@@ -407,7 +407,7 @@ export const PreferencesStorageTab: React.FC<PreferencesStorageTabProps> = ({ do
             <button
               type="button"
               onClick={() => setResetConfirm(true)}
-              className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 text-xs font-medium transition-colors cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-900 dark:text-neutral-100 text-xs font-medium transition-colors cursor-pointer shrink-0"
             >
               Reset Defaults
             </button>

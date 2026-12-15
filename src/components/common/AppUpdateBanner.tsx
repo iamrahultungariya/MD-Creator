@@ -57,7 +57,7 @@ export const AppUpdateBanner: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.98 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto relative overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-lg p-3.5 sm:p-4 select-none"
+          className="pointer-events-auto relative overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-lg p-3.5 sm:p-4 select-none"
         >
           {/* Subtle Progress Bar during update phase */}
           {updatePhase !== 'idle' && (
@@ -120,7 +120,7 @@ export const AppUpdateBanner: React.FC = () => {
               onClick={handleUpdateClick}
               disabled={updatePhase !== 'idle'}
               whileTap={updatePhase === 'idle' ? { scale: 0.97 } : undefined}
-              className={`relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer overflow-hidden ${
+              className={`relative px-3.5 py-1.5 rounded-sm text-xs font-medium transition-colors cursor-pointer overflow-hidden ${
                 updatePhase === 'idle'
                   ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100 active:translate-y-[0.5px]'
                   : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 cursor-wait'

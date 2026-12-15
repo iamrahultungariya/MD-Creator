@@ -29,8 +29,8 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
 
   return (
     <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center p-4 sm:p-6 text-neutral-100 font-sans">
-      <div className="max-w-md w-full bg-neutral-900/60 border border-neutral-800/80 rounded-2xl p-6 sm:p-7 shadow-xl relative overflow-hidden">
-        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-neutral-800 border border-neutral-700 text-neutral-300 mb-4 mx-auto">
+      <div className="max-w-md w-full bg-neutral-900/60 border border-neutral-800/80 rounded-md p-6 sm:p-7 shadow-xl relative overflow-hidden">
+        <div className="flex items-center justify-center w-10 h-10 rounded-md bg-neutral-800 border border-neutral-700 text-neutral-300 mb-4 mx-auto">
           <ShieldAlert className="w-5 h-5 text-amber-400" />
         </div>
 
@@ -42,7 +42,7 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
         </p>
 
         {user ? (
-          <div className="bg-neutral-950/70 border border-neutral-800/80 rounded-xl p-3.5 mb-5 text-xs space-y-2 font-mono">
+          <div className="bg-neutral-950/70 border border-neutral-800/80 rounded-md p-3.5 mb-5 text-xs space-y-2 font-mono">
             <div className="flex items-center justify-between text-neutral-400">
               <span className="font-sans">Signed In As:</span>
               <span className="text-white font-medium">{user.email || user.displayName}</span>
@@ -61,7 +61,7 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
             )}
           </div>
         ) : (
-          <div className="bg-neutral-950/70 border border-neutral-800/80 rounded-xl p-3.5 mb-5 text-xs text-center text-neutral-400">
+          <div className="bg-neutral-950/70 border border-neutral-800/80 rounded-md p-3.5 mb-5 text-xs text-center text-neutral-400">
             You are currently not signed in. Please sign in with an administrator account to continue.
           </div>
         )}
@@ -70,7 +70,7 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
           {!user ? (
             <button
               onClick={() => navigate('/auth')}
-              className="w-full py-2 px-4 rounded-lg bg-neutral-100 hover:bg-white text-neutral-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2 px-4 rounded-sm bg-neutral-100 hover:bg-white text-neutral-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>Sign In to Admin Account</span>
@@ -81,7 +81,7 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
           {isLocalDev && onEnableDevBypass && (
             <button
               onClick={onEnableDevBypass}
-              className="w-full py-2 px-4 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2 px-4 rounded-sm bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <KeyRound className="w-3.5 h-3.5 text-amber-400" />
               <span>Enable Dev-Mode Test Session</span>
@@ -90,7 +90,7 @@ export const AdminAccessDenied: React.FC<AdminAccessDeniedProps> = ({
 
           <button
             onClick={() => navigate('/')}
-            className="w-full py-2 px-4 rounded-lg bg-transparent hover:bg-neutral-800/50 text-neutral-400 hover:text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2 px-4 rounded-sm bg-transparent hover:bg-neutral-800/50 text-neutral-400 hover:text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to Homepage</span>

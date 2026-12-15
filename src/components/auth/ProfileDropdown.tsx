@@ -72,7 +72,7 @@ export const ProfileDropdown: React.FC = () => {
       {/* Profile Trigger Button in Navbar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="h-8 flex items-center gap-2 px-1.5 sm:pr-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors duration-150 cursor-pointer border border-neutral-200/80 dark:border-neutral-700 select-none group"
+        className="h-8 flex items-center gap-2 px-1.5 sm:pr-2.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition-colors duration-150 cursor-pointer border border-neutral-200/80 dark:border-neutral-700 select-none group"
       >
         <img
           src={user.avatarUrl}
@@ -87,10 +87,10 @@ export const ProfileDropdown: React.FC = () => {
 
       {/* Floating Profile Popup Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 shadow-xl shadow-neutral-950/10 dark:shadow-black/50 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/90 dark:border-neutral-800 shadow-xl shadow-neutral-950/10 dark:shadow-black/50 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
           
           {/* User Info Header */}
-          <div className="p-3 bg-neutral-50/80 dark:bg-neutral-950/50 rounded-lg mb-1.5 border border-neutral-100 dark:border-neutral-800/80">
+          <div className="p-3 bg-neutral-50/80 dark:bg-neutral-950/50 rounded-sm mb-1.5 border border-neutral-100 dark:border-neutral-800/80">
             <div className="flex items-center gap-3 mb-2">
               <div 
                 className="relative group cursor-pointer shrink-0" 
@@ -150,7 +150,7 @@ export const ProfileDropdown: React.FC = () => {
                   setIsOpen(false);
                   useCheckoutModalStore.getState().openCheckout('lifetime');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 flex items-center justify-between transition-colors cursor-pointer"
+                className="w-full text-left px-3 py-2 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 flex items-center justify-between transition-colors cursor-pointer"
               >
                 <span className="font-medium">Upgrade to Pro Studio</span>
                 <span className="text-[11px] font-mono tabular-nums text-neutral-600 dark:text-neutral-300">
@@ -164,7 +164,7 @@ export const ProfileDropdown: React.FC = () => {
                 setIsOpen(false);
                 usePreferencesStore.getState().openPreferences();
               }}
-              className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center gap-2.5 transition-colors cursor-pointer group"
+              className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center gap-2.5 transition-colors cursor-pointer group"
             >
               <SlidersHorizontal className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
               <span>Preferences (Ctrl+,)</span>
@@ -176,7 +176,7 @@ export const ProfileDropdown: React.FC = () => {
                   setIsOpen(false);
                   navigate('/admin');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center justify-between transition-colors cursor-pointer group"
+                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center justify-between transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
@@ -190,7 +190,7 @@ export const ProfileDropdown: React.FC = () => {
           </div>
 
           {/* Storage Telemetry - Sleek Compact Bar */}
-          <div className="my-1.5 p-2.5 rounded-lg bg-neutral-50/80 dark:bg-neutral-950/50 border border-neutral-100 dark:border-neutral-800/80 font-sans">
+          <div className="my-1.5 p-2.5 rounded-sm bg-neutral-50/80 dark:bg-neutral-950/50 border border-neutral-100 dark:border-neutral-800/80 font-sans">
             <div className="flex items-center justify-between text-xs mb-1.5">
               <div className="flex items-center gap-1.5 font-medium text-neutral-700 dark:text-neutral-300">
                 <Database className="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500" />
@@ -227,7 +227,7 @@ export const ProfileDropdown: React.FC = () => {
           <div className="pt-1 border-t border-neutral-100 dark:border-neutral-800">
             <button
               onClick={handleSignOut}
-              className="w-full text-left px-3 py-2 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors cursor-pointer text-xs font-semibold group"
+              className="w-full text-left px-3 py-2 rounded-sm text-neutral-600 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors cursor-pointer text-xs font-semibold group"
             >
               <LogOut className="w-4 h-4 text-neutral-400 group-hover:text-rose-500 transition-colors" />
               <span>Sign Out</span>

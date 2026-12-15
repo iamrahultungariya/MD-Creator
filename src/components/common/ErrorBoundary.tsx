@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div className="min-h-screen bg-[#FBFAFD] dark:bg-[#0E0B14] text-[#1B1626] dark:text-[#EDEAF5] flex flex-col items-center justify-center p-6 text-center select-none font-sans">
           <div className="max-w-md w-full bg-white dark:bg-[#15111E] border border-neutral-200 dark:border-neutral-800 rounded-3xl p-8 shadow-2xl space-y-6">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-7 h-7" />
             </div>
 
@@ -109,7 +109,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             </div>
 
             {this.state.error?.message && (
-              <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-950/70 border border-neutral-200 dark:border-neutral-800/80 text-[11px] font-mono text-neutral-600 dark:text-neutral-400 max-w-full text-left max-h-48 overflow-y-auto whitespace-pre-wrap break-words">
+              <div className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-950/70 border border-neutral-200 dark:border-neutral-800/80 text-[11px] font-mono text-neutral-600 dark:text-neutral-400 max-w-full text-left max-h-48 overflow-y-auto whitespace-pre-wrap break-words">
                 <div className="font-semibold text-rose-500 mb-1">{this.state.error.message}</div>
                 {this.state.componentStack && (
                   <div className="text-[10px] opacity-75 mt-1 border-t border-neutral-200 dark:border-neutral-800 pt-1">
@@ -122,7 +122,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
               <button
                 onClick={this.handleReload}
-                className="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs active:translate-y-[1px]"
+                className="w-full sm:flex-1 py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs active:translate-y-[1px]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reload App</span>
@@ -130,7 +130,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
               <button
                 onClick={this.handleGoHome}
-                className="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer border border-neutral-200 dark:border-neutral-700"
+                className="w-full sm:flex-1 py-2.5 px-4 rounded-md bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer border border-neutral-200 dark:border-neutral-700"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Go to Home</span>

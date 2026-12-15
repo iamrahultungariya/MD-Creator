@@ -77,7 +77,7 @@ export const AuthPage: React.FC = () => {
       {/* Back to Home button */}
       <button
         onClick={() => navigate('/')}
-        className="absolute top-6 left-6 flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shadow-2xs font-sans"
+        className="absolute top-6 left-6 flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shadow-2xs font-sans"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Home</span>
@@ -95,7 +95,7 @@ export const AuthPage: React.FC = () => {
               <img 
                 src="/logo.png" 
                 alt="WriterMD" 
-                className="w-11 h-11 rounded-xl object-contain shadow-md ring-1 ring-white/10" 
+                className="w-11 h-11 rounded-md object-contain shadow-md ring-1 ring-white/10" 
               />
               <div>
                 <div className="text-base font-black tracking-tight text-white flex items-center gap-1.5">
@@ -117,7 +117,7 @@ export const AuthPage: React.FC = () => {
                 const Icon = b.icon;
                 return (
                   <div key={idx} className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-neutral-800 text-brand-400 flex items-center justify-center shrink-0 mt-0.5 border border-neutral-700/60">
+                    <div className="w-7 h-7 rounded-sm bg-neutral-800 text-brand-400 flex items-center justify-center shrink-0 mt-0.5 border border-neutral-700/60">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div>
@@ -157,14 +157,14 @@ export const AuthPage: React.FC = () => {
             </div>
 
             {/* Segmented Mode Toggle Tabs */}
-            <div className="flex p-1 bg-neutral-100 dark:bg-neutral-800 rounded-xl text-xs font-semibold">
+            <div className="flex p-1 bg-neutral-100 dark:bg-neutral-800 rounded-md text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => {
                   setMode('signup');
                   setFormError(null);
                 }}
-                className={`flex-1 py-2 rounded-lg transition-colors duration-150 cursor-pointer ${
+                className={`flex-1 py-2 rounded-sm transition-colors duration-150 cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-2xs font-bold'
                     : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -178,7 +178,7 @@ export const AuthPage: React.FC = () => {
                   setMode('signin');
                   setFormError(null);
                 }}
-                className={`flex-1 py-2 rounded-lg transition-colors duration-150 cursor-pointer ${
+                className={`flex-1 py-2 rounded-sm transition-colors duration-150 cursor-pointer ${
                   mode === 'signin'
                     ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-2xs font-bold'
                     : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -190,7 +190,7 @@ export const AuthPage: React.FC = () => {
 
             {/* Error Alert */}
             {formError && (
-              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+              <div className="p-3 rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{formError}</span>
               </div>
@@ -211,7 +211,7 @@ export const AuthPage: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Alex"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-colors duration-150"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-colors duration-150"
                     />
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export const AuthPage: React.FC = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="author@journal.org"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-colors duration-150"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-colors duration-150"
                   />
                 </div>
               </div>
@@ -246,7 +246,7 @@ export const AuthPage: React.FC = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-colors duration-150"
+                    className="w-full pl-10 pr-11 py-2.5 rounded-md border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-colors duration-150"
                   />
                   <button
                     type="button"
@@ -261,7 +261,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-xs shadow-xs transition-colors duration-150 cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-xs shadow-xs transition-colors duration-150 cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
               >
                 {isLoading ? (
                   <>

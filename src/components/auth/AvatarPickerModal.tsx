@@ -80,13 +80,13 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({ isOpen, on
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-lg bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-neutral-900 dark:text-neutral-100 font-sans"
+        className="w-full max-w-lg bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-neutral-900 dark:text-neutral-100 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="px-5 py-3.5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/70 dark:bg-neutral-950/40 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-500/20">
+            <div className="w-8 h-8 rounded-sm bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-500/20">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -101,7 +101,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({ isOpen, on
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-800 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-sm flex items-center justify-center text-neutral-400 hover:text-neutral-800 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             title="Close (Esc)"
           >
             <X className="w-4 h-4" />
@@ -118,7 +118,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({ isOpen, on
               <button
                 key={preset.id}
                 onClick={() => setSelectedId(preset.id)}
-                className={`group p-3 rounded-lg border text-center transition-[border-color,background-color] duration-150 cursor-pointer flex flex-col items-center gap-2 relative ${
+                className={`group p-3 rounded-sm border text-center transition-[border-color,background-color] duration-150 cursor-pointer flex flex-col items-center gap-2 relative ${
                   isSelected
                     ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/30'
                     : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-950/40 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100/50 dark:hover:bg-neutral-800/50'
@@ -158,14 +158,14 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({ isOpen, on
         <div className="px-5 py-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/70 dark:bg-neutral-950/40 shrink-0">
           <button
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             Cancel
           </button>
 
           <button
             onClick={handleApply}
-            className="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors duration-150 cursor-pointer flex items-center gap-1.5 active:translate-y-[1px]"
+            className="px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors duration-150 cursor-pointer flex items-center gap-1.5 active:translate-y-[1px]"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Apply Avatar</span>

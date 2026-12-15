@@ -257,13 +257,13 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
 
         <div className="flex items-center gap-2 shrink-0">
           {/* Time Window Switcher (Zero-Icon Monospace Pills) */}
-          <div className="flex items-center p-0.5 bg-neutral-100 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800/90 rounded-xl text-xs font-mono font-semibold">
+          <div className="flex items-center p-0.5 bg-neutral-100 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800/90 rounded-md text-xs font-mono font-semibold">
             {[7, 14, 30].map((days) => (
               <button
                 key={days}
                 type="button"
                 onClick={() => setTimeRange(days as any)}
-                className={`px-3 py-1 rounded-lg transition-all cursor-pointer text-xs ${
+                className={`px-3 py-1 rounded-sm transition-all cursor-pointer text-xs ${
                   timeRange === days
                     ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold shadow-2xs'
                     : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
@@ -277,7 +277,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
           <button
             type="button"
             onClick={handleRefresh}
-            className="px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs font-mono transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs font-mono transition-colors cursor-pointer"
             title="Refresh Metrics"
           >
             {isRefreshing ? 'Syncing...' : 'Refresh'}
@@ -286,7 +286,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
       </div>
 
       {/* ── Registered Accounts & Anonymous Telemetry Status ─────────────── */}
-      <div className="p-4 rounded-xl bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
+      <div className="p-4 rounded-md bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200/60 dark:border-neutral-800/60 pb-2.5">
           <div>
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
@@ -310,7 +310,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
             registeredUsers.map((u) => (
               <div
                 key={u.id}
-                className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200/70 dark:border-neutral-800/80 flex items-center justify-between gap-3"
+                className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200/70 dark:border-neutral-800/80 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -339,7 +339,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
         {/* Card 1: Visitors & Cohort Split */}
-        <div className="p-4 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
+        <div className="p-4 rounded-md bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
           <div className="flex items-center justify-between text-[10px] font-mono tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
             <span>Total Audience ({timeRange}d)</span>
             <span className="text-neutral-400 font-normal">Avg {(totalPeriodVisitors / timeRange).toFixed(1)}/d</span>
@@ -364,7 +364,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
         </div>
 
         {/* Card 2: Active Writers (DAU) */}
-        <div className="p-4 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
+        <div className="p-4 rounded-md bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
           <div className="flex items-center justify-between text-[10px] font-mono tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
             <span>Writing Sessions ({timeRange}d)</span>
             <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
@@ -388,7 +388,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
         </div>
 
         {/* Card 3: Avg Writing Time */}
-        <div className="p-4 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
+        <div className="p-4 rounded-md bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
           <div className="text-[10px] font-mono tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
             Avg Writing Dwell ({timeRange}d)
           </div>
@@ -406,7 +406,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
         </div>
 
         {/* Card 4: Top Feature Adoption */}
-        <div className="p-4 rounded-xl bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
+        <div className="p-4 rounded-md bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-2">
           <div className="text-[10px] font-mono tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
             Lead Capability ({timeRange}d)
           </div>
@@ -427,7 +427,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
       </div>
 
       {/* ── Smooth Mountain Spline Area Chart (Zero Icons) ─────────────────── */}
-      <div className="p-5 rounded-xl bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-4">
+      <div className="p-5 rounded-md bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
@@ -460,7 +460,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         
         {/* Module 1: Export Format Ratio */}
-        <div className="p-5 rounded-xl bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
+        <div className="p-5 rounded-md bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Document Export Ratio
@@ -500,21 +500,21 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
 
           {/* Format Typographic Columns */}
           <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-xs">
-            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
+            <div className="p-2.5 rounded-sm bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
               <span className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase block">PDF FORMAT</span>
               <div className="text-sm font-bold text-neutral-900 dark:text-white mt-0.5 tabular-nums">
                 {exportBreakdown.pdf.count} <span className="text-[10px] text-neutral-400 font-normal">({exportBreakdown.pdf.pct}%)</span>
               </div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
+            <div className="p-2.5 rounded-sm bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
               <span className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase block">WORD .DOCX</span>
               <div className="text-sm font-bold text-neutral-900 dark:text-white mt-0.5 tabular-nums">
                 {exportBreakdown.docx.count} <span className="text-[10px] text-neutral-400 font-normal">({exportBreakdown.docx.pct}%)</span>
               </div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
+            <div className="p-2.5 rounded-sm bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
               <span className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase block">MARKDOWN .MD</span>
               <div className="text-sm font-bold text-neutral-900 dark:text-white mt-0.5 tabular-nums">
                 {exportBreakdown.md.count} <span className="text-[10px] text-neutral-400 font-normal">({exportBreakdown.md.pct}%)</span>
@@ -524,7 +524,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
         </div>
 
         {/* Module 2: Mimo AI Velocity & Diurnal Spread */}
-        <div className="p-5 rounded-xl bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
+        <div className="p-5 rounded-md bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Mimo AI Assists &amp; Diurnal Spread
@@ -538,13 +538,13 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
           </p>
 
           <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-xs">
-            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
+            <div className="p-2.5 rounded-sm bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
               <span className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase block">AI CHAT QUERIES</span>
               <span className="text-base font-bold text-neutral-900 dark:text-neutral-100 tabular-nums">
                 {mimoVelocity.aiQueries}
               </span>
             </div>
-            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
+            <div className="p-2.5 rounded-sm bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/60">
               <span className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase block">SLASH COMMAND INSERTS</span>
               <span className="text-base font-bold text-neutral-900 dark:text-neutral-100 tabular-nums">
                 {mimoVelocity.slashAssists}
@@ -559,7 +559,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
             </div>
             <div className="grid grid-cols-4 gap-1.5 text-[10px] font-mono">
               {diurnalStats.map((d) => (
-                <div key={d.label} className="p-2 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/70 dark:border-neutral-800/70 text-center">
+                <div key={d.label} className="p-2 rounded-sm bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/70 dark:border-neutral-800/70 text-center">
                   <div className="text-neutral-500 dark:text-neutral-400 text-[9px] truncate mb-0.5">
                     {d.label.split(' ')[0]}
                   </div>
@@ -578,7 +578,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         
         {/* Left 2 Cols: Feature Usage Breakdown (Ranked Telemetry) */}
-        <div className="lg:col-span-2 p-5 rounded-xl bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
+        <div className="lg:col-span-2 p-5 rounded-md bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
@@ -639,7 +639,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
         </div>
 
         {/* Right 1 Col: Filterable Real-Time Stream */}
-        <div className="p-5 rounded-xl bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3 flex flex-col">
+        <div className="p-5 rounded-md bg-white dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 space-y-3 flex flex-col">
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight">
@@ -685,7 +685,7 @@ export const ActiveUserDashboard: React.FC<ActiveUserDashboardProps> = ({ onRefr
               filteredFeed.map((ev) => (
                 <div
                   key={ev.id}
-                  className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/80 space-y-1 text-xs"
+                  className="p-2.5 rounded-sm bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/70 dark:border-neutral-800/80 space-y-1 text-xs"
                 >
                   <div className="flex items-center justify-between text-[10px] font-mono text-neutral-500 dark:text-neutral-400">
                     <span className="font-semibold text-neutral-700 dark:text-neutral-300">

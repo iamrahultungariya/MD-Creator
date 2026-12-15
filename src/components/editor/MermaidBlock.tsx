@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useThemeStore } from '../../stores/useThemeStore';
-import { GitBranch, AlertCircle, Copy, Check, Loader2 } from 'lucide-react';
+import { GitBranch, AlertCircle, Copy, Check, Loader2, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
 interface MermaidBlockProps {
   chart: string;
@@ -43,6 +43,8 @@ const MermaidBlockComponent: React.FC<MermaidBlockProps> = ({ chart, forceTheme 
   const [isDebouncing, setIsDebouncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedSvg, setCopiedSvg] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const chartIdRef = useRef(`mermaid_${Math.random().toString(36).substring(2, 9)}`);
 
   useEffect(() => {
@@ -163,10 +165,17 @@ const MermaidBlockComponent: React.FC<MermaidBlockProps> = ({ chart, forceTheme 
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCopySvg = () => {
+    if (!svgContent) return;
+    navigator.clipboard.writeText(svgContent);
+    setCopiedSvg(true);
+    setTimeout(() => setCopiedSvg(false), 2000);
+  };
+
   // If there is an error and no previous valid SVG to display
   if (error && !svgContent) {
     return (
-      <div className="my-4 p-4 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 text-xs select-none">
+      <div className="my-4 p-4 rounded-md border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 text-xs select-none">
         <div className="flex items-center justify-between gap-2 mb-2 text-red-700 dark:text-red-400 font-semibold">
           <div className="flex items-center gap-1.5">
             <AlertCircle className="w-4 h-4" />
@@ -180,7 +189,7 @@ const MermaidBlockComponent: React.FC<MermaidBlockProps> = ({ chart, forceTheme 
             <span>{copied ? 'Copied' : 'Copy code'}</span>
           </button>
         </div>
-        <pre className="p-3 rounded-lg bg-white dark:bg-neutral-900 border border-red-200/60 dark:border-red-900/30 overflow-x-auto text-[11px] font-mono-code text-red-600 dark:text-red-300">
+        <pre className="p-3 rounded-sm bg-white dark:bg-neutral-900 border border-red-200/60 dark:border-red-900/30 overflow-x-auto text-[11px] font-mono-code text-red-600 dark:text-red-300">
           {chart}
         </pre>
       </div>
@@ -188,7 +197,7 @@ const MermaidBlockComponent: React.FC<MermaidBlockProps> = ({ chart, forceTheme 
   }
 
   return (
-    <div className="my-4 rounded-2xl border border-current/15 bg-current/[0.03] text-inherit p-4 sm:p-6 overflow-hidden flex flex-col items-center group relative shadow-2xs transition-colors select-none">
+    <div className="my-4 rounded-md border border-current/15 bg-current/[0.03] text-inherit p-4 sm:p-6 overflow-hidden flex flex-col items-center group relative shadow-2xs transition-colors select-none">
       {/* Header Bar with Live Status */}
       <div className="w-full flex items-center justify-between text-[11px] opacity-75 mb-3 pb-2 border-b border-current/10 no-print">
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-inherit">
@@ -201,14 +210,61 @@ const MermaidBlockComponent: React.FC<MermaidBlockProps> = ({ chart, forceTheme 
             </span>
           )}
         </div>
-        <button
-          onClick={handleCopy}
-          className="flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
-          title="Copy Mermaid source"
-        >
-          {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-          <span className="text-[10px]">{copied ? 'Copied' : 'Source'}</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          {svgContent ? (
+            <div className="flex items-center gap-1 pr-2 border-r border-current/15">
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.max(0.6, Math.round((z - 0.15) * 100) / 100))}
+                className="p-0.5 opacity-70 hover:opacity-100 cursor-pointer"
+                title="Zoom out"
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <span className="text-[10px] font-mono tabular-nums min-w-[34px] text-center">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.min(2, Math.round((z + 0.15) * 100) / 100))}
+                className="p-0.5 opacity-70 hover:opacity-100 cursor-pointer"
+                title="Zoom in"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
+              {zoom !== 1 && (
+                <button
+                  type="button"
+                  onClick={() => setZoom(1)}
+                  className="p-0.5 opacity-70 hover:opacity-100 cursor-pointer"
+                  title="Reset zoom"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          ) : null}
+          {svgContent ? (
+            <button
+              type="button"
+              onClick={handleCopySvg}
+              className="flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+              title="Copy SVG markup"
+            >
+              {copiedSvg ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+              <span className="text-[10px]">{copiedSvg ? 'SVG Copied' : 'SVG'}</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+            title="Copy Mermaid source"
+          >
+            {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+            <span className="text-[10px]">{copied ? 'Copied' : 'Source'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Render Area */}
@@ -220,7 +276,11 @@ const MermaidBlockComponent: React.FC<MermaidBlockProps> = ({ chart, forceTheme 
       ) : (
         <div 
           className="mermaid-render-container w-full overflow-x-auto flex justify-center py-2 [&>svg]:max-w-full [&>svg]:h-auto transition-opacity duration-150"
-          style={{ opacity: isDebouncing ? 0.75 : 1 }}
+          style={{
+            opacity: isDebouncing ? 0.75 : 1,
+            transform: zoom !== 1 ? `scale(${zoom})` : undefined,
+            transformOrigin: 'top center',
+          }}
           dangerouslySetInnerHTML={{ __html: svgContent }}
         />
       )}

@@ -108,12 +108,12 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 font-sans">
       <div 
         data-table-builder="true"
-        className="w-full max-w-3xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150 font-sans"
+        className="w-full max-w-3xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150 font-sans"
       >
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/50 dark:bg-neutral-950/40">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-500/20 shadow-2xs">
+            <div className="w-9 h-9 rounded-sm bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-500/20 shadow-2xs">
               <Table2 className="w-5 h-5" />
             </div>
             <div>
@@ -127,7 +127,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-sm flex items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -150,7 +150,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
               <button
                 type="button"
                 onClick={addColumn}
-                className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                className="px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
               >
                 <Columns className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                 <span>Add Column</span>
@@ -158,7 +158,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
               <button
                 type="button"
                 onClick={addRow}
-                className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                className="px-2.5 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
               >
                 <Rows className="w-3.5 h-3.5 text-emerald-500" />
                 <span>Add Row</span>
@@ -167,7 +167,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
           </div>
 
           {/* Interactive Grid Container */}
-          <div className="overflow-x-auto border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-neutral-900 shadow-2xs">
+          <div className="overflow-x-auto border border-neutral-200 dark:border-neutral-800 rounded-sm bg-white dark:bg-neutral-900 shadow-2xs">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-neutral-100/70 dark:bg-neutral-800/60 border-b border-neutral-200 dark:border-neutral-800">
@@ -181,7 +181,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
                             value={h}
                             onChange={(e) => updateHeader(colIdx, e.target.value)}
                             placeholder={`Header ${colIdx + 1}`}
-                            className="w-full px-2.5 py-1 text-xs font-bold rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+                            className="w-full px-2.5 py-1 text-xs font-bold rounded-sm border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
                           />
                           {headers.length > 1 && (
                             <button
@@ -225,7 +225,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
                           value={cell}
                           onChange={(e) => updateCell(rowIdx, colIdx, e.target.value)}
                           placeholder="Empty cell..."
-                          className={`w-full px-2.5 py-1.5 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 ${
+                          className={`w-full px-2.5 py-1.5 text-xs rounded-sm border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 ${
                             alignments[colIdx] === 'center' ? 'text-center' : alignments[colIdx] === 'right' ? 'text-right' : 'text-left'
                           }`}
                         />
@@ -254,7 +254,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
             <label className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
               Generated Markdown Output Preview
             </label>
-            <pre className="p-3 bg-neutral-900 text-neutral-200 dark:bg-neutral-950 rounded-lg font-mono text-[11px] overflow-x-auto border border-neutral-800">
+            <pre className="p-3 bg-neutral-900 text-neutral-200 dark:bg-neutral-950 rounded-sm font-mono text-[11px] overflow-x-auto border border-neutral-800">
               {generateMarkdown()}
             </pre>
           </div>
@@ -265,14 +265,14 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 rounded-sm text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleInsert}
-            className="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-2xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-2xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer"
           >
             <Check className="w-4 h-4" />
             <span>Insert Table into Document</span>

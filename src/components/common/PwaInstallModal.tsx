@@ -74,7 +74,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
       }}
     >
       <div 
-        className="relative w-full max-w-md rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl p-6 text-neutral-900 dark:text-neutral-100 animate-in zoom-in-95 duration-150 font-sans"
+        className="relative w-full max-w-md rounded-md bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-2xl p-6 text-neutral-900 dark:text-neutral-100 animate-in zoom-in-95 duration-150 font-sans"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -83,7 +83,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
         <button
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -93,7 +93,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
           <img 
             src="/logo.png" 
             alt="WriterMD Logo" 
-            className="w-11 h-11 rounded-lg object-contain shadow-2xs shrink-0 border border-neutral-200/80 dark:border-neutral-800" 
+            className="w-11 h-11 rounded-sm object-contain shadow-2xs shrink-0 border border-neutral-200/80 dark:border-neutral-800" 
           />
           <div>
             <div className="flex items-center gap-2">
@@ -112,17 +112,17 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
 
         {/* Feature Highlights Grid */}
         <div className="grid grid-cols-3 gap-2 mb-5">
-          <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
+          <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
             <WifiOff className="w-4 h-4 text-sky-500 mx-auto mb-1.5" />
             <div className="text-[11px] font-bold">100% Offline</div>
             <div className="text-[9.5px] text-neutral-400">IndexedDB sync</div>
           </div>
-          <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
+          <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
             <Zap className="w-4 h-4 text-amber-500 mx-auto mb-1.5" />
             <div className="text-[11px] font-bold">Instant Launch</div>
             <div className="text-[9.5px] text-neutral-400">Zero startup lag</div>
           </div>
-          <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
+          <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-800 text-center">
             <ShieldCheck className="w-4 h-4 text-brand-600 dark:text-brand-400 mx-auto mb-1.5" />
             <div className="text-[11px] font-bold">Local First</div>
             <div className="text-[9.5px] text-neutral-400">100% private</div>
@@ -131,7 +131,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
 
         {/* Primary Action Button */}
         {installSuccess || isInstalled ? (
-          <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center justify-center gap-2 text-xs font-bold mb-4 shadow-2xs">
+          <div className="p-3.5 rounded-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center justify-center gap-2 text-xs font-bold mb-4 shadow-2xs">
             <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>WriterMD is installed as an application</span>
           </div>
@@ -140,7 +140,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
             <button
               onClick={handleInstallClick}
               disabled={isInstalling}
-              className="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors duration-150 flex items-center justify-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-sm bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors duration-150 flex items-center justify-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               <span>
@@ -153,22 +153,13 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({ isOpen, onClos
             </button>
 
             {installFeedback && (
-              <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs leading-relaxed text-center">
+              <div className="p-2.5 rounded-sm bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs leading-relaxed text-center">
                 {installFeedback}
               </div>
             )}
           </div>
         )}
 
-        {/* Footer Close Button */}
-        <div className="pt-3 border-t border-neutral-100 dark:border-neutral-800 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
-          >
-            Close
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -45,7 +45,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
       {/* Active User Telemetry Dock (Mimo Minimalist Style) */}
       <div 
         onClick={() => onNavigateTab('analytics')}
-        className="p-3.5 rounded-xl bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs group"
+        className="p-3.5 rounded-md bg-neutral-900/40 border border-neutral-800/80 hover:border-neutral-700 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs group"
       >
         <div className="flex items-center gap-2.5">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
@@ -76,7 +76,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
         
         {/* Pending Articles Quick List */}
-        <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80 space-y-3">
+        <div className="p-4 rounded-md bg-neutral-900/40 border border-neutral-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-neutral-200 tracking-tight">
               Pending Blog Submissions ({stats.pendingBlogs})
@@ -90,7 +90,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
           </div>
 
           {pendingArticles.length === 0 ? (
-            <div className="py-6 text-center space-y-1.5 rounded-lg bg-neutral-950/60 border border-neutral-800/60">
+            <div className="py-6 text-center space-y-1.5 rounded-sm bg-neutral-950/60 border border-neutral-800/60">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 mx-auto" />
               <p className="text-xs font-medium text-neutral-300">All Clear: No Pending Submissions</p>
               <p className="text-[11px] text-neutral-500 max-w-xs mx-auto">
@@ -102,7 +102,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
               {pendingArticles.map((article) => (
                 <div
                   key={article.id}
-                  className="p-3 rounded-lg bg-neutral-950/60 border border-neutral-800/70 hover:border-neutral-700/80 transition-colors flex items-center justify-between gap-3 text-xs"
+                  className="p-3 rounded-sm bg-neutral-950/60 border border-neutral-800/70 hover:border-neutral-700/80 transition-colors flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
@@ -133,7 +133,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
         </div>
 
         {/* Pending Reviews Quick List */}
-        <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80 space-y-3">
+        <div className="p-4 rounded-md bg-neutral-900/40 border border-neutral-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-neutral-200 tracking-tight">
               Pending Reviews ({stats.pendingReviews})
@@ -147,7 +147,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
           </div>
 
           {pendingReviews.length === 0 ? (
-            <div className="py-6 text-center space-y-1.5 rounded-lg bg-neutral-950/60 border border-neutral-800/60">
+            <div className="py-6 text-center space-y-1.5 rounded-sm bg-neutral-950/60 border border-neutral-800/60">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 mx-auto" />
               <p className="text-xs font-medium text-neutral-300">All Clear: No Pending Reviews</p>
               <p className="text-[11px] text-neutral-500 max-w-xs mx-auto">
@@ -159,7 +159,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
               {pendingReviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-3 rounded-lg bg-neutral-950/60 border border-neutral-800/70 hover:border-neutral-700/80 transition-colors flex items-center justify-between gap-3 text-xs"
+                  className="p-3 rounded-sm bg-neutral-950/60 border border-neutral-800/70 hover:border-neutral-700/80 transition-colors flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-neutral-400 mb-1">

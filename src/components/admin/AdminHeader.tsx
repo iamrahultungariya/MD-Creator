@@ -96,7 +96,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <button
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800/70 border border-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
+            className="p-1.5 rounded-sm text-neutral-400 hover:text-white hover:bg-neutral-800/70 border border-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
             title="Refresh database records"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-neutral-200' : ''}`} />
@@ -104,7 +104,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
           <button
             onClick={() => navigate('/')}
-            className="px-2.5 py-1 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-800/70 border border-neutral-800 transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-2.5 py-1 rounded-sm text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-800/70 border border-neutral-800 transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <span>Public Site</span>
             <ExternalLink className="w-3 h-3 text-neutral-500" />
@@ -144,7 +144,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 cursor-pointer border ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-sm text-xs font-medium transition-colors shrink-0 cursor-pointer border ${
                   isActive
                     ? 'bg-neutral-800/90 text-white border-neutral-700/80 shadow-2xs font-semibold'
                     : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900/60 border-transparent'

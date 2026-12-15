@@ -72,7 +72,7 @@ export const MimoIntroModal: React.FC = () => {
       onClick={closeMimoIntro}
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl max-h-[90vh] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -103,7 +103,7 @@ export const MimoIntroModal: React.FC = () => {
 
             <button
               onClick={closeMimoIntro}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
               title="Close dialog"
               aria-label="Close"
             >
@@ -115,12 +115,12 @@ export const MimoIntroModal: React.FC = () => {
         {/* Scrollable Content (Flattened list - zero Russian-doll card clutter) */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
           {/* Note */}
-          <div className="p-3.5 rounded-lg bg-neutral-100/70 dark:bg-neutral-800/50 border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs leading-relaxed">
+          <div className="p-3.5 rounded-sm bg-neutral-100/70 dark:bg-neutral-800/50 border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs leading-relaxed">
             We removed confusing technical jargon, eliminated battery-draining 3D canvas loads, and engineered Mimo to stay idle until you press <kbd className="font-mono px-1 py-0.5 rounded bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200">Ctrl+J</kbd>.
           </div>
 
           {/* Comparison Rows */}
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-lg overflow-hidden bg-white dark:bg-neutral-900">
+          <div className="divide-y divide-neutral-100 dark:divide-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-sm overflow-hidden bg-white dark:bg-neutral-900">
             {COMPARISONS.map((item, idx) => (
               <div key={idx} className="p-4 space-y-2">
                 <div className="font-semibold text-xs text-neutral-900 dark:text-white uppercase tracking-wider">
@@ -148,7 +148,7 @@ export const MimoIntroModal: React.FC = () => {
           </div>
 
           {/* Shortcut Callout */}
-          <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between text-xs">
+          <div className="p-3 rounded-sm bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between text-xs">
             <span className="text-neutral-600 dark:text-neutral-400">Shortcut in Document Editor:</span>
             <div className="flex items-center gap-1 font-mono font-semibold text-neutral-800 dark:text-neutral-200">
               <kbd className="px-2 py-0.5 rounded bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 shadow-2xs">
@@ -166,13 +166,13 @@ export const MimoIntroModal: React.FC = () => {
         <div className="p-4 sm:p-5 border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50 shrink-0 flex items-center justify-end gap-2.5">
           <button
             onClick={closeMimoIntro}
-            className="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-sm text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             Close
           </button>
           <button
             onClick={handleOpenEditor}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 active:translate-y-[1px] shadow-xs transition-colors duration-150 cursor-pointer"
+            className="px-4 py-2 rounded-sm text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 active:translate-y-[1px] shadow-xs transition-colors duration-150 cursor-pointer"
           >
             Open Document to Try
           </button>

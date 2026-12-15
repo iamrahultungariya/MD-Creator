@@ -29,7 +29,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150 font-sans"
+        className="w-full max-w-3xl max-h-[90vh] bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/90 dark:border-neutral-800 shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -43,7 +43,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -103,7 +103,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                     setIsActionPending(false);
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                className="px-4 py-2 rounded-md bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{isActionPending ? 'Publishing...' : 'Approve & Publish Live'}</span>
@@ -123,7 +123,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                     setIsActionPending(false);
                   }
                 }}
-                className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-rose-950/70 text-rose-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+                className="px-3 py-2 rounded-md bg-neutral-800 hover:bg-rose-950/70 text-rose-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Reject</span>
@@ -145,7 +145,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                         setIsActionPending(false);
                       }
                     }}
-                    className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-amber-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+                    className="px-3 py-2 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-amber-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Unpublish</span>
@@ -155,7 +155,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                   href={`/blog/${article.slug || article.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-medium text-xs flex items-center gap-1.5 transition-colors border border-neutral-700/60"
+                  className="px-3 py-2 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-medium text-xs flex items-center gap-1.5 transition-colors border border-neutral-700/60"
                 >
                   <span>View Public Page</span>
                   <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
@@ -166,7 +166,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 font-semibold text-xs transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-md bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 font-semibold text-xs transition-colors cursor-pointer"
             >
               Close
             </button>

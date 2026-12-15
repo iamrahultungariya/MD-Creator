@@ -88,7 +88,7 @@ export const HomePage: React.FC = () => {
         {/* Modernized Bottom Call-to-Action */}
         <section className="py-16 sm:py-24 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 font-sans">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 px-6 py-12 sm:px-12 sm:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+            <div className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 px-6 py-12 sm:px-12 sm:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
               <div className="max-w-xl space-y-3">
                 <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-widest">
                   Start Writing

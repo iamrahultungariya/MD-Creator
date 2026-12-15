@@ -174,7 +174,7 @@ export const SmoothMountainChart: React.FC<SmoothMountainChartProps> = ({
           Cohort Spline Isolation:
         </div>
 
-        <div className="flex items-center gap-1.5 p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800/80 text-[11px] font-mono">
+        <div className="flex items-center gap-1.5 p-0.5 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800/80 text-[11px] font-mono">
           <button
             type="button"
             onClick={() => setActiveCohort('all')}
@@ -222,7 +222,7 @@ export const SmoothMountainChart: React.FC<SmoothMountainChartProps> = ({
         </div>
       </div>
 
-      <div className="relative w-full select-none overflow-hidden rounded-xl bg-neutral-950/30 p-1">
+      <div className="relative w-full select-none overflow-hidden rounded-md bg-neutral-950/30 p-1">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-60 sm:h-72 overflow-visible"
@@ -403,7 +403,7 @@ export const SmoothMountainChart: React.FC<SmoothMountainChartProps> = ({
               transform: getX(hoverIndex) > width * 0.7 ? 'translateX(-105%)' : 'translateX(10px)',
             }}
           >
-            <div className="p-3 rounded-xl bg-white/95 dark:bg-neutral-950/95 border border-neutral-200/90 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xl backdrop-blur-md min-w-[185px] space-y-2">
+            <div className="p-3 rounded-md bg-white/95 dark:bg-neutral-950/95 border border-neutral-200/90 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xl backdrop-blur-md min-w-[185px] space-y-2">
               <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800/80 pb-1.5 font-mono">
                 <span className="text-xs font-semibold">
                   {formatShortDate(activeRecord.date)}

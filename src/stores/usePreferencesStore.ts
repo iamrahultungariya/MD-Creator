@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import {
+  DEFAULT_LINT_RULES,
+  LintRuleId,
+  LintRulesConfig,
+} from '../features/editor/extensions/markdownLinter';
 
 export type EditorFontFamily = 'Geist Mono' | 'JetBrains Mono' | 'Consolas' | 'monospace';
 export type EditorLineHeight = 'compact' | 'normal' | 'relaxed';
@@ -14,7 +19,10 @@ interface PreferencesState {
 
   // Behaviors
   wordWrap: boolean;
-  tabSize: 2 | 4;
+  showIndentGuides: boolean;
+  formatOnSave: boolean;
+  lintEnabled: boolean;
+  lintRules: LintRulesConfig;
   lineNumbers: boolean;
   autoCloseBrackets: boolean;
 
@@ -32,7 +40,10 @@ interface PreferencesState {
   setFontSize: (size: number) => void;
   setLineHeight: (height: EditorLineHeight) => void;
   setWordWrap: (wrap: boolean) => void;
-  setTabSize: (size: 2 | 4) => void;
+  setShowIndentGuides: (show: boolean) => void;
+  setFormatOnSave: (enabled: boolean) => void;
+  setLintEnabled: (enabled: boolean) => void;
+  setLintRule: (ruleId: LintRuleId, enabled: boolean) => void;
   setLineNumbers: (show: boolean) => void;
   setAutoCloseBrackets: (enable: boolean) => void;
   setTypewriterMode: (enabled: boolean) => void;
@@ -50,7 +61,10 @@ const DEFAULT_PREFERENCES = {
   fontSize: 15,
   lineHeight: 'normal' as EditorLineHeight,
   wordWrap: true,
-  tabSize: 2 as 2 | 4,
+  showIndentGuides: true,
+  formatOnSave: false,
+  lintEnabled: true,
+  lintRules: { ...DEFAULT_LINT_RULES },
   lineNumbers: true,
   autoCloseBrackets: true,
   typewriterMode: false,
@@ -69,7 +83,17 @@ export const usePreferencesStore = create<PreferencesState>()(
       setFontSize: (fontSize) => set({ fontSize }),
       setLineHeight: (lineHeight) => set({ lineHeight }),
       setWordWrap: (wordWrap) => set({ wordWrap }),
-      setTabSize: (tabSize) => set({ tabSize }),
+      setShowIndentGuides: (showIndentGuides) => set({ showIndentGuides }),
+      setFormatOnSave: (formatOnSave) => set({ formatOnSave }),
+      setLintEnabled: (lintEnabled) => set({ lintEnabled }),
+      setLintRule: (ruleId, enabled) =>
+        set((state) => ({
+          lintRules: {
+            ...DEFAULT_LINT_RULES,
+            ...state.lintRules,
+            [ruleId]: enabled,
+          },
+        })),
       setLineNumbers: (lineNumbers) => set({ lineNumbers }),
       setAutoCloseBrackets: (autoCloseBrackets) => set({ autoCloseBrackets }),
       setTypewriterMode: (typewriterMode) => set({ typewriterMode }),
@@ -101,7 +125,8 @@ export const usePreferencesStore = create<PreferencesState>()(
         fontSize: state.fontSize,
         lineHeight: state.lineHeight,
         wordWrap: state.wordWrap,
-        tabSize: state.tabSize,
+        showIndentGuides: state.showIndentGuides,
+        formatOnSave: state.formatOnSave,
         lineNumbers: state.lineNumbers,
         autoCloseBrackets: state.autoCloseBrackets,
         typewriterMode: state.typewriterMode,

@@ -67,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
 
   const getNavClass = (id: string) => {
     const isActive = activeSection === id;
-    return `relative px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer select-none ${
+    return `relative px-2.5 py-1.5 rounded-sm text-xs font-medium transition-colors cursor-pointer select-none ${
       isActive
         ? 'text-neutral-950 dark:text-white font-semibold after:content-[""] after:absolute after:bottom-0 after:left-2.5 after:right-2.5 after:h-[2px] after:rounded-full after:bg-brand-600 dark:after:bg-brand-400'
         : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100/70 dark:hover:bg-neutral-900/60'
@@ -76,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
 
   const getMobileNavClass = (id: string) => {
     const isActive = activeSection === id;
-    return `text-left py-1.5 px-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
+    return `text-left py-1.5 px-2.5 rounded-sm text-xs font-medium transition-colors cursor-pointer border ${
       isActive
         ? 'bg-brand-500/10 dark:bg-brand-400/15 text-brand-700 dark:text-brand-300 font-semibold border-brand-500/20'
         : 'border-transparent text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900'
@@ -167,12 +167,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           <button
             onClick={(e) => triggerCommandPalette(e)}
             aria-label="Open command palette"
-            className="inline-flex items-center justify-center sm:justify-start gap-2 w-8 sm:w-auto h-8 sm:px-3 text-xs font-mono text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg hover:text-neutral-900 dark:hover:text-white hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center sm:justify-start gap-2 w-8 sm:w-auto h-8 sm:px-3 text-xs font-mono text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-sm hover:text-neutral-900 dark:hover:text-white hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
             <span className="hidden sm:inline font-sans text-xs">Search</span>
-            <span className="hidden sm:inline text-[10px] px-1.5 py-0.2 bg-neutral-200 dark:bg-neutral-800 rounded-md text-neutral-600 dark:text-neutral-400">
-              ⌘K
+            <span className="hidden sm:inline text-[10px] px-1.5 py-0.2 bg-neutral-200 dark:bg-neutral-800 rounded-sm text-neutral-600 dark:text-neutral-400">
+              Ctrl+K
             </span>
           </button>
 
@@ -184,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           <button
             onClick={(e) => toggleTheme(e)}
             aria-label="Toggle theme"
-            className="w-8 h-8 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer select-none shadow-2xs active:scale-95"
+            className="w-8 h-8 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer select-none shadow-2xs active:scale-95"
           >
             {isDark ? (
               <Sun className="w-4 h-4 rotate-0 transition-transform duration-200" />
@@ -196,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           {isAdmin && (
             <button
               onClick={() => navigate('/admin')}
-              className="hidden sm:inline-flex items-center h-8 px-3 text-xs font-medium bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-800 rounded-lg hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer shadow-2xs"
+              className="hidden sm:inline-flex items-center h-8 px-3 text-xs font-medium bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-800 rounded-sm hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer shadow-2xs"
             >
               Admin
             </button>
@@ -207,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
           ) : (
             <button
               onClick={() => navigate('/auth')}
-              className="inline-flex items-center h-8 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-3 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center h-8 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-3 rounded-sm transition-colors cursor-pointer"
             >
               Sign In
             </button>
@@ -309,7 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Close navigation drawer"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 cursor-pointer"
+                className="w-7 h-7 rounded-sm flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -395,7 +395,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
                   setIsMobileMenuOpen(false);
                   triggerCommandPalette(e);
                 }}
-                className="flex-1 h-9 px-3 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-mono text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer"
+                className="flex-1 h-9 px-3 rounded-sm bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-mono text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer"
               >
                 <Search className="w-3.5 h-3.5 text-neutral-400" />
                 <span className="font-sans">Search notes &amp; commands...</span>
@@ -407,7 +407,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
                     setIsMobileMenuOpen(false);
                     navigate('/auth');
                   }}
-                  className="h-9 px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-200 cursor-pointer shrink-0"
+                  className="h-9 px-3 rounded-sm border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-200 cursor-pointer shrink-0"
                 >
                   Sign In
                 </button>

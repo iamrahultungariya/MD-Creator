@@ -96,7 +96,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
             Selected Context
           </span>
         )}
-        <div className="max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tr-xs bg-slate-900/95 text-sky-50 border border-sky-300/20 dark:bg-sky-100/95 dark:text-slate-950 dark:border-white/50 text-xs font-sans shadow-sm whitespace-pre-wrap leading-relaxed select-text">
+        <div className="max-w-[88%] px-3.5 py-2.5 rounded-md rounded-tr-xs bg-slate-900/95 text-sky-50 border border-sky-300/20 dark:bg-sky-100/95 dark:text-slate-950 dark:border-white/50 text-xs font-sans shadow-sm whitespace-pre-wrap leading-relaxed select-text">
           {message.text}
         </div>
       </div>
@@ -154,7 +154,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
       {/* Rich Formatted Markdown Response Body */}
       {message.text && (
         <div
-          className={`p-4 rounded-2xl rounded-tl-xs mimo-frost-card text-slate-800 dark:text-slate-100 text-xs leading-relaxed space-y-2 contain-content ${
+          className={`p-4 rounded-md rounded-tl-xs mimo-frost-card text-slate-800 dark:text-slate-100 text-xs leading-relaxed space-y-2 contain-content ${
             isStreamingThis ? 'will-change-[contents]' : ''
           }`}
           style={{ contain: 'content' }}
@@ -200,7 +200,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                 </blockquote>
               ),
               table: ({ children }) => (
-                <div className="my-2.5 overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
+                <div className="my-2.5 overflow-x-auto rounded-sm border border-neutral-200 dark:border-neutral-800">
                   <table className="w-full text-left text-[11px] divide-y divide-neutral-200 dark:divide-neutral-800">
                     {children}
                   </table>
@@ -223,7 +223,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                     <button
                       type="button"
                       onClick={() => useMimoStore.getState().setIsKeyModalOpen(true)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 text-white dark:bg-emerald-600 text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-emerald-700 text-white dark:bg-emerald-600 text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
                     >
                       {children}
                     </button>
@@ -237,7 +237,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                         useMimoStore.getState().setSelectedModel('gemini-3.5-flash');
                         useMimoStore.getState().touchMimoActivity();
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
                     >
                       {children}
                     </button>
@@ -251,7 +251,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                         useMimoStore.getState().setSelectedModel('gemini-3.5-flash-lite');
                         useMimoStore.getState().touchMimoActivity();
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
                     >
                       {children}
                     </button>
@@ -268,7 +268,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                           onSubmitClarification(lastUser.text, message.id, {});
                         }
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-amber-600 text-white text-[11px] font-semibold hover:opacity-90 cursor-pointer shadow-2xs my-1"
                     >
                       {children}
                     </button>
@@ -308,7 +308,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                 const displayLang = detectedLanguage ? detectedLanguage.toUpperCase() : (match ? match[1] : 'CODE');
 
                 return (
-                  <div className="relative my-2 rounded-xl overflow-hidden border border-sky-200/50 dark:border-sky-300/20 bg-slate-950/95 text-slate-100 font-mono text-[11px] shadow-sm">
+                  <div className="relative my-2 rounded-md overflow-hidden border border-sky-200/50 dark:border-sky-300/20 bg-slate-950/95 text-slate-100 font-mono text-[11px] shadow-sm">
                     <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900/95 border-b border-sky-300/15 text-[10px] text-sky-200/80">
                       <span>{displayLang}</span>
                       <div className="flex items-center gap-2.5">

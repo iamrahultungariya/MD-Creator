@@ -64,7 +64,7 @@ export const BenchmarkSection: React.FC = () => {
         </div>
 
         {/* 3 Core Architecture Pillars */}
-        <div className="mb-10 border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden bg-white dark:bg-neutral-950 shadow-xs">
+        <div className="mb-10 border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden bg-white dark:bg-neutral-950 shadow-xs">
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800">
             {/* Pillar 1: Local Storage */}
             <div className="p-6 sm:p-8 flex flex-col justify-between">
@@ -123,8 +123,8 @@ export const BenchmarkSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Crisp Tabular Matrix with Global rounded-2xl Token */}
-        <div className="border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-x-auto bg-white dark:bg-neutral-950 shadow-xs">
+        {/* Crisp Tabular Matrix with Global rounded-md Token */}
+        <div className="border border-neutral-200 dark:border-neutral-800 rounded-md overflow-x-auto bg-white dark:bg-neutral-950 shadow-xs">
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">

@@ -66,16 +66,16 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 dark:bg-black/75">
       <div
-        className="relative w-full max-w-md mimo-frost-popover rounded-2xl overflow-hidden flex flex-col max-h-[80vh] text-left"
+        className="relative w-full max-w-md mimo-frost-popover rounded-md overflow-hidden flex flex-col max-h-[80vh] text-left"
         onClick={(e) => e.stopPropagation()}
       >
         <MimoCornerFrostAccents />
         {/* Header */}
         <div className="relative z-10 p-4 mimo-frost-header flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-sm bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Pin className="w-4 h-4 rotate-45" />
             </div>
             <div>
@@ -89,7 +89,7 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
+            className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -104,7 +104,7 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search documents by title, tags, or content..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-transparent focus:border-emerald-500/50 focus:bg-white dark:focus:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none transition-colors duration-150"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-transparent focus:border-emerald-500/50 focus:bg-white dark:focus:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none transition-colors duration-150"
               autoFocus
             />
             {searchQuery && (
@@ -153,7 +153,7 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
                 <div
                   key={doc.id}
                   onClick={() => handleTogglePin(doc.id)}
-                  className={`p-2.5 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-all duration-150 ${
+                  className={`p-2.5 rounded-md border flex items-center justify-between gap-3 cursor-pointer transition-all duration-150 ${
                     isPinned
                       ? 'border-emerald-500/45 bg-emerald-50/60 dark:bg-emerald-950/25 text-slate-900 dark:text-sky-50 shadow-2xs'
                       : 'mimo-frost-card hover:border-sky-400/70 dark:hover:border-sky-300/40'
@@ -194,7 +194,7 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
                       e.stopPropagation();
                       handleTogglePin(doc.id);
                     }}
-                    className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+                    className={`shrink-0 px-2.5 py-1 rounded-sm text-[11px] font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                       isPinned
                         ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-neutral-950 shadow-2xs'
                         : 'border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-600'
@@ -222,7 +222,7 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
         <div className="p-3 border-t border-sky-200/40 dark:border-sky-300/15 bg-sky-50/45 dark:bg-slate-950/50 flex items-center justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            className="px-4 py-1.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity"
           >
             Done
           </button>

@@ -94,7 +94,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
         onClick={onClose}
       >
       <div
-        className="relative w-full max-w-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl overflow-hidden font-sans text-neutral-900 dark:text-neutral-100"
+        className="relative w-full max-w-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl overflow-hidden font-sans text-neutral-900 dark:text-neutral-100"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -123,7 +123,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -230,7 +230,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
               syncedDocTitles.map((title, i) => (
                 <div
                   key={i}
-                  className="px-3 py-2 rounded-lg bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-neutral-800 flex items-center justify-between text-xs transition-colors"
+                  className="px-3 py-2 rounded-sm bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/60 dark:border-neutral-800 flex items-center justify-between text-xs transition-colors"
                 >
                   <div className="flex items-center gap-2 truncate pr-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -261,7 +261,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             <button
               onClick={handleStartSync}
               disabled={syncPhase === 'transferring' || syncPhase === 'connecting'}
-              className="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 active:translate-y-[1px] text-neutral-700 dark:text-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+              className="px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 active:translate-y-[1px] text-neutral-700 dark:text-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${syncPhase === 'transferring' ? 'animate-spin' : ''}`} />
               <span>Sync Again</span>
@@ -269,7 +269,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
 
             <button
               onClick={onClose}
-              className="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 active:translate-y-[1px] text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+              className="px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-700 active:translate-y-[1px] text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
             >
               Done
             </button>

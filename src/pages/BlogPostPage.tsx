@@ -186,7 +186,7 @@ export const BlogPostPage: React.FC = () => {
           </p>
           <Link
             to="/blog"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Blog</span>
@@ -218,7 +218,7 @@ export const BlogPostPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-300 font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-xs text-neutral-700 dark:text-neutral-300 font-medium transition-colors cursor-pointer"
             >
               {isCopied ? (
                 <>
@@ -234,7 +234,7 @@ export const BlogPostPage: React.FC = () => {
             </button>
             <Link
               to="/editor"
-              className="px-3.5 py-1.5 rounded-lg bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity"
+              className="px-3.5 py-1.5 rounded-sm bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity"
             >
               Open Studio
             </Link>
@@ -291,8 +291,8 @@ export const BlogPostPage: React.FC = () => {
         </article>
 
         {/* Bottom CTA Box */}
-        <div className="mt-16 p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 text-center space-y-4">
-          <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
+        <div className="mt-16 p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 text-center space-y-4">
+          <div className="w-10 h-10 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
             <Sparkles className="w-5 h-5" />
           </div>
           <h3 className="text-xl font-bold text-neutral-950 dark:text-white">
@@ -304,7 +304,7 @@ export const BlogPostPage: React.FC = () => {
           <div className="pt-2">
             <Link
               to="/editor"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors"
             >
               Open Studio Editor
             </Link>

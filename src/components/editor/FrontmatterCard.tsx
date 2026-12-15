@@ -94,7 +94,7 @@ export const FrontmatterCard: React.FC<FrontmatterCardProps> = ({ rawYaml }) => 
   const titleValue = typeof data.title === 'string' ? data.title : undefined;
 
   return (
-    <div className="mb-7 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/90 shadow-xs overflow-hidden text-xs not-prose select-none transition-colors">
+    <div className="mb-7 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/90 shadow-xs overflow-hidden text-xs not-prose select-none transition-colors">
       <button
         type="button"
         onClick={() => setIsExpanded((prev) => !prev)}

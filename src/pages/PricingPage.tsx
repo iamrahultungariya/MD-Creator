@@ -88,7 +88,7 @@ export const PricingPage: React.FC = () => {
         {/* 3 Tier Cards (Zero Icons, Scoped Pro Toggle) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-20">
           {/* Card 1: Free Forever */}
-          <div className="p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between">
+          <div className="p-6 sm:p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between">
             <div>
               <div className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold mb-2">
                 Free Forever (BYOK)
@@ -118,14 +118,14 @@ export const PricingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleCta('editor', 'free')}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
+              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
             >
               Start Free
             </button>
           </div>
 
           {/* Card 2: Early-Bird Lifetime (Featured) */}
-          <div className="p-6 sm:p-8 rounded-2xl border-2 border-brand-500/70 dark:border-brand-500/60 bg-white dark:bg-neutral-900 shadow-md flex flex-col justify-between relative">
+          <div className="p-6 sm:p-8 rounded-md border-2 border-brand-500/70 dark:border-brand-500/60 bg-white dark:bg-neutral-900 shadow-md flex flex-col justify-between relative">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-brand-600 text-white font-mono text-[10px] font-bold uppercase tracking-wider shadow-xs whitespace-nowrap">
               Early-Bird Deal
             </div>
@@ -163,14 +163,14 @@ export const PricingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleCta('auth', 'lifetime')}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white transition-colors duration-150 cursor-pointer shadow-xs"
+              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white transition-colors duration-150 cursor-pointer shadow-xs"
             >
               Get Lifetime Access ($49)
             </button>
           </div>
 
           {/* Card 3: Pro Studio */}
-          <div className="p-6 sm:p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between">
+          <div className="p-6 sm:p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between">
             <div>
               <div className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold mb-2">
                 Pro Studio
@@ -191,7 +191,7 @@ export const PricingPage: React.FC = () => {
                   <div
                     role="group"
                     aria-label="Pro Studio billing interval"
-                    className="inline-flex items-center p-0.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-950 shrink-0"
+                    className="inline-flex items-center p-0.5 rounded-sm border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-950 shrink-0"
                   >
                     <button
                       type="button"
@@ -241,7 +241,7 @@ export const PricingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleCta('auth', 'pro')}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
+              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
             >
               Get Pro Studio
             </button>
@@ -259,7 +259,7 @@ export const PricingPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="overflow-x-auto border border-neutral-200 dark:border-neutral-800 rounded-2xl bg-white dark:bg-neutral-900 shadow-xs">
+          <div className="overflow-x-auto border border-neutral-200 dark:border-neutral-800 rounded-md bg-white dark:bg-neutral-900 shadow-xs">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 font-mono text-xs">
@@ -314,7 +314,7 @@ export const PricingPage: React.FC = () => {
           </div>
 
           <div className="space-y-4 text-xs sm:text-sm">
-            <div className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+            <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
                 What does &quot;Early-Bird Lifetime&quot; actually mean?
               </h4>
@@ -323,7 +323,7 @@ export const PricingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+            <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
                 If I don&apos;t pay anything, will I lose my notes?
               </h4>
@@ -332,7 +332,7 @@ export const PricingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+            <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
                 How does the Google Gemini BYOK work with Free vs Pro?
               </h4>

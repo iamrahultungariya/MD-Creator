@@ -127,7 +127,7 @@ const XProfileCard: React.FC<{
       <div className="px-5 pb-4 pt-1 flex items-center gap-2">
         <div
           onClick={onOpen}
-          className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-xl px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
+          className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-md px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
           title={url}
         >
           <Link2 className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
@@ -136,7 +136,7 @@ const XProfileCard: React.FC<{
 
         <button
           onClick={onOpen}
-          className="bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
+          className="bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-md flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
         >
           <span>Visit Profile</span>
           <span className="text-[13px] leading-none">→</span>
@@ -215,7 +215,7 @@ const InstagramProfileCard: React.FC<{
       <div className="w-full mt-4 flex flex-col gap-2.5">
         <div
           onClick={onOpen}
-          className="w-full bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-xl px-3.5 py-2.5 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center justify-between cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
+          className="w-full bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-md px-3.5 py-2.5 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center justify-between cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
           title={url}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -227,7 +227,7 @@ const InstagramProfileCard: React.FC<{
 
         <button
           onClick={onOpen}
-          className="w-full bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white text-[13px] font-semibold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer"
+          className="w-full bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white text-[13px] font-semibold py-2.5 rounded-md flex items-center justify-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer"
         >
           <span>Visit Profile</span>
           <span className="text-[14px] leading-none">→</span>
@@ -303,7 +303,7 @@ const YouTubeCard: React.FC<{
         <div className="px-5 pb-4 pt-1 flex items-center gap-2">
           <div
             onClick={onOpen}
-            className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-xl px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
+            className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-md px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
             title={url}
           >
             <Link2 className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
@@ -312,7 +312,7 @@ const YouTubeCard: React.FC<{
 
           <button
             onClick={onOpen}
-            className="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
+            className="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-md flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
           >
             <span>Watch Video</span>
             <span className="text-[13px] leading-none">→</span>
@@ -372,7 +372,7 @@ const YouTubeCard: React.FC<{
       <div className="px-5 pb-4 pt-1 flex items-center gap-2">
         <div
           onClick={onOpen}
-          className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-xl px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
+          className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-md px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
           title={url}
         >
           <Link2 className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
@@ -381,7 +381,7 @@ const YouTubeCard: React.FC<{
 
         <button
           onClick={onOpen}
-          className="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
+          className="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-md flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
         >
           <span>Visit Channel</span>
           <span className="text-[13px] leading-none">→</span>
@@ -450,7 +450,7 @@ const GenericWebCard: React.FC<{
       <div className="px-5 pb-4 pt-1 flex items-center gap-2">
         <div
           onClick={onOpen}
-          className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-xl px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
+          className="flex-1 min-w-0 bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 rounded-md px-3 py-2 text-[12px] text-neutral-600 dark:text-neutral-300 flex items-center gap-2 cursor-pointer transition-colors border border-neutral-200/40 dark:border-neutral-700/40"
           title={url}
         >
           <Link2 className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
@@ -459,7 +459,7 @@ const GenericWebCard: React.FC<{
 
         <button
           onClick={onOpen}
-          className="bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
+          className="bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-[12px] font-semibold px-4 py-2 rounded-md flex items-center gap-1.5 transition-colors duration-150 shadow-sm cursor-pointer shrink-0"
         >
           <span>Visit Site</span>
           <span className="text-[13px] leading-none">→</span>

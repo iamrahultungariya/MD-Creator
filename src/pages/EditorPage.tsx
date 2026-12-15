@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { ViewMode, CursorPosition } from '../features/editor/types';
+import type { LintIssue } from '../features/editor/extensions/markdownLinter';
 import { useEditorModals } from '../features/editor/hooks/useEditorModals';
 import { useEditorDocument } from '../features/editor/hooks/useEditorDocument';
 import { useFocusSprint } from '../features/editor/hooks/useFocusSprint';
@@ -18,6 +19,7 @@ import { writeLocalFile } from '../services/localFolderService';
 import { isCurrentUserAdmin } from '../utils/adminAuth';
 import { QuickAuthModal } from '../components/auth/QuickAuthModal';
 import { CloudSyncNudgeToast } from '../features/editor/components/CloudSyncNudgeToast';
+import { LinkManagerModal } from '../components/editor/LinkManagerModal';
 import { useFeedbackPrompt } from '../hooks/useFeedbackPrompt';
 import { FeedbackPromptToast } from '../components/feedback/FeedbackPromptToast';
 import { FeedbackPromptModal } from '../components/feedback/FeedbackPromptModal';
@@ -25,6 +27,7 @@ import { EditorConflictBanner } from '../features/editor/components/EditorConfli
 import { telemetryService } from '../services/telemetryService';
 import { useAuthStore, isUserPro } from '../stores/useAuthStore';
 import { useCheckoutModalStore } from '../stores/useCheckoutModalStore';
+import { usePreferencesStore } from '../stores/usePreferencesStore';
 import {
   MimoEditorDiffBanner,
   useMimoStore,
@@ -46,11 +49,19 @@ export const EditorPage: React.FC = () => {
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const [cursorPos, setCursorPos] = useState<CursorPosition>({ line: 1, col: 1 });
   const [vimMode, setVimMode] = useState<'NORMAL' | 'INSERT' | 'VISUAL' | 'REPLACE'>('NORMAL');
+  const [lintIssues, setLintIssues] = useState<LintIssue[]>([]);
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const [isFindOpen, setIsFindOpen] = useState(false);
   const [findMode, setFindMode] = useState<'find' | 'replace'>('find');
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isLinkManagerOpen, setIsLinkManagerOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenLinkManager = () => setIsLinkManagerOpen(true);
+    window.addEventListener('md-writer-open-link-manager', handleOpenLinkManager);
+    return () => window.removeEventListener('md-writer-open-link-manager', handleOpenLinkManager);
+  }, []);
 
   // Mimo Inline Command Bar (Cmd/Ctrl + J)
   const [isInlineMimoOpen, setIsInlineMimoOpen] = useState(false);
@@ -207,6 +218,18 @@ export const EditorPage: React.FC = () => {
     };
   }, []);
 
+  // Listen for editor commands dispatched from Command Palette
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const cmd = (e as CustomEvent<{ command?: import('../features/editor/types/editorComponentTypes').EditorCommandId }>).detail?.command;
+      if (cmd && editorRef.current) {
+        editorRef.current.runEditorCommand(cmd);
+      }
+    };
+    window.addEventListener('md-writer-editor-command', handler);
+    return () => window.removeEventListener('md-writer-editor-command', handler);
+  }, []);
+
   // Insert formula snippet from KaTeX Studio at cursor
   const handleInsertFormulaAtCursor = useCallback(
     (latexSnippet: string) => {
@@ -349,6 +372,9 @@ export const EditorPage: React.FC = () => {
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
+        if (usePreferencesStore.getState().formatOnSave && editorRef.current) {
+          editorRef.current.runEditorCommand('format-document');
+        }
         const currentVal = editorRef.current ? editorRef.current.getValue() : doc.content;
         doc.executeSave(currentVal, doc.title);
       }
@@ -418,7 +444,7 @@ export const EditorPage: React.FC = () => {
     >
       {/* Toast Notification */}
       {copyToast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-1.5 animate-in fade-in slide-in-from-top-2 duration-150 no-print">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 px-4 py-2 rounded-md text-xs font-semibold shadow-xl flex items-center gap-1.5 animate-in fade-in slide-in-from-top-2 duration-150 no-print">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
           <span>{copyToast}</span>
         </div>
@@ -540,6 +566,7 @@ export const EditorPage: React.FC = () => {
         editorRef={editorRef}
         onToast={showToast}
         onVimModeChange={setVimMode}
+        onLintIssuesChange={setLintIssues}
       />
 
       {/* Telemetry Status Bar - Hidden in Read mode and on mobile (< md) to maximize reading area */}
@@ -573,9 +600,32 @@ export const EditorPage: React.FC = () => {
             }}
             onPauseSprint={sprint.handlePauseSprint}
             onResetSprint={sprint.handleResetSprint}
+            lintIssues={lintIssues}
+            onJumpToLine={(lineNum) => {
+              editorRef.current?.scrollToLine(lineNum - 1);
+              editorRef.current?.focus();
+            }}
+            onFixLintIssue={(issue) => editorRef.current?.applyLintQuickFix(issue)}
+            onFixAllLintIssues={() => editorRef.current?.runEditorCommand('lint-fix-all')}
           />
         </div>
       )}
+
+      {/* Link & Reference Manager Modal */}
+      <LinkManagerModal
+        isOpen={isLinkManagerOpen}
+        onClose={() => setIsLinkManagerOpen(false)}
+        content={doc.content}
+        onApplyContent={(nextContent) => {
+          editorRef.current?.setValue(nextContent, true);
+          doc.setContent(nextContent);
+          doc.executeSave(nextContent, doc.title);
+        }}
+        onJumpToLine={(lineNum) => {
+          editorRef.current?.scrollToLine(lineNum - 1);
+          editorRef.current?.focus();
+        }}
+      />
 
       {/* Lazily Mounted Heavy Modals & Drawers */}
       <EditorModalsContainer

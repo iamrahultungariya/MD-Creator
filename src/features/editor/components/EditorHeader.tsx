@@ -9,8 +9,6 @@ import {
   FolderOpen, 
   Presentation,
   FolderTree,
-  Download,
-  FileText,
   Check,
   Cloud,
   CloudOff,
@@ -184,7 +182,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
         <div className="justify-self-start flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             onClick={() => navigate('/documents')}
-            className="h-8 px-2.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 shadow-2xs font-sans"
+            className="h-8 px-2.5 rounded-sm border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 shadow-2xs font-sans"
             title="Back to Documents Library"
             aria-label="Back to Documents Library"
           >
@@ -199,7 +197,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
             <button
               type="button"
               onClick={handleToggleLocalOnly}
-              className={`h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold transition-colors font-sans cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 border ${
+              className={`h-8 w-8 md:w-auto md:px-2.5 rounded-sm text-[11px] font-semibold transition-colors font-sans cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 border ${
                 isSaving || !isSaved
                   ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/20'
                   : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/20'
@@ -216,7 +214,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
             </button>
           ) : (
             <div
-              className={`h-8 w-8 md:w-auto md:px-2.5 rounded-lg text-[11px] font-semibold transition-colors font-sans shrink-0 inline-flex items-center justify-center gap-1.5 border ${
+              className={`h-8 w-8 md:w-auto md:px-2.5 rounded-sm text-[11px] font-semibold transition-colors font-sans shrink-0 inline-flex items-center justify-center gap-1.5 border ${
                 isSaving || !isSaved
                   ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
                   : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
@@ -245,7 +243,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
               setIsToolsMenuOpen(false);
               setIsOverflowMenuOpen(false);
             }}
-            className="h-8 px-2.5 sm:px-3 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/90 hover:bg-neutral-100 dark:bg-neutral-800/80 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-900 dark:text-neutral-100 shadow-2xs transition-colors duration-150 cursor-pointer flex items-center gap-1.5 font-sans select-none active:translate-y-[1px]"
+            className="h-8 px-2.5 sm:px-3 rounded-sm border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/90 hover:bg-neutral-100 dark:bg-neutral-800/80 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-900 dark:text-neutral-100 shadow-2xs transition-colors duration-150 cursor-pointer flex items-center gap-1.5 font-sans select-none active:translate-y-[1px]"
             title="Switch Active Mode (Ctrl+M or Alt+M)"
             aria-label="Switch Active Workspace Mode"
           >
@@ -263,7 +261,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
           {isModeMenuOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setIsModeMenuOpen(false)} />
-              <div className="absolute left-1/2 -translate-x-1/2 mt-1.5 w-56 sm:w-64 max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
+              <div className="absolute left-1/2 -translate-x-1/2 mt-1.5 w-56 sm:w-64 max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl p-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
                 <div className="px-2.5 py-1 text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 font-sans flex items-center justify-between">
                   <span>Workspace Modes</span>
                   <kbd className="hidden sm:inline-block text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.2 rounded-md shadow-2xs font-sans">
@@ -279,7 +277,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                     <button
                       key={opt.id}
                       onClick={() => handleSelectMode(opt)}
-                      className={`w-full text-left px-2 py-1.5 rounded-lg flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${
+                      className={`w-full text-left px-2 py-1.5 rounded-sm flex items-center justify-between transition-colors duration-150 cursor-pointer font-sans ${
                         isSelected
                           ? 'bg-brand-50/80 dark:bg-brand-950/40 text-neutral-950 dark:text-white font-semibold border border-brand-200/70 dark:border-brand-800/60 shadow-2xs'
                           : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 border border-transparent'
@@ -349,7 +347,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                   setIsModeMenuOpen(false);
                   setIsToolsMenuOpen(false);
                 }}
-                className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs font-sans ${
+                className={`h-8 px-2.5 rounded-sm border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer shadow-2xs font-sans ${
                   isFilesMenuOpen
                     ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 border-transparent shadow-xs'
                     : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200'
@@ -364,7 +362,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
               {isFilesMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setIsFilesMenuOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
+                  <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-md shadow-2xl p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-0.5 font-sans">
                     <div className="px-3 py-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 font-sans">
                       File Operations
                     </div>
@@ -375,7 +373,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                           setIsFilesMenuOpen(false);
                           handleToggleLocalOnly();
                         }}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                        className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
                       >
                         <div className="flex items-center gap-2.5">
                           {docMetadata.isLocalOnly ? (
@@ -403,7 +401,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                         setIsFilesMenuOpen(false);
                         onOpenSwitcher();
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                      className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
                     >
                       <div className="flex items-center gap-2.5">
                         <FolderOpen className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
@@ -421,7 +419,7 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                           setIsFilesMenuOpen(false);
                           onOpenLocalFolder();
                         }}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
+                        className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
                       >
                         <div className="flex items-center gap-2.5">
                           <FolderTree className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
@@ -434,58 +432,10 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
                       </button>
                     )}
 
-                    {onOpenExportModal && (
-                      <button
-                        onClick={() => {
-                          setIsFilesMenuOpen(false);
-                          onOpenExportModal();
-                        }}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Download className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
-                          <div>
-                            <div className="font-semibold text-neutral-900 dark:text-white">Export Document...</div>
-                            <div className="text-[10px] text-neutral-500">PDF, Word (.docx), Markdown &amp; HTML</div>
-                          </div>
-                        </div>
-                        <kbd className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70 px-1.5 py-0.5 rounded-md shadow-2xs font-sans">Ctrl+E</kbd>
-                      </button>
-                    )}
-
-                    {onExportDocx && (
-                      <button
-                        onClick={() => {
-                          setIsFilesMenuOpen(false);
-                          onExportDocx();
-                        }}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <FileText className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-                          <div>
-                            <div className="font-semibold text-neutral-900 dark:text-white">Export Word (.docx)</div>
-                            <div className="text-[10px] text-neutral-500">Download formatted .docx file</div>
-                          </div>
-                        </div>
-                        <span className="text-[10px] font-mono font-semibold text-brand-600 dark:text-brand-400">DOCX</span>
-                      </button>
-                    )}
                   </div>
                 </>
               )}
             </div>
-
-            {/* Quick Export Modal Trigger (PDF, DOCX, MD, HTML) */}
-            {onOpenExportModal && (
-              <button
-                onClick={onOpenExportModal}
-                className="hidden lg:flex w-8 h-8 rounded-lg border border-neutral-200/80 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-xs font-semibold cursor-pointer items-center justify-center shadow-2xs"
-                title="Export Document — PDF, Word (.docx), Markdown, HTML (Ctrl+E)"
-              >
-                <Download className="w-3.5 h-3.5" />
-              </button>
-            )}
 
             {/* Consolidated Tools & Studio Dropdown Menu */}
             <EditorToolsMenu

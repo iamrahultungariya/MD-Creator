@@ -13,13 +13,17 @@ import {
   LayoutTemplate, 
   History, 
   FileX, 
-  Printer 
+  Printer,
+  IndentIncrease,
+  IndentDecrease,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 interface MobileEditorToolbarProps {
   onInsertBold: () => void;
   onInsertHighlight?: () => void;
+  onIndent?: () => void;
+  onOutdent?: () => void;
   onInsertLink: () => void;
   onOpenImageModal: () => void;
   onTriggerSlash: () => void;
@@ -36,6 +40,8 @@ interface MobileEditorToolbarProps {
 export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
   onInsertBold,
   onInsertHighlight,
+  onIndent,
+  onOutdent,
   onInsertLink,
   onOpenImageModal,
   onTriggerSlash,
@@ -59,7 +65,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onInsertBold}
-          className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+          className="min-w-[44px] min-h-[44px] p-2 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
           title="Bold (**text**)"
         >
           <Bold className="w-4 h-4" />
@@ -72,11 +78,37 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onInsertHighlight}
-            className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+            className="min-w-[44px] min-h-[44px] p-2 rounded-sm text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
             title="Highlight (==text==)"
           >
             <Highlighter className="w-4 h-4" />
             <span className="text-[9px] font-bold">HL</span>
+          </button>
+        )}
+
+        {/* Outdent & Indent (Mobile Tab / Shift-Tab equivalent) */}
+        {onOutdent && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onOutdent}
+            className="min-w-[40px] min-h-[44px] p-1.5 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+            title="Outdent line / list"
+          >
+            <IndentDecrease className="w-4 h-4" />
+            <span className="text-[9px] font-bold">Out</span>
+          </button>
+        )}
+        {onIndent && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onIndent}
+            className="min-w-[40px] min-h-[44px] p-1.5 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+            title="Indent line / list"
+          >
+            <IndentIncrease className="w-4 h-4" />
+            <span className="text-[9px] font-bold">In</span>
           </button>
         )}
 
@@ -85,7 +117,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onInsertLink}
-          className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+          className="min-w-[44px] min-h-[44px] p-2 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
           title="Insert Link"
         >
           <Link2 className="w-4 h-4" />
@@ -97,7 +129,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onOpenImageModal}
-          className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+          className="min-w-[44px] min-h-[44px] p-2 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
           title="Embed Image"
         >
           <ImageIcon className="w-4 h-4 text-neutral-600 dark:text-neutral-300" />
@@ -109,7 +141,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onTriggerSlash}
-          className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+          className="min-w-[44px] min-h-[44px] p-2 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
           title="Slash Commands (/)"
         >
           <span className="w-4 h-4 rounded bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-[11px] font-mono font-bold leading-none flex items-center justify-center">/</span>
@@ -121,7 +153,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setIsOverflowOpen(true)}
-          className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
+          className="min-w-[44px] min-h-[44px] p-2 rounded-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-colors duration-150 flex flex-col items-center justify-center gap-0.5 cursor-pointer font-sans"
           title="More Tools"
         >
           <MoreHorizontal className="w-4 h-4" />
@@ -157,7 +189,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                 </span>
                 <button
                   onClick={() => setIsOverflowOpen(false)}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+                  className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -169,7 +201,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onOpenPdfStudio();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <Printer className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">PDF Studio</span>
@@ -181,7 +213,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onExportMd();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <Download className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">Export .md</span>
@@ -193,7 +225,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onCopyMarkdown();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <Copy className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">Copy Markdown</span>
@@ -205,7 +237,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onOpenOutline();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <ListTree className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">Outline (TOC)</span>
@@ -217,7 +249,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onOpenTableBuilder();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <Table2 className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">Table Builder</span>
@@ -229,7 +261,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onOpenTemplates();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <LayoutTemplate className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">Templates</span>
@@ -241,7 +273,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onOpenRevisions();
                   }}
-                  className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-left flex flex-col gap-1 text-neutral-800 dark:text-neutral-200 font-sans cursor-pointer"
                 >
                   <History className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
                   <span className="font-bold text-xs">Revisions</span>
@@ -253,7 +285,7 @@ export const MobileEditorToolbar: React.FC<MobileEditorToolbarProps> = ({
                     setIsOverflowOpen(false);
                     onClearContent();
                   }}
-                  className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 text-left flex flex-col gap-1 text-amber-700 dark:text-amber-400 font-sans cursor-pointer"
+                  className="p-3 rounded-md bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 text-left flex flex-col gap-1 text-amber-700 dark:text-amber-400 font-sans cursor-pointer"
                 >
                   <FileX className="w-5 h-5" />
                   <span className="font-bold text-xs">Clear Canvas</span>

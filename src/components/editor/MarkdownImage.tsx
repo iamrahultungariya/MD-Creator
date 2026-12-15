@@ -136,7 +136,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
   if (/^[\s\x00-\x1f]*(javascript|vbscript):/i.test(src) || (src.startsWith('data:') && !src.startsWith('data:image/'))) {
     return (
       <figure className="my-5 block max-w-full">
-        <div className="p-4 rounded-2xl border border-dashed border-rose-300 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2.5 shadow-xs">
+        <div className="p-4 rounded-md border border-dashed border-rose-300 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2.5 shadow-xs">
           <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
           <span>⚠️ Blocked dangerous script URI: {alt || 'Untrusted executable scheme'}</span>
         </div>
@@ -153,7 +153,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
     }
     return (
       <figure className="my-5 block max-w-xl mx-auto">
-        <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
+        <div className="p-4 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
           <div className="flex items-center gap-2.5 min-w-0">
             <ImageIcon className="w-4 h-4 text-neutral-500 shrink-0" />
             <div className="min-w-0">
@@ -168,7 +168,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
           <button
             type="button"
             onClick={() => setIsRemoteApproved(true)}
-            className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors cursor-pointer shrink-0"
+            className="px-3 py-1.5 rounded-sm bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-950 font-semibold text-xs transition-colors cursor-pointer shrink-0"
           >
             Load Image
           </button>
@@ -194,7 +194,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
             const file = e.dataTransfer.files?.[0];
             if (file) handleLocalFileSelect(file);
           }}
-          className={`relative p-6 sm:p-7 rounded-2xl border-2 border-dashed transition-colors duration-150 text-center flex flex-col items-center justify-center gap-3.5 backdrop-blur-xs ${
+          className={`relative p-6 sm:p-7 rounded-md border-2 border-dashed transition-colors duration-150 text-center flex flex-col items-center justify-center gap-3.5 backdrop-blur-xs ${
             isDraggingOver 
               ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/30 ring-4 ring-brand-500/10' 
               : 'border-neutral-300 dark:border-neutral-700 bg-neutral-50/70 dark:bg-neutral-900/50 hover:border-neutral-400 dark:hover:border-neutral-600 shadow-xs'
@@ -211,7 +211,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
             }} 
           />
           
-          <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 flex items-center justify-center text-brand-600 dark:text-brand-400 shadow-2xs">
+          <div className="w-12 h-12 rounded-md bg-brand-50 dark:bg-brand-950/70 border border-brand-200 dark:border-brand-800 flex items-center justify-center text-brand-600 dark:text-brand-400 shadow-2xs">
             <UploadCloud className="w-6 h-6 animate-pulse" />
           </div>
 
@@ -233,7 +233,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="mt-1 px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-100 text-xs font-bold transition-colors duration-150 shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
+            className="mt-1 px-4 py-2 rounded-md bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-100 text-xs font-bold transition-colors duration-150 shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <ImageIcon className="w-3.5 h-3.5" />
             <span>Choose Image File to Embed</span>
@@ -247,7 +247,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
   if (isLoading) {
     return (
       <figure className="my-6 block max-w-full">
-        <div className="w-full max-w-2xl mx-auto h-64 rounded-2xl bg-neutral-100/90 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-800/90 animate-pulse flex flex-col items-center justify-center gap-2 text-neutral-400 select-none">
+        <div className="w-full max-w-2xl mx-auto h-64 rounded-md bg-neutral-100/90 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-800/90 animate-pulse flex flex-col items-center justify-center gap-2 text-neutral-400 select-none">
           <ImageIcon className="w-7 h-7 opacity-40 animate-bounce" />
           <span className="text-xs font-semibold">Loading image preview...</span>
         </div>
@@ -259,17 +259,17 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
   return (
     <figure className="my-6 block max-w-full group">
       {/* Outer framing card */}
-      <div className="relative rounded-2xl border border-neutral-200/80 dark:border-neutral-800/90 bg-neutral-50/60 dark:bg-neutral-900/50 p-1.5 sm:p-2 shadow-xs hover:shadow-xl dark:hover:shadow-black/50 transition-shadow duration-200 backdrop-blur-xs overflow-hidden">
+      <div className="relative rounded-md border border-neutral-200/80 dark:border-neutral-800/90 bg-neutral-50/60 dark:bg-neutral-900/50 p-1.5 sm:p-2 shadow-xs hover:shadow-xl dark:hover:shadow-black/50 transition-shadow duration-200 backdrop-blur-xs overflow-hidden">
         
         {/* Inner Media Canvas */}
-        <div className="relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center min-h-[140px]">
+        <div className="relative overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center min-h-[140px]">
           <img
             src={resolvedSrc}
             alt={alt || 'Document preview image'}
             title={title}
             loading="lazy"
             onClick={() => onOpenLightbox({ src: resolvedSrc, alt, title })}
-            className="w-full h-auto max-h-[620px] object-contain rounded-xl cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.01] block select-none"
+            className="w-full h-auto max-h-[620px] object-contain rounded-md cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.01] block select-none"
             onError={() => {
               if (isLaunchImageRef && resolvedSrc !== '/launch-image.jpg') {
                 setResolvedSrc('/launch-image.jpg');
@@ -281,12 +281,12 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
           />
 
           {/* Floating Glassmorphism Quick Action Toolbar on Hover */}
-          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center gap-1 bg-neutral-950/80 dark:bg-neutral-900/90 backdrop-blur-md px-2 py-1 rounded-xl border border-white/10 shadow-xl text-white text-xs select-none pointer-events-auto">
+          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center gap-1 bg-neutral-950/80 dark:bg-neutral-900/90 backdrop-blur-md px-2 py-1 rounded-md border border-white/10 shadow-xl text-white text-xs select-none pointer-events-auto">
             <button
               type="button"
               onClick={() => onOpenLightbox({ src: resolvedSrc, alt, title })}
               title="Expand image in Fullscreen Lightbox"
-              className="p-1 rounded-lg hover:bg-white/20 transition-colors cursor-pointer flex items-center gap-1"
+              className="p-1 rounded-sm hover:bg-white/20 transition-colors cursor-pointer flex items-center gap-1"
             >
               <Maximize2 className="w-3.5 h-3.5" />
               <span className="text-[11px] font-medium hidden sm:inline">Zoom</span>
@@ -296,7 +296,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
               type="button"
               onClick={handleCopyMarkdown}
               title="Copy Markdown image syntax"
-              className="p-1 rounded-lg hover:bg-white/20 transition-colors cursor-pointer flex items-center gap-1"
+              className="p-1 rounded-sm hover:bg-white/20 transition-colors cursor-pointer flex items-center gap-1"
             >
               {isCopied ? (
                 <>
@@ -315,7 +315,7 @@ export const MarkdownImage: React.FC<MarkdownImageProps> = ({
               type="button"
               onClick={handleDownload}
               title="Download image file"
-              className="p-1 rounded-lg hover:bg-white/20 transition-colors cursor-pointer"
+              className="p-1 rounded-sm hover:bg-white/20 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
             </button>

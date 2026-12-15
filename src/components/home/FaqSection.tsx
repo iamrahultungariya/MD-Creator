@@ -63,8 +63,8 @@ export const FaqSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Clean Accordion with Hairline Dividers & Global rounded-2xl Container */}
-        <div className="max-w-3xl border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden bg-white dark:bg-neutral-950 divide-y divide-neutral-200 dark:divide-neutral-800 shadow-xs">
+        {/* Clean Accordion with Hairline Dividers & Global rounded-md Container */}
+        <div className="max-w-3xl border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden bg-white dark:bg-neutral-950 divide-y divide-neutral-200 dark:divide-neutral-800 shadow-xs">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (

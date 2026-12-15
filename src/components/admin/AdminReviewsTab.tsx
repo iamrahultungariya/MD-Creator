@@ -132,7 +132,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
   return (
     <div className="space-y-4 font-sans">
       {/* Search and Filters Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-md bg-neutral-900/40 border border-neutral-800/80">
         
         {/* Left: Search Box */}
         <div className="relative flex-1 max-w-md">
@@ -142,7 +142,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
             placeholder="Search reviews by name, role, or text..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-xs text-white placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 transition-colors"
+            className="w-full pl-9 pr-4 py-1.5 rounded-sm bg-neutral-950 border border-neutral-800 text-xs text-white placeholder-neutral-500 focus:outline-hidden focus:border-neutral-600 transition-colors"
           />
           {searchQuery && (
             <button
@@ -159,7 +159,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
           <select
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-            className="px-2.5 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 focus:outline-hidden focus:border-neutral-600 cursor-pointer font-mono"
+            className="px-2.5 py-1.5 rounded-sm bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 focus:outline-hidden focus:border-neutral-600 cursor-pointer font-mono"
           >
             <option value="all">All Star Ratings</option>
             <option value="5">★★★★★ (5 Stars)</option>
@@ -175,7 +175,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setStatusFilter('all')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'all'
               ? 'bg-neutral-800 text-white font-semibold border border-neutral-700'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -186,7 +186,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('pending')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
             statusFilter === 'pending'
               ? 'bg-amber-950/80 text-amber-300 font-semibold border border-amber-800/80'
               : 'bg-neutral-950 text-neutral-400 hover:text-amber-300 border border-neutral-800'
@@ -200,7 +200,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('approved')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'approved'
               ? 'bg-emerald-950/80 text-emerald-300 font-semibold border border-emerald-800/80'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -211,7 +211,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
 
         <button
           onClick={() => setStatusFilter('rejected')}
-          className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors shrink-0 ${
+          className={`px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shrink-0 ${
             statusFilter === 'rejected'
               ? 'bg-rose-950/80 text-rose-300 font-semibold border border-rose-800/80'
               : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
@@ -223,7 +223,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
         {filteredReviews.length > 0 && (
           <button
             onClick={handleSelectAllVisible}
-            className="ml-auto px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors border border-neutral-800 bg-neutral-950 text-neutral-400 hover:text-white shrink-0 font-mono"
+            className="ml-auto px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors border border-neutral-800 bg-neutral-950 text-neutral-400 hover:text-white shrink-0 font-mono"
           >
             {selectedIds.size === filteredReviews.length ? 'Deselect All' : 'Select All'}
           </button>
@@ -232,7 +232,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-100">
+        <div className="p-3 rounded-md bg-neutral-900 border border-neutral-800 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-100">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-neutral-200 font-mono">
               {selectedIds.size} of {filteredReviews.length} selected
@@ -248,7 +248,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
             <button
               onClick={handleBulkApprove}
               disabled={isBulkProcessing}
-              className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-3 py-1 rounded-sm bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{isBulkProcessing ? 'Approving...' : `Approve (${selectedIds.size})`}</span>
@@ -256,7 +256,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
             <button
               onClick={handleBulkReject}
               disabled={isBulkProcessing}
-              className="px-3 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+              className="px-3 py-1 rounded-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
             >
               <X className="w-3.5 h-3.5" />
               <span>Reject Selected</span>
@@ -267,7 +267,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
 
       {/* Reviews Feed */}
       {filteredReviews.length === 0 ? (
-        <div className="p-10 text-center rounded-xl bg-neutral-900/40 border border-neutral-800/80 text-neutral-400">
+        <div className="p-10 text-center rounded-md bg-neutral-900/40 border border-neutral-800/80 text-neutral-400">
           <MessageSquare className="w-8 h-8 mx-auto text-neutral-600 mb-2" />
           <h3 className="text-sm font-semibold text-white mb-1">No reviews found</h3>
           <p className="text-xs text-neutral-500">
@@ -288,7 +288,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
             return (
               <div
                 key={rev.id}
-                className={`p-4 rounded-xl border flex flex-col justify-between transition-colors ${
+                className={`p-4 rounded-md border flex flex-col justify-between transition-colors ${
                   isSelected
                     ? 'bg-neutral-900 border-neutral-600 ring-1 ring-neutral-500'
                     : isPending
@@ -380,7 +380,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
                       <button
                         onClick={() => handleAction(() => onApprove(rev.id), rev.id)}
                         disabled={isBusy}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                         title="Approve review to show on homepage"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
                       <button
                         onClick={() => handleAction(() => onReject(rev.id), rev.id)}
                         disabled={isBusy}
-                        className="px-2.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-rose-950/60 text-neutral-300 hover:text-rose-300 font-medium text-xs flex items-center gap-1 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-md bg-neutral-800 hover:bg-rose-950/60 text-neutral-300 hover:text-rose-300 font-medium text-xs flex items-center gap-1 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
                         title="Reject review"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -406,7 +406,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
                       <button
                         onClick={() => handleAction(() => (onUnpublish ? onUnpublish(rev.id) : onReject(rev.id)), rev.id)}
                         disabled={isBusy}
-                        className="px-2.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-amber-300 font-medium text-xs flex items-center gap-1 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-amber-300 font-medium text-xs flex items-center gap-1 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
                         title="Unpublish review from homepage"
                       >
                         <RotateCcw className="w-3 h-3" />
@@ -421,7 +421,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
                       <button
                         onClick={() => handleAction(() => onToggleVerified(rev.id, Boolean(rev.verified)), rev.id)}
                         disabled={isBusy}
-                        className={`p-1.5 rounded-xl border transition-colors cursor-pointer disabled:opacity-50 ${
+                        className={`p-1.5 rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
                           rev.verified
                             ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                             : 'bg-neutral-800 text-neutral-400 hover:text-white border-neutral-700/60'
@@ -446,7 +446,7 @@ export const AdminReviewsTab: React.FC<AdminReviewsTabProps> = ({
                         }
                       }}
                       disabled={isBusy}
-                      className="p-1.5 rounded-xl bg-neutral-800 hover:bg-rose-950/80 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
+                      className="p-1.5 rounded-md bg-neutral-800 hover:bg-rose-950/80 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer border border-neutral-700/60 disabled:opacity-50"
                       title="Delete review"
                     >
                       <Trash2 className="w-4 h-4" />

@@ -207,7 +207,7 @@ export const FeedbackPage: React.FC = () => {
         </div>
 
         {/* Main Content Area */}
-        <div className="bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 rounded-xl p-5 sm:p-8 shadow-xs">
+        <div className="bg-neutral-50/70 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 rounded-md p-5 sm:p-8 shadow-xs">
           {!isSubmitted ? (
             <form onSubmit={handleSubmit} className="space-y-7">
               {/* Category Selection */}
@@ -223,7 +223,7 @@ export const FeedbackPage: React.FC = () => {
                       <div
                         key={cat.id}
                         onClick={() => setCategory(cat.id)}
-                        className={`p-3.5 rounded-lg border cursor-pointer transition-colors duration-150 flex items-start gap-3 ${
+                        className={`p-3.5 rounded-sm border cursor-pointer transition-colors duration-150 flex items-start gap-3 ${
                           isSelected
                             ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/40 shadow-xs ring-1 ring-brand-500'
                             : 'border-neutral-200/80 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 bg-white dark:bg-neutral-900/60'
@@ -259,7 +259,7 @@ export const FeedbackPage: React.FC = () => {
                         key={s.id}
                         type="button"
                         onClick={() => setSentiment(s.id)}
-                        className={`flex-1 min-w-[76px] py-2 px-2.5 rounded-lg border transition-colors duration-150 flex flex-col items-center gap-1 cursor-pointer ${
+                        className={`flex-1 min-w-[76px] py-2 px-2.5 rounded-sm border transition-colors duration-150 flex flex-col items-center gap-1 cursor-pointer ${
                           isSelected
                             ? 'border-brand-600 bg-brand-600 text-white shadow-xs'
                             : 'border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300'
@@ -289,7 +289,7 @@ export const FeedbackPage: React.FC = () => {
                     placeholder="Subject / Summary (e.g., 'Add syntax highlighting for Rust' or 'Table formatting bug')"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium"
                   />
                 </div>
 
@@ -299,7 +299,7 @@ export const FeedbackPage: React.FC = () => {
                     placeholder="Tell us everything. What happened? What would you like to see? Markdown is welcome."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full p-3.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-y leading-relaxed"
+                    className="w-full p-3.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-y leading-relaxed"
                   />
                 </div>
 
@@ -314,7 +314,7 @@ export const FeedbackPage: React.FC = () => {
                       placeholder="Alex"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full px-3 py-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
 
@@ -327,7 +327,7 @@ export const FeedbackPage: React.FC = () => {
                       placeholder="author@journal.org"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full px-3 py-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
 
@@ -338,7 +338,7 @@ export const FeedbackPage: React.FC = () => {
                     <select
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as Priority)}
-                      className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full px-3 py-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     >
                       <option value="low">Low (Nice to have)</option>
                       <option value="normal">Normal (Standard)</option>
@@ -389,7 +389,7 @@ export const FeedbackPage: React.FC = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => setWillingnessToPay(willingnessToPay === opt.id ? '' : opt.id)}
-                      className={`p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+                      className={`p-3 rounded-sm border text-left transition-colors duration-150 cursor-pointer ${
                         willingnessToPay === opt.id
                           ? 'border-brand-500 bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold shadow-xs ring-1 ring-brand-500'
                           : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -407,13 +407,13 @@ export const FeedbackPage: React.FC = () => {
                     placeholder="Which specific feature would you pay for most? (e.g., Live Team Sync, PDF Custom Themes, Advanced Outlines)"
                     value={monetizationFeature}
                     onChange={(e) => setMonetizationFeature(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
               </div>
 
               {errorMessage && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs border border-rose-200 dark:border-rose-900">
+                <div className="flex items-center gap-2 p-3 rounded-sm bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs border border-rose-200 dark:border-rose-900">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -424,7 +424,7 @@ export const FeedbackPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/editor')}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-sm text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -432,7 +432,7 @@ export const FeedbackPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-colors duration-150 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-sm bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-colors duration-150 flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -455,7 +455,7 @@ export const FeedbackPage: React.FC = () => {
               animate={{ opacity: 1, scale: 1 }}
               className="text-center py-10 space-y-4"
             >
-              <div className="w-14 h-14 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-xs">
+              <div className="w-14 h-14 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-xs">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
 
@@ -472,7 +472,7 @@ export const FeedbackPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Submit Another Note
                 </button>
@@ -480,7 +480,7 @@ export const FeedbackPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/editor')}
-                  className="px-5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-colors duration-150 cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-colors duration-150 cursor-pointer"
                 >
                   Open Editor
                 </button>

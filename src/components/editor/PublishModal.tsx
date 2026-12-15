@@ -151,7 +151,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none font-sans">
-        <div className="bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 text-neutral-800 dark:text-neutral-200 font-sans">
+        <div className="bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 rounded-md w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 text-neutral-800 dark:text-neutral-200 font-sans">
           {/* Minimal Header */}
           <div className="px-6 py-4.5 border-b border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between">
             <div>
@@ -164,7 +164,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -178,7 +178,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                 <span>Checking publication status...</span>
               </div>
             ) : !hasCloud ? (
-              <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 flex items-start gap-3">
+              <div className="p-4 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 flex items-start gap-3">
                 <CloudOff className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-semibold text-xs">Cloud Sync Required</div>
@@ -190,7 +190,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             ) : (
               <>
                 {/* Live Status Pill */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/70 dark:border-neutral-700/60">
+                <div className="flex items-center justify-between p-3 rounded-md bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/70 dark:border-neutral-700/60">
                   <div className="flex items-center gap-2">
                     <span
                       className={`w-2 h-2 rounded-full ${
@@ -214,13 +214,13 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                     Shareable Link
                   </label>
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80 text-neutral-700 dark:text-neutral-300 font-mono text-xs truncate select-all">
+                    <div className="flex-1 px-3 py-2 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700/80 text-neutral-700 dark:text-neutral-300 font-mono text-xs truncate select-all">
                       {publicUrl}
                     </div>
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="px-3.5 py-2 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs hover:opacity-90 active:scale-95 transition-all shrink-0 text-xs"
+                      className="px-3.5 py-2 rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs hover:opacity-90 active:scale-95 transition-all shrink-0 text-xs"
                     >
                       {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{isCopied ? 'Copied' : 'Copy'}</span>
@@ -233,7 +233,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block font-mono">
                     Custom URL Slug
                   </label>
-                  <div className="flex items-center rounded-xl border border-neutral-200/90 dark:border-neutral-700/90 bg-white dark:bg-neutral-900 px-3 py-2 focus-within:ring-1 focus-within:ring-brand-500/50">
+                  <div className="flex items-center rounded-md border border-neutral-200/90 dark:border-neutral-700/90 bg-white dark:bg-neutral-900 px-3 py-2 focus-within:ring-1 focus-within:ring-brand-500/50">
                     <span className="font-mono text-xs text-neutral-400 select-none mr-1">/p/</span>
                     <input
                       type="text"
@@ -254,7 +254,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setPermissionMode('view')}
-                      className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex flex-col gap-0.5 ${
+                      className={`p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col gap-0.5 ${
                         permissionMode === 'view'
                           ? 'border-brand-500/70 bg-brand-50/50 dark:bg-brand-950/40 text-neutral-950 dark:text-white font-semibold'
                           : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -270,7 +270,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setPermissionMode('edit')}
-                      className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex flex-col gap-0.5 ${
+                      className={`p-2.5 rounded-md border text-left transition-colors cursor-pointer flex flex-col gap-0.5 ${
                         permissionMode === 'edit'
                           ? 'border-brand-500/70 bg-brand-50/50 dark:bg-brand-950/40 text-neutral-950 dark:text-white font-semibold'
                           : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -286,7 +286,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                 </div>
 
                 {/* Password Protection */}
-                <div className="p-3.5 rounded-xl border border-neutral-200/80 dark:border-neutral-800 space-y-2.5">
+                <div className="p-3.5 rounded-md border border-neutral-200/80 dark:border-neutral-800 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Lock className="w-3.5 h-3.5 text-neutral-400" />
@@ -317,14 +317,14 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Passphrase for readers..."
-                      className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent text-neutral-900 dark:text-white text-xs focus:outline-none focus:border-brand-500 font-sans"
+                      className="w-full px-3 py-2 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-transparent text-neutral-900 dark:text-white text-xs focus:outline-none focus:border-brand-500 font-sans"
                     />
                   )}
                 </div>
 
                 {/* Error Banner */}
                 {errorMsg && (
-                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-300 flex items-center gap-2">
+                  <div className="p-3 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-300 flex items-center gap-2">
                     <ShieldAlert className="w-4 h-4 shrink-0" />
                     <span>{errorMsg}</span>
                   </div>
@@ -353,7 +353,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                       href={publicUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+                      className="px-3 py-2 rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>View</span>
@@ -363,7 +363,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                       type="button"
                       onClick={handlePublish}
                       disabled={isSubmitting}
-                      className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors active:scale-95"
+                      className="px-4 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors active:scale-95"
                     >
                       {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       <span>Save Changes</span>
@@ -375,7 +375,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-xs font-medium cursor-pointer transition-colors"
+                    className="px-4 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-xs font-medium cursor-pointer transition-colors"
                   >
                     Cancel
                   </button>
@@ -383,7 +383,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                     type="button"
                     onClick={handlePublish}
                     disabled={isSubmitting}
-                    className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors active:scale-95"
+                    className="px-5 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors active:scale-95"
                   >
                     {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>Publish to Web</span>

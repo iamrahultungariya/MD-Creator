@@ -98,7 +98,7 @@ export const DocumentPagination: React.FC<DocumentPaginationProps> = React.memo(
           onClick={handlePrev}
           disabled={currentPage <= 1}
           aria-label="Previous page"
-          className="p-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -123,7 +123,7 @@ export const DocumentPagination: React.FC<DocumentPaginationProps> = React.memo(
                 type="button"
                 onClick={() => onPageChange(item)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+                className={`w-7 h-7 rounded-sm text-xs font-semibold flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                   isActive
                     ? 'bg-brand-600 text-white shadow-xs font-bold'
                     : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-transparent'
@@ -140,7 +140,7 @@ export const DocumentPagination: React.FC<DocumentPaginationProps> = React.memo(
           onClick={handleNext}
           disabled={currentPage >= totalPages}
           aria-label="Next page"
-          className="p-1.5 rounded-lg border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-sm border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -149,7 +149,7 @@ export const DocumentPagination: React.FC<DocumentPaginationProps> = React.memo(
       {/* Right: Page Size Selector (hidden on mobile; locked to 6/page on mobile) */}
       <div className="hidden md:flex items-center gap-2">
         <span className="text-neutral-400 dark:text-neutral-500 text-[11px]">Per page:</span>
-        <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-900 p-0.5 rounded-lg border border-neutral-200/60 dark:border-neutral-800/80">
+        <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-900 p-0.5 rounded-sm border border-neutral-200/60 dark:border-neutral-800/80">
           {pageSizeOptions.map((opt) => (
             <button
               key={opt}

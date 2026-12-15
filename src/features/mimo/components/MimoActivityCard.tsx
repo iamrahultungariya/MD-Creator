@@ -48,7 +48,7 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
     : '';
 
   return (
-    <div className="w-full my-2.5 rounded-xl mimo-frost-card overflow-hidden text-xs font-sans">
+    <div className="w-full my-2.5 rounded-md mimo-frost-card overflow-hidden text-xs font-sans">
       {/* Activity Top Header */}
       <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-sky-200/50 dark:border-sky-300/15 bg-sky-50/50 dark:bg-slate-900/55">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -118,7 +118,7 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
       {/* Unified Telemetry Modules Per Activity */}
       <div className="px-3.5 py-2.5">
         {activity.type === 'thinking' && (
-          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-lg p-2 text-neutral-700 dark:text-neutral-300">
+          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-sm p-2 text-neutral-700 dark:text-neutral-300">
             <div className="flex items-center gap-1.5">
               <Cpu className="w-3.5 h-3.5 text-neutral-500" />
               <span>Model Engine</span>
@@ -133,13 +133,13 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
 
         {activity.type === 'analyzing' && (
           <div className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-lg p-2 text-neutral-700 dark:text-neutral-300">
+            <div className="bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-sm p-2 text-neutral-700 dark:text-neutral-300">
               <div className="text-[10px] text-neutral-500">Line Scanner</div>
               <div className="font-mono font-medium text-xs mt-0.5">
                 {activity.metrics.linesScanned || 0} LOC Verified
               </div>
             </div>
-            <div className="bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-lg p-2 text-neutral-700 dark:text-neutral-300 flex items-center justify-between">
+            <div className="bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-sm p-2 text-neutral-700 dark:text-neutral-300 flex items-center justify-between">
               <div>
                 <div className="text-[10px] text-neutral-500">Guardrail</div>
                 <div className="font-medium text-xs mt-0.5">&le; 1000 Limit Safe</div>
@@ -150,7 +150,7 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
         )}
 
         {activity.type === 'generating' && (
-          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-lg p-2 text-neutral-700 dark:text-neutral-300">
+          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-sm p-2 text-neutral-700 dark:text-neutral-300">
             <div className="flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-neutral-500" />
               <span>Token Velocity</span>
@@ -162,7 +162,7 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
         )}
 
         {activity.type === 'summarizing' && (
-          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-lg p-2 text-neutral-700 dark:text-neutral-300">
+          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-sm p-2 text-neutral-700 dark:text-neutral-300">
             <span>Compaction Efficiency</span>
             <span className="font-mono font-medium text-xs bg-neutral-200/60 dark:bg-neutral-800 px-2 py-0.5 rounded">
               {activity.metrics.compactionRatio || '76%'} compacted
@@ -171,7 +171,7 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
         )}
 
         {activity.type === 'improving' && (
-          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-lg p-2">
+          <div className="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-850 border border-neutral-200/80 dark:border-neutral-800 rounded-sm p-2">
             <span className="text-neutral-600 dark:text-neutral-400">Non-Destructive Delta</span>
             <div className="flex items-center gap-2 font-mono font-medium text-xs">
               <span className="text-emerald-600 dark:text-emerald-400">
