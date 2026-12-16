@@ -1,13 +1,4 @@
-import { jsPDF } from 'jspdf';
-import { toJpeg } from 'html-to-image';
-import { FontFamily, MarginSize, PageSize, PdfTheme } from '../types';
-
-export interface DirectPdfOptions {
-  documentTitle: string;
-  pageSize: PageSize;
-  pdfTheme?: PdfTheme;
-  onProgress?: (progress: number, message: string) => void;
-}
+import { FontFamily, MarginSize, PageSize } from '../types';
 
 export interface PrintPdfOptions {
   documentTitle: string;
@@ -18,175 +9,6 @@ export interface PrintPdfOptions {
   watermarkText?: string;
   includeCoverPage?: boolean;
   includeToc?: boolean;
-}
-
-/**
- * 1-Click Direct High-Resolution Multi-Page PDF Generation and Download.
- * Captures rendered document sheets at high pixel-ratio (2.5x) and slices
- * multi-page continuous content into exact physical sheet proportions (A4/Letter),
- * preserving 100% aspect ratio, crisp readable typography, tables, and math.
- * NEVER squishes multi-page content into a single page.
- */
-export async function exportDirectPdf(options: DirectPdfOptions): Promise<void> {
-  const { documentTitle, pageSize, onProgress } = options;
-
-  onProgress?.(5, 'Preparing document sheets...');
-
-  // 1. Ensure fonts and KaTeX math are fully parsed and ready
-  if (document.fonts) {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // Font fallback
-    }
-  }
-
-  // 2. Locate all rendered printable sheets marked with data-pdf-sheet="true"
-  let sheets = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-pdf-sheet="true"]')
-  );
-
-  if (sheets.length === 0) {
-    const singleBody = document.getElementById('pdf-render-body');
-    if (singleBody) {
-      sheets = [singleBody];
-    } else {
-      throw new Error('No printable sheets found in PDF Studio preview.');
-    }
-  }
-
-  // 3. Temporarily reset zoom transform on preview container so capture runs at true 1:1 scale
-  const zoomContainer = document.querySelector<HTMLElement>('[data-pdf-zoom-container="true"]');
-  const originalTransform = zoomContainer?.style.transform || '';
-  if (zoomContainer) {
-    zoomContainer.style.transform = 'none';
-  }
-
-  try {
-    const pdfWidthMm = pageSize === 'letter' ? 215.9 : 210;
-    const pdfHeightMm = pageSize === 'letter' ? 279.4 : 297;
-
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: pageSize === 'letter' ? 'letter' : 'a4',
-      compress: true,
-    });
-
-    let isFirstPage = true;
-    const totalSheets = sheets.length;
-
-    for (let i = 0; i < totalSheets; i++) {
-      const sheet = sheets[i];
-      const sheetNum = i + 1;
-      const progressPercent = Math.round(10 + (sheetNum / totalSheets) * 80);
-      onProgress?.(progressPercent, `Rendering page ${sheetNum} of ${totalSheets}...`);
-
-      // Yield execution to the browser event loop so the UI stays responsive and updates progress bar
-      await new Promise((resolve) => setTimeout(resolve, 30));
-
-      // Render individual sheet at 2.0x (192 DPI) - razor sharp and ultra-fast
-      const imgData = await toJpeg(sheet, {
-        quality: 0.96,
-        pixelRatio: 2.0,
-        fontEmbedCSS: '', // Avoid heavy recursive font re-embedding freeze
-        backgroundColor: options.pdfTheme === 'dark' ? '#15111E' : '#ffffff',
-        skipFonts: true,
-        // Prevent broken or CORS-blocked remote images from failing/stalling the entire PDF export
-        imagePlaceholder:
-          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-        filter: (node: HTMLElement) => {
-          if (
-            node instanceof HTMLElement && 
-            (node.classList.contains('pdf-page-indicator') || node.classList.contains('no-print'))
-          ) {
-            return false;
-          }
-          return true;
-        },
-      });
-
-      // Load imgData into an image to get true pixel dimensions
-      const img = new Image();
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = reject;
-        img.src = imgData;
-      });
-
-      const imgWidth = img.naturalWidth;
-      const imgHeight = img.naturalHeight;
-
-      // Calculate the physical height this image represents in mm at full sheet width (pdfWidthMm)
-      const contentHeightMm = (imgHeight / imgWidth) * pdfWidthMm;
-
-      // If it naturally fits on 1 sheet (e.g. Cover Sheet, Table of Contents, or short doc), add directly
-      if (contentHeightMm <= pdfHeightMm * 1.05) {
-        if (isFirstPage) {
-          isFirstPage = false;
-        } else {
-          pdf.addPage(pageSize === 'letter' ? 'letter' : 'a4', 'portrait');
-        }
-        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidthMm, Math.min(pdfHeightMm, contentHeightMm), undefined, 'FAST');
-      } else {
-        // Multi-page document content!
-        // Slice the canvas vertically into exact 1-page chunks so aspect ratio is NEVER squished!
-        const pageHeightPx = Math.floor(imgWidth * (pdfHeightMm / pdfWidthMm));
-        const totalPages = Math.ceil(imgHeight / pageHeightPx);
-
-        for (let p = 0; p < totalPages; p++) {
-          if (isFirstPage) {
-            isFirstPage = false;
-          } else {
-            pdf.addPage(pageSize === 'letter' ? 'letter' : 'a4', 'portrait');
-          }
-
-          const pageCanvas = document.createElement('canvas');
-          pageCanvas.width = imgWidth;
-          pageCanvas.height = pageHeightPx;
-          const pageCtx = pageCanvas.getContext('2d');
-
-          if (pageCtx) {
-            pageCtx.fillStyle = options.pdfTheme === 'dark' ? '#15111E' : '#ffffff';
-            pageCtx.fillRect(0, 0, imgWidth, pageHeightPx);
-
-            const srcY = p * pageHeightPx;
-            const srcH = Math.min(pageHeightPx, imgHeight - srcY);
-
-            pageCtx.drawImage(
-              img,
-              0, srcY, imgWidth, srcH,
-              0, 0, imgWidth, srcH
-            );
-
-            const pageSliceData = pageCanvas.toDataURL('image/jpeg', 0.98);
-            pdf.addImage(pageSliceData, 'JPEG', 0, 0, pdfWidthMm, pdfHeightMm, undefined, 'FAST');
-
-            // Deallocate canvas dimensions immediately to prevent VRAM accumulation on long documents
-            pageCanvas.width = 0;
-            pageCanvas.height = 0;
-          }
-        }
-      }
-    }
-
-    onProgress?.(95, 'Compiling and saving PDF file...');
-
-    const sanitizedTitle = (documentTitle || 'document')
-      .replace(/[/\\?%*:|"<>]/g, '-')
-      .replace(/\s+/g, '_')
-      .trim();
-
-    // Trigger direct browser file download
-    pdf.save(`${sanitizedTitle}.pdf`);
-
-    onProgress?.(100, 'Download complete!');
-  } finally {
-    // Restore user zoom transform
-    if (zoomContainer) {
-      zoomContainer.style.transform = originalTransform;
-    }
-  }
 }
 
 /**
@@ -296,21 +118,29 @@ export function executePdfPrint(options?: PrintPdfOptions): void {
           }
           p, li, blockquote {
             break-inside: auto;
+            orphans: 3;
+            widows: 3;
             color: #1f2937 !important;
             line-height: 1.6;
           }
-          table, pre, code, img, .katex-display {
+          pre, code, img, .katex-display, tr {
             break-inside: avoid !important;
           }
           table {
             width: 100% !important;
             border-collapse: collapse !important;
             margin: 16px 0 !important;
+            break-inside: auto !important;
+          }
+          thead {
+            display: table-header-group !important;
           }
           th, td {
             border: 1px solid #e5e7eb !important;
             padding: 8px 12px !important;
             font-size: 13px !important;
+            word-break: break-word;
+            overflow-wrap: anywhere;
           }
           th {
             background-color: #f9fafb !important;

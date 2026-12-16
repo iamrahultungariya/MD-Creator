@@ -20,7 +20,7 @@ const WARMED_VERSION_KEY = 'md_writer_offline_pack_version';
 const OFFLINE_MODULES: Array<{ name: string; loader: () => Promise<unknown> }> = [
   { name: 'katex', loader: () => import('katex') },
   { name: 'docx', loader: () => import('docx') },
-  { name: 'jspdf', loader: () => import('jspdf') },
+  { name: 'pdfjs-dist', loader: () => import('pdfjs-dist') },
   { name: 'mermaid', loader: () => import('mermaid') },
 ];
 

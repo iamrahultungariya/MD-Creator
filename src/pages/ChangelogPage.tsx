@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Sparkles, Palette, MousePointerClick, Zap, Wrench, Search, X } from 'lucide-react';
+import { Sparkles, Palette, MousePointerClick, Zap, Wrench, Search, X, ChevronDown, ChevronRight } from 'lucide-react';
 import { Navbar } from '../components/home/Navbar';
 import { Footer } from '../components/home/Footer';
 import {
@@ -21,8 +21,14 @@ const SECTION_ICONS: Record<ChangelogSectionId, React.ReactNode> = {
 export const ChangelogPage: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedReleases, setExpandedReleases] = useState<Record<string, boolean>>({});
 
   const release = CHANGELOG_RELEASES[0];
+  const previousReleases = CHANGELOG_RELEASES.slice(1);
+
+  const togglePreviousRelease = (version: string) => {
+    setExpandedReleases((prev) => ({ ...prev, [version]: !prev[version] }));
+  };
 
   const sectionCounts = useMemo(() => {
     const counts: Record<ChangelogSectionId, number> = {
@@ -194,7 +200,7 @@ export const ChangelogPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search v3.3.0 changes..."
+              placeholder={`Search ${release.versionLabel} changes...`}
               className="w-full pl-8 pr-8 py-1.5 rounded-sm bg-[var(--elevated)] border border-[var(--border-strong)] text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-[var(--focus-ring)] transition-colors"
             />
             {searchQuery && (
@@ -217,7 +223,7 @@ export const ChangelogPage: React.FC = () => {
               No matching changes found
             </p>
             <p className="text-xs text-[var(--muted)]">
-              Try a different search word or reset the filter to view all v3.3.0 updates.
+              Try a different search word or reset the filter to view all {release.versionLabel} updates.
             </p>
             <button
               type="button"
@@ -288,6 +294,128 @@ export const ChangelogPage: React.FC = () => {
               </section>
             ))}
           </div>
+        )}
+
+        {/* Previous Releases (Collapsible) */}
+        {previousReleases.length > 0 && (
+          <section className="pt-4 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+              <h2 className="text-base sm:text-lg font-semibold text-[var(--text)]">
+                Previous Releases
+              </h2>
+              <span className="text-xs font-mono text-[var(--muted)]">
+                {previousReleases.length} {previousReleases.length === 1 ? 'version' : 'versions'}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {previousReleases.map((prevRel) => {
+                const isExpanded = Boolean(expandedReleases[prevRel.version]);
+                return (
+                  <div
+                    key={prevRel.version}
+                    className="rounded-md border border-[var(--border)] bg-[var(--surface)] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => togglePreviousRelease(prevRel.version)}
+                      aria-expanded={isExpanded}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[var(--elevated)]/60 transition-colors cursor-pointer"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-sm text-xs font-mono font-semibold bg-[var(--elevated)] border border-[var(--border)] text-[var(--text)]">
+                            {prevRel.versionLabel}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-sm text-[11px] font-mono text-[var(--muted)] border border-[var(--border)]">
+                            {prevRel.tag}
+                          </span>
+                          <span className="text-xs font-mono text-[var(--muted)]">
+                            {prevRel.date}
+                          </span>
+                          <span className="text-xs font-mono text-[var(--muted)]">
+                            • {prevRel.items.length} items
+                          </span>
+                        </div>
+                        <h3 className="text-sm sm:text-base font-semibold text-[var(--text)] truncate">
+                          {prevRel.title}
+                        </h3>
+                      </div>
+
+                      <span className="shrink-0 w-7 h-7 rounded-sm border border-[var(--border)] bg-[var(--elevated)] flex items-center justify-center text-[var(--muted)]">
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="px-5 pb-5 pt-3 border-t border-[var(--border)] space-y-5 bg-[var(--bg)]/40">
+                        <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                          {prevRel.summary}
+                        </p>
+
+                        {prevRel.metrics && prevRel.metrics.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {prevRel.metrics.map((m) => (
+                              <span
+                                key={m.label}
+                                className="px-2.5 py-1 rounded-sm text-[11px] font-mono bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)]"
+                              >
+                                <span className="text-[var(--muted)]">{m.label}:</span> {m.value}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="space-y-4">
+                          {CHANGELOG_SECTIONS.map((sec) => {
+                            const secItems = prevRel.items.filter((item) => item.section === sec.id);
+                            if (secItems.length === 0) return null;
+                            return (
+                              <div key={sec.id} className="space-y-2.5">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
+                                  {SECTION_ICONS[sec.id]}
+                                  <span>{sec.label}</span>
+                                  <span className="text-[10px] font-mono text-[var(--muted)]">
+                                    ({secItems.length})
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                  {secItems.map((item, idx) => (
+                                    <article
+                                      key={`${prevRel.version}-${sec.id}-${idx}`}
+                                      className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-1"
+                                    >
+                                      <div className="flex items-start justify-between gap-2">
+                                        <h4 className="text-xs sm:text-sm font-semibold text-[var(--text)]">
+                                          {item.title}
+                                        </h4>
+                                        {item.badge && (
+                                          <span className="shrink-0 px-1.5 py-0.5 rounded-sm text-[10px] font-mono text-[var(--muted)] bg-[var(--elevated)] border border-[var(--border)]">
+                                            {item.badge}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                                        {item.description}
+                                      </p>
+                                    </article>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
       </main>
 

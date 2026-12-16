@@ -58,13 +58,158 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.4.0',
+    versionLabel: 'v3.4.0',
+    date: 'December 2026',
+    title: 'New PDF Studio — True Vector Export, Smart Pagination & Multilingual Support',
+    summary:
+      'v3.4.0 introduces the rebuilt PDF Studio with selectable, searchable vector PDFs, exact preview-to-download matching, intelligent pagination, content-aware tables, native PDF bookmarks, and crisp multilingual & emoji rendering.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Version', value: 'v3.4.0' },
+      { label: 'PDF Output', value: '100% Vector' },
+      { label: 'New Changes', value: '15 Items' },
+    ],
+    items: [
+      // New Features
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Selectable & Searchable Vector PDFs',
+        description:
+          'Exported PDFs now contain crisp, native text and vector graphics so you can select, copy, search, and zoom to any level without blurriness.',
+        badge: 'PDF Studio',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'True-to-Preview Output (WYSIWYG)',
+        description:
+          'The live PDF Studio preview displays the exact compiled pages you will download — zero layout mismatch or unexpected page shifts.',
+        badge: 'PDF Studio',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Native Bookmarks & Accurate Table of Contents',
+        description:
+          'Generated PDFs now include clickable sidebar bookmarks for headings and a Table of Contents whose page numbers always match actual pages.',
+        badge: 'Navigation',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Multilingual Scripts & Full Emoji Support',
+        description:
+          'Automatic font support for English, Hindi, Gujarati, mathematical symbols, and full-color emojis across both headings and body content.',
+        badge: 'Typography',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Diagrams, Charts & Embedded Images in PDF',
+        description:
+          'Mermaid diagrams, charts, and embedded images are rendered cleanly inside exported PDFs with automatic light and dark theme matching.',
+        badge: 'Visuals',
+      },
+
+      // UI
+      {
+        section: 'ui',
+        type: 'changed',
+        title: 'Live PDF Studio Page Viewport',
+        description:
+          'Inspect every compiled page inside the studio with live page counts, compilation timing, zoom controls, and instant retry on errors.',
+        badge: 'Preview',
+      },
+      {
+        section: 'ui',
+        type: 'added',
+        title: 'Conversion Notes Drawer',
+        description:
+          'Non-intrusive warning notes highlight any unsupported HTML or formatting edge cases right inside the PDF Studio toolbar.',
+        badge: 'Feedback',
+      },
+
+      // UX
+      {
+        section: 'ux',
+        type: 'changed',
+        title: 'Content-Aware Tables & Repeated Headers',
+        description:
+          'Tables automatically size columns to fit content, wrap long text cleanly, and repeat table headers when spanning multiple pages.',
+        badge: 'Tables',
+      },
+      {
+        section: 'ux',
+        type: 'changed',
+        title: 'Zero-Orphan Smart Pagination',
+        description:
+          'Headings stay attached to their following paragraphs, short code blocks stay together, and long code blocks split cleanly across pages.',
+        badge: 'Layout',
+      },
+      {
+        section: 'ux',
+        type: 'added',
+        title: 'Instant Repeat Downloads',
+        description:
+          'Downloading a PDF after previewing saves immediately without re-rendering when document content and settings have not changed.',
+        badge: 'Workflow',
+      },
+
+      // Performance
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Non-Blocking Compilation & Smaller Files',
+        description:
+          'PDF preparation runs smoothly without freezing the editor and produces significantly smaller, cleaner PDF files than image-based exports.',
+        badge: 'Speed',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Smooth 100+ Page Preview Virtualization',
+        description:
+          'Pages outside the visible viewport automatically release memory while scrolling, keeping 100-page documents fast and responsive.',
+        badge: 'Memory',
+      },
+
+      // Bug Fixes
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Fixed Non-Selectable & Blurry PDF Text',
+        description:
+          'Replaced the old screenshot-style page capture that stored pages as flat images with zero selectable text.',
+        badge: 'Export',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Fixed Broken Page Breaks & Half-Empty Pages',
+        description:
+          'Resolved unnecessary mid-page gaps, orphan headings at page bottoms, and mismatched Table of Contents page numbers.',
+        badge: 'Pagination',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Fixed Clipped Table Headers & Missing Body Emojis',
+        description:
+          'Fixed narrow equal-width table columns cutting off header text and emojis disappearing in body headings.',
+        badge: 'Formatting',
+      },
+    ],
+  },
+  {
     version: '3.3.0',
     versionLabel: 'v3.3.0',
     date: 'December 2026',
     title: 'Interactive Live Blocks, Solid UI Cleanup & Faster Builds',
     summary:
       'v3.3.0 adds interactive charts, calculators, data tables, and smart layouts inside Markdown notes, cleans up modals and Mimo AI surfaces to use solid theme colors, and speeds up builds and low-end device performance.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Version', value: 'v3.3.0' },
       { label: 'Live Blocks', value: '4 Types' },

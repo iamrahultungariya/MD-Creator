@@ -100,6 +100,7 @@ export default defineConfig({
           '**/og-image.png',
           '**/apple-touch-icon.png',
           '**/*.map',
+          '**/*.wasm',
           '**/version.json'
         ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -123,6 +124,20 @@ export default defineConfig({
               expiration: {
                 maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+              },
+            },
+          },
+          {
+            urlPattern: /\.wasm$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: `typst-wasm-v${APP_VERSION}`,
+              expiration: {
+                maxEntries: 4,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
               },
             },
           },
@@ -224,8 +239,8 @@ export default defineConfig({
             if (id.includes('docx')) {
               return 'vendor-docx';
             }
-            if (id.includes('html2pdf.js') || id.includes('jspdf') || id.includes('html2canvas')) {
-              return 'vendor-pdf';
+            if (id.includes('pdfjs-dist')) {
+              return 'vendor-pdfjs';
             }
             if (id.includes('lucide-react')) {
               if (id.includes('/icons/')) {

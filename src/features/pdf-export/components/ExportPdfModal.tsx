@@ -1,17 +1,24 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Printer, Download, X, ZoomIn, ZoomOut, Loader2, Eye, Sliders, AlertCircle } from 'lucide-react';
-import { 
-  PdfPreset, 
-  FontFamily, 
-  PageSize, 
-  MarginSize, 
+import {
+  PdfPreset,
+  FontFamily,
+  PageSize,
+  MarginSize,
   PdfTheme,
-  ExportPdfModalProps, 
-  TocItem 
+  PdfConfigState,
+  ExportPdfModalProps,
+  TocItem
 } from '../types';
-import { executePdfPrint, exportDirectPdf } from '../services/pdfPrintService';
+import { executePdfPrint } from '../services/pdfPrintService';
+import {
+  compileMarkdownToPdf,
+  downloadCompiledPdfBytes,
+  useTypstPdfPreview,
+} from '../services/typstPdfEngine';
 import { PdfExportSidebar } from './PdfExportSidebar';
 import { PdfExportPreview } from './PdfExportPreview';
+import { PdfJsCanvasPreview } from './PdfJsCanvasPreview';
 import { ModalPortal } from '../../../components/common/ModalPortal';
 
 export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
@@ -64,6 +71,41 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   const [downloadProgress, setDownloadProgress] = useState<{ percent: number; message: string } | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
+  const pdfConfig = useMemo<PdfConfigState>(
+    () => ({
+      preset,
+      fontFamily,
+      accentColor,
+      pageSize,
+      margins,
+      includeCoverPage,
+      coverSubtitle,
+      coverAuthor,
+      coverOrg,
+      includeToc,
+      includePageNumbers,
+      watermarkText,
+      pdfTheme,
+    }),
+    [
+      preset,
+      fontFamily,
+      accentColor,
+      pageSize,
+      margins,
+      includeCoverPage,
+      coverSubtitle,
+      coverAuthor,
+      coverOrg,
+      includeToc,
+      includePageNumbers,
+      watermarkText,
+      pdfTheme,
+    ],
+  );
+
+  const typstPreview = useTypstPdfPreview(isOpen, documentTitle, documentContent, pdfConfig);
+
   // Extract Table of Contents from markdown headings (H1, H2, H3)
   const tableOfContents = useMemo<TocItem[]>(() => {
     const headingRegex = /^(#{1,3})\s+(.+)$/gm;
@@ -109,33 +151,42 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
     }
   }, []);
 
-  // 1-Click Direct Download PDF (Triggers direct file download without print popup)
+  // 1-Click Direct Download PDF (Uses the exact compiled Typst PDF bytes shown in preview)
   const handleDirectDownload = useCallback(async () => {
     if (isDownloading) return;
     setIsDownloading(true);
     setDownloadError(null);
-    setDownloadProgress({ percent: 5, message: 'Initializing PDF...' });
     try {
-      await exportDirectPdf({
-        documentTitle,
-        pageSize,
-        pdfTheme,
-        onProgress: (percent, message) => {
-          setDownloadProgress({ percent, message });
-        },
-      });
+      if (typstPreview.pdfBytes && !typstPreview.isCompiling) {
+        setDownloadProgress({ percent: 90, message: 'Saving PDF...' });
+        downloadCompiledPdfBytes(typstPreview.pdfBytes, documentTitle);
+        setDownloadProgress({ percent: 100, message: 'Saved!' });
+        return;
+      }
+
+      setDownloadProgress({ percent: 35, message: 'Compiling vector PDF...' });
+      const bundle = await compileMarkdownToPdf(documentTitle, documentContent, pdfConfig);
+      setDownloadProgress({ percent: 90, message: 'Saving PDF...' });
+      downloadCompiledPdfBytes(bundle.pdfBytes, documentTitle);
     } catch (err) {
       console.error('Failed to generate PDF:', err);
       const message =
         err instanceof Error && err.message
           ? err.message
-          : 'PDF generation failed. Try "Print / Vector PDF" or check embedded images.';
+          : 'PDF generation failed. Try "Print / Vector PDF" as fallback.';
       setDownloadError(message);
     } finally {
       setIsDownloading(false);
       setDownloadProgress(null);
     }
-  }, [documentTitle, pageSize, pdfTheme, isDownloading]);
+  }, [
+    isDownloading,
+    typstPreview.pdfBytes,
+    typstPreview.isCompiling,
+    documentTitle,
+    documentContent,
+    pdfConfig,
+  ]);
 
   // System Print PDF trigger (Opens native browser print dialog)
   const handlePrintPdf = useCallback(() => {
@@ -410,26 +461,42 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
           </div>
 
           <div className={`h-full min-h-0 flex-1 ${mobileTab === 'preview' ? 'flex' : 'hidden'} lg:flex overflow-hidden`}>
-            <PdfExportPreview
+            <PdfJsCanvasPreview
+              pdfBytes={typstPreview.pdfBytes}
               zoomLevel={zoomLevel}
-              pdfTheme={pdfTheme}
-              includeCoverPage={includeCoverPage}
-              coverOrg={coverOrg}
-              preset={preset}
-              accentColor={accentColor}
-              documentTitle={documentTitle}
-              coverSubtitle={coverSubtitle}
-              coverAuthor={coverAuthor}
-              fontFamily={fontFamily}
-              pageSize={pageSize}
-              margins={margins}
-              watermarkText={watermarkText}
-              includeToc={includeToc}
-              tableOfContents={tableOfContents}
-              includePageNumbers={includePageNumbers}
-              documentContent={documentContent}
+              isCompiling={typstPreview.isCompiling}
+              error={typstPreview.error}
+              warnings={typstPreview.warnings}
+              durationMs={typstPreview.durationMs}
+              onRetry={typstPreview.recompileNow}
             />
           </div>
+        </div>
+
+        {/* Off-screen DOM layout retained exclusively for System Print fallback (executePdfPrint) */}
+        <div
+          className="fixed -left-[99999px] top-0 w-[900px] opacity-0 pointer-events-none select-none overflow-hidden"
+          aria-hidden="true"
+        >
+          <PdfExportPreview
+            zoomLevel={100}
+            pdfTheme={pdfTheme}
+            includeCoverPage={includeCoverPage}
+            coverOrg={coverOrg}
+            preset={preset}
+            accentColor={accentColor}
+            documentTitle={documentTitle}
+            coverSubtitle={coverSubtitle}
+            coverAuthor={coverAuthor}
+            fontFamily={fontFamily}
+            pageSize={pageSize}
+            margins={margins}
+            watermarkText={watermarkText}
+            includeToc={includeToc}
+            tableOfContents={tableOfContents}
+            includePageNumbers={includePageNumbers}
+            documentContent={documentContent}
+          />
         </div>
       </div>
     </div>
