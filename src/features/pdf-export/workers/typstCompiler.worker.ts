@@ -11,6 +11,7 @@ import {
   preloadFontAssets,
 } from '@myriaddreamin/typst.ts/options.init';
 import compilerWasmUrl from '@myriaddreamin/typst-ts-web-compiler/wasm?url';
+import fallbackFontUrl from 'katex/dist/fonts/KaTeX_Main-Regular.ttf?url';
 
 export interface TypstShadowFileTransfer {
   path: string;
@@ -50,9 +51,55 @@ export type TypstWorkerResponse =
 let compilerInstance: TypstCompiler | null = null;
 let compilerInitPromise: Promise<TypstCompiler> | null = null;
 let loadedFontSignature = '';
+let defaultAssetsUnavailable = false;
+let cachedFallbackFont: Uint8Array | null = null;
+
+function resolveWorkerAssetUrl(rawUrl: string): string {
+  try {
+    return new URL(rawUrl, self.location.href).href;
+  } catch {
+    return rawUrl;
+  }
+}
+
+async function loadLocalFallbackFont(): Promise<Uint8Array | null> {
+  if (cachedFallbackFont) {
+    return cachedFallbackFont;
+  }
+  try {
+    const res = await fetch(resolveWorkerAssetUrl(fallbackFontUrl));
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength === 0) return null;
+    cachedFallbackFont = new Uint8Array(buf);
+    return cachedFallbackFont;
+  } catch {
+    return null;
+  }
+}
 
 function computeFontSignature(fontBuffers: Uint8Array[]): string {
   return fontBuffers.map((b) => String(b.byteLength)).join(':');
+}
+
+async function initCompilerWithOptions(
+  allFonts: Uint8Array[],
+  useRemoteDefaultFonts: boolean,
+): Promise<TypstCompiler> {
+  const compiler = createTypstCompiler();
+  const beforeBuild = [
+    useRemoteDefaultFonts
+      ? preloadFontAssets({ assets: ['text'] })
+      : disableDefaultFontAssets(),
+    ...(allFonts.length > 0 ? [loadFonts(allFonts)] : []),
+  ];
+
+  await compiler.init({
+    beforeBuild,
+    getModule: () => resolveWorkerAssetUrl(compilerWasmUrl),
+  });
+
+  return compiler;
 }
 
 async function getCompiler(
@@ -73,19 +120,24 @@ async function getCompiler(
   loadedFontSignature = nextSignature;
 
   compilerInitPromise = (async () => {
-    const compiler = createTypstCompiler();
-    const beforeBuild = [
-      offlineOnly
-        ? disableDefaultFontAssets()
-        : preloadFontAssets({ assets: ['text'] }),
-      ...(fontBuffers.length > 0 ? [loadFonts(fontBuffers)] : []),
-    ];
+    const fallbackFont = await loadLocalFallbackFont();
+    const allFonts = fallbackFont ? [...fontBuffers, fallbackFont] : fontBuffers;
+    const isNavigatorOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const tryRemoteDefaults = !offlineOnly && !defaultAssetsUnavailable && !isNavigatorOffline;
 
-    await compiler.init({
-      beforeBuild,
-      getModule: () => compilerWasmUrl,
-    });
+    if (tryRemoteDefaults) {
+      try {
+        const compiler = await initCompilerWithOptions(allFonts, true);
+        compilerInstance = compiler;
+        return compiler;
+      } catch {
+        // Remote CDN font assets failed (e.g. offline, blocked CDN, or "Failed to fetch");
+        // remember for this worker lifetime and fall back to bundled local + cached fonts.
+        defaultAssetsUnavailable = true;
+      }
+    }
 
+    const compiler = await initCompilerWithOptions(allFonts, false);
     compilerInstance = compiler;
     return compiler;
   })();

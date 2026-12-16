@@ -188,17 +188,26 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
     pdfConfig,
   ]);
 
+  // Lazy-mount off-screen DOM only when System Print fallback is requested
+  const [mountPrintFallback, setMountPrintFallback] = useState<boolean>(false);
+
   // System Print PDF trigger (Opens native browser print dialog)
   const handlePrintPdf = useCallback(() => {
-    executePdfPrint({
-      documentTitle,
-      pageSize,
-      margins,
-      fontFamily,
-      accentColor,
-      watermarkText,
-      includeCoverPage,
-      includeToc: includeToc && tableOfContents.length > 0,
+    setMountPrintFallback(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        executePdfPrint({
+          documentTitle,
+          pageSize,
+          margins,
+          fontFamily,
+          accentColor,
+          watermarkText,
+          includeCoverPage,
+          includeToc: includeToc && tableOfContents.length > 0,
+        });
+        window.setTimeout(() => setMountPrintFallback(false), 1500);
+      });
     });
   }, [
     documentTitle,
@@ -245,7 +254,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
             onClose();
           }
         }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-hidden animate-in fade-in duration-200 font-sans"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 overflow-hidden font-sans"
       >
       <div className="w-full h-full max-w-[1550px] max-h-screen sm:max-h-[96vh] m-0 sm:m-4 bg-white dark:bg-neutral-900 border-0 sm:border border-neutral-200 dark:border-neutral-800 rounded-none sm:rounded-md shadow-2xl flex flex-col overflow-hidden min-h-0 font-sans">
         {/* Studio Top Navigation Bar */}
@@ -473,31 +482,33 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
           </div>
         </div>
 
-        {/* Off-screen DOM layout retained exclusively for System Print fallback (executePdfPrint) */}
-        <div
-          className="fixed -left-[99999px] top-0 w-[900px] opacity-0 pointer-events-none select-none overflow-hidden"
-          aria-hidden="true"
-        >
-          <PdfExportPreview
-            zoomLevel={100}
-            pdfTheme={pdfTheme}
-            includeCoverPage={includeCoverPage}
-            coverOrg={coverOrg}
-            preset={preset}
-            accentColor={accentColor}
-            documentTitle={documentTitle}
-            coverSubtitle={coverSubtitle}
-            coverAuthor={coverAuthor}
-            fontFamily={fontFamily}
-            pageSize={pageSize}
-            margins={margins}
-            watermarkText={watermarkText}
-            includeToc={includeToc}
-            tableOfContents={tableOfContents}
-            includePageNumbers={includePageNumbers}
-            documentContent={documentContent}
-          />
-        </div>
+        {/* Off-screen DOM layout mounted lazily only for System Print fallback */}
+        {mountPrintFallback && (
+          <div
+            className="fixed -left-[99999px] top-0 w-[900px] opacity-0 pointer-events-none select-none overflow-hidden"
+            aria-hidden="true"
+          >
+            <PdfExportPreview
+              zoomLevel={100}
+              pdfTheme={pdfTheme}
+              includeCoverPage={includeCoverPage}
+              coverOrg={coverOrg}
+              preset={preset}
+              accentColor={accentColor}
+              documentTitle={documentTitle}
+              coverSubtitle={coverSubtitle}
+              coverAuthor={coverAuthor}
+              fontFamily={fontFamily}
+              pageSize={pageSize}
+              margins={margins}
+              watermarkText={watermarkText}
+              includeToc={includeToc}
+              tableOfContents={tableOfContents}
+              includePageNumbers={includePageNumbers}
+              documentContent={documentContent}
+            />
+          </div>
+        )}
       </div>
     </div>
   </ModalPortal>

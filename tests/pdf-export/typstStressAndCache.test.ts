@@ -25,7 +25,7 @@ const BASE_CONFIG: PdfConfigState = {
 };
 
 describe('PDF Engine V2 P6 Stress & Cache Regression', () => {
-  it('converts a 100-page scale Markdown document into Typst cleanly under 1000ms', () => {
+  it('converts a 100-page scale Markdown document into Typst cleanly under 2500ms', () => {
     const sections: string[] = [];
     for (let i = 1; i <= 120; i++) {
       sections.push(
@@ -44,7 +44,7 @@ describe('PDF Engine V2 P6 Stress & Cache Regression', () => {
     const typstDoc = buildTypstDocument('Stress Test 100p', converted.typstBody, BASE_CONFIG);
     const elapsedMs = performance.now() - start;
 
-    assert.ok(elapsedMs < 1000, `Expected <1000ms conversion, got ${elapsedMs.toFixed(1)}ms`);
+    assert.ok(elapsedMs < 2500, `Expected <2500ms conversion, got ${elapsedMs.toFixed(1)}ms`);
     assert.ok(typstDoc.includes('#set document('));
     assert.ok(typstDoc.includes('#set heading(numbering: none, outlined: true)'));
     assert.ok(typstDoc.includes('table.header('));

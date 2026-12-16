@@ -13,9 +13,9 @@ const PAPER_NAME: Record<PageSize, string> = {
 };
 
 const FONT_STACKS: Record<FontFamily, string> = {
-  sans: '("Inter", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Sans", "DejaVu Sans", "Libertinus Serif")',
-  serif: '("Libertinus Serif", "Noto Sans Gujarati", "Noto Sans Devanagari", "New Computer Modern", "Georgia")',
-  mono: '("JetBrains Mono", "DejaVu Sans Mono", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Mono")',
+  sans: '("Inter", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Sans", "DejaVu Sans", "Libertinus Serif", "KaTeX_Main")',
+  serif: '("Libertinus Serif", "Noto Sans Gujarati", "Noto Sans Devanagari", "New Computer Modern", "Georgia", "KaTeX_Main")',
+  mono: '("JetBrains Mono", "DejaVu Sans Mono", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Mono", "KaTeX_Main")',
 };
 
 interface PresetLayout {

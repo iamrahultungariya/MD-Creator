@@ -108,7 +108,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
           <button
             type="button"
             onClick={() => onChangePdfTheme('light')}
-            className={`py-2 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+            className={`py-2 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               pdfTheme === 'light'
                 ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-xs font-bold'
                 : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -120,7 +120,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
           <button
             type="button"
             onClick={() => onChangePdfTheme('dark')}
-            className={`py-2 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+            className={`py-2 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               pdfTheme === 'dark'
                 ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-xs font-bold'
                 : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -151,7 +151,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPreset(item.id as PdfPreset)}
-                className={`p-3 rounded-md border text-left transition-colors duration-150 cursor-pointer ${
+                className={`p-3 rounded-md border text-left cursor-pointer ${
                   isSelected
                     ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950 shadow-md font-semibold'
                     : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300'
@@ -190,7 +190,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
                 key={f.id}
                 type="button"
                 onClick={() => onChangeFontFamily(f.id as FontFamily)}
-                className={`py-1.5 px-2 rounded-sm border text-center font-medium transition-colors cursor-pointer ${
+                className={`py-1.5 px-2 rounded-sm border text-center font-medium cursor-pointer ${
                   fontFamily === f.id
                     ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/30 text-brand-600 dark:text-brand-400 font-bold'
                     : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800'
@@ -211,8 +211,8 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
                 key={c.id}
                 type="button"
                 onClick={() => onChangeAccentColor(c.hex)}
-                className={`w-7 h-7 rounded-full transition-transform cursor-pointer relative flex items-center justify-center ${
-                  accentColor === c.hex ? 'ring-2 ring-offset-2 ring-neutral-900 dark:ring-white scale-110' : 'hover:scale-105 opacity-80 hover:opacity-100'
+                className={`w-7 h-7 rounded-full cursor-pointer relative flex items-center justify-center ${
+                  accentColor === c.hex ? 'ring-2 ring-offset-2 ring-neutral-900 dark:ring-white' : 'opacity-85 hover:opacity-100'
                 }`}
                 style={{ backgroundColor: c.hex }}
                 title={c.name}
@@ -297,7 +297,7 @@ export const PdfExportSidebar: React.FC<PdfExportSidebarProps> = React.memo(({
             />
           </div>
           {includeCoverPage && (
-            <div className="pt-2 space-y-2 border-t border-neutral-200 dark:border-neutral-700 animate-in fade-in duration-100">
+            <div className="pt-2 space-y-2 border-t border-neutral-200 dark:border-neutral-700">
               <input
                 type="text"
                 value={coverSubtitle}

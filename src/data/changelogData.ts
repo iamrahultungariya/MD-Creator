@@ -58,13 +58,69 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.4.1',
+    versionLabel: 'v3.4.1',
+    date: 'December 2026',
+    title: 'PDF Studio Offline Font Fallback & Snappy Controls',
+    summary:
+      'v3.4.1 fixes the "Failed to fetch" startup error in PDF Studio by adding an automatic local font fallback when remote font assets are unreachable, and removes hidden layout re-renders and animations for instant preset, accent color, and page size switching.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Version', value: 'v3.4.1' },
+      { label: 'Startup Fix', value: 'Offline Safe' },
+      { label: 'Updates', value: '5 Items' },
+    ],
+    items: [
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Fixed "Failed to fetch" Error on PDF Studio Launch',
+        description:
+          'PDF Studio previously required remote font downloads during startup, which caused a "Failed to fetch" error when offline or when external font servers were blocked. It now automatically falls back to a built-in local font so PDFs compile reliably in any environment.',
+        badge: 'PDF Studio',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Eliminated Lag When Switching Presets, Colors & Page Sizes',
+        description:
+          'Removed an unnecessary hidden page layout that was re-rendering the entire document on every click, making accent color, design preset, and paper size switches respond immediately.',
+        badge: 'Speed',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Faster Live Preview Refresh',
+        description:
+          'Reduced the preview update delay from 450ms to 100ms so style and layout changes appear in the PDF preview almost immediately.',
+        badge: 'Preview',
+      },
+      {
+        section: 'ui',
+        type: 'changed',
+        title: 'Snappy, Zero-Animation Studio Controls',
+        description:
+          'Removed backdrop blur, fade-in delays, and button transition animations across PDF Studio so opening the modal and toggling options feel crisp and instant.',
+        badge: 'UI',
+      },
+      {
+        section: 'ux',
+        type: 'changed',
+        title: 'On-Demand System Print Preparation',
+        description:
+          'Print-dialog layout preparation now runs only when System Print is clicked instead of staying active in the background during normal editing.',
+        badge: 'Workflow',
+      },
+    ],
+  },
+  {
     version: '3.4.0',
     versionLabel: 'v3.4.0',
     date: 'December 2026',
     title: 'New PDF Studio — True Vector Export, Smart Pagination & Multilingual Support',
     summary:
       'v3.4.0 introduces the rebuilt PDF Studio with selectable, searchable vector PDFs, exact preview-to-download matching, intelligent pagination, content-aware tables, native PDF bookmarks, and crisp multilingual & emoji rendering.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Version', value: 'v3.4.0' },
       { label: 'PDF Output', value: '100% Vector' },

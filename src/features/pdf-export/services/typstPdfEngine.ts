@@ -147,7 +147,7 @@ export interface TypstPdfPreviewState {
   recompileNow: () => void;
 }
 
-const PREVIEW_DEBOUNCE_MS = 450;
+const PREVIEW_DEBOUNCE_MS = 100;
 
 /**
  * Debounced, latest-job-wins Typst WASM compilation hook.
