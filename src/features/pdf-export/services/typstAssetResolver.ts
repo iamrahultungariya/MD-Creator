@@ -8,6 +8,9 @@ import {
 } from './markdownToTypst';
 import { getOrFetchCachedAsset } from './typstFontCache';
 import type { TypstShadowFileInput } from './typstPocService';
+import { parseChartBlock } from '../../live-blocks/charts/chartParser';
+import { buildEChartsOption } from '../../live-blocks/charts/chartOptions';
+import { resolveImageSrc } from '../../../services/imageStorageService';
 
 export interface ResolvedTypstAssets {
   typstBody: string;
@@ -67,24 +70,37 @@ async function renderMermaidToSvg(source: string, id: string, pdfTheme: PdfTheme
   }
 }
 
-async function renderEChartsToSvg(source: string, pdfTheme: PdfTheme): Promise<Uint8Array | null> {
-  if (typeof document === 'undefined') return null;
-
-  const container = document.createElement('div');
-  container.style.position = 'fixed';
-  container.style.left = '-99999px';
-  container.style.top = '0';
-  container.style.width = '680px';
-  container.style.height = '380px';
-  document.body.appendChild(container);
-
+async function renderEChartsOptionToSvg(
+  option: Record<string, unknown>,
+  pdfTheme: PdfTheme,
+  width = 660,
+  height = 340,
+): Promise<Uint8Array | null> {
   try {
-    const echartsMod = await import('echarts');
-    const option = JSON.parse(source) as Record<string, unknown>;
-    const chart = echartsMod.init(
-      container,
+    const [echartsCore, chartsMod, componentsMod, renderersMod] = await Promise.all([
+      import('echarts/core'),
+      import('echarts/charts'),
+      import('echarts/components'),
+      import('echarts/renderers'),
+    ]);
+
+    echartsCore.use([
+      chartsMod.PieChart,
+      chartsMod.BarChart,
+      chartsMod.LineChart,
+      chartsMod.RadarChart,
+      chartsMod.ScatterChart,
+      componentsMod.TitleComponent,
+      componentsMod.TooltipComponent,
+      componentsMod.LegendComponent,
+      componentsMod.GridComponent,
+      renderersMod.SVGRenderer,
+    ]);
+
+    const chart = echartsCore.init(
+      null,
       pdfTheme === 'dark' ? 'dark' : undefined,
-      { renderer: 'svg', width: 680, height: 380 },
+      { renderer: 'svg', ssr: true, width, height },
     );
 
     chart.setOption({ animation: false, ...option });
@@ -95,10 +111,30 @@ async function renderEChartsToSvg(source: string, pdfTheme: PdfTheme): Promise<U
     return new TextEncoder().encode(svg);
   } catch {
     return null;
-  } finally {
-    if (container.parentNode) {
-      container.parentNode.removeChild(container);
-    }
+  }
+}
+
+async function renderDiagramToSvg(diagram: DiagramBlockRef, pdfTheme: PdfTheme): Promise<Uint8Array | null> {
+  if (diagram.kind === 'mermaid') {
+    return renderMermaidToSvg(diagram.source, diagram.id, pdfTheme);
+  }
+
+  if (diagram.kind === 'chart') {
+    const parsed = parseChartBlock(diagram.source);
+    if (!parsed.ok) return null;
+    const option = buildEChartsOption(parsed.spec, {
+      isDark: pdfTheme === 'dark',
+      includeTitle: true,
+      interactiveTooltip: false,
+    });
+    return renderEChartsOptionToSvg(option, pdfTheme, 660, 340);
+  }
+
+  try {
+    const option = JSON.parse(diagram.source) as Record<string, unknown>;
+    return renderEChartsOptionToSvg(option, pdfTheme, 660, 340);
+  } catch {
+    return null;
   }
 }
 
@@ -144,7 +180,7 @@ async function resolveInlineTwemojiSvgs(
 
   await Promise.all(
     Array.from(uniqueEmojis.entries()).map(async ([cluster, code]) => {
-      const url = `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${code}.svg`;
+      const url = `https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/${code}.svg`;
       const bytes = await getOrFetchCachedAsset(`twemoji:${code}`, url, 'image/svg+xml');
       if (bytes) {
         const vfsPath = `/assets/emoji/${code}.svg`;
@@ -173,8 +209,8 @@ async function resolveInlineTwemojiSvgs(
 }
 
 /**
- * Resolves Mermaid/ECharts diagrams to vector SVGs, fetches/decodes images,
- * and caches Twemoji SVG clusters into Typst's virtual filesystem (mapShadow).
+ * Resolves Mermaid/ECharts/Chart diagrams to vector SVGs, fetches/decodes images
+ * (including IndexedDB `image://` assets), and caches Twemoji SVG clusters into Typst VFS.
  */
 export async function resolveTypstAssets(
   typstBody: string,
@@ -186,31 +222,43 @@ export async function resolveTypstAssets(
   const shadowFiles: TypstShadowFileInput[] = [];
   const warnings: ConversionWarning[] = [];
 
-  for (const diagram of diagrams) {
-    const svgBytes =
-      diagram.kind === 'mermaid'
-        ? await renderMermaidToSvg(diagram.source, diagram.id, pdfTheme)
-        : await renderEChartsToSvg(diagram.source, pdfTheme);
+  const cardBgHex = pdfTheme === 'dark' ? '#162032' : '#ffffff';
+  const cardBorderHex = pdfTheme === 'dark' ? '#334155' : '#e2e8f0';
 
-    if (svgBytes) {
-      const vfsPath = `/assets/diagrams/${diagram.id}.svg`;
-      shadowFiles.push({ path: vfsPath, bytes: svgBytes });
-      updatedBody = replaceAssetLine(
-        updatedBody,
-        diagram.id,
-        `#block(breakable: false, width: 100%, inset: (y: 6pt))[#align(center, image("${vfsPath}", width: 92%))]`,
-      );
-    } else {
-      warnings.push({
-        type: 'diagram-placeholder',
-        message: `Could not render ${diagram.kind.toUpperCase()} diagram (${diagram.id}) to SVG; kept fallback placeholder.`,
-        line: diagram.line,
-      });
-    }
-  }
+  await Promise.all(
+    diagrams.map(async (diagram) => {
+      const svgBytes = await renderDiagramToSvg(diagram, pdfTheme);
+      if (svgBytes) {
+        const vfsPath = `/assets/diagrams/${diagram.id}.svg`;
+        shadowFiles.push({ path: vfsPath, bytes: svgBytes });
+        updatedBody = replaceAssetLine(
+          updatedBody,
+          diagram.id,
+          `#block(breakable: false, width: 100%, inset: 8pt, radius: 6pt, fill: rgb("${cardBgHex}"), stroke: 0.75pt + rgb("${cardBorderHex}"))[#align(center, image("${vfsPath}", width: 96%))]`,
+        );
+      } else {
+        warnings.push({
+          type: 'diagram-placeholder',
+          message: `Could not render ${diagram.kind.toUpperCase()} diagram (${diagram.id}) to SVG; kept fallback placeholder.`,
+          line: diagram.line,
+        });
+      }
+    }),
+  );
 
   for (const img of images) {
-    const decoded = img.url.startsWith('data:image/') ? decodeDataUrl(img.url) : null;
+    let resolvedUrl = img.url;
+    if (resolvedUrl.startsWith('image://') || resolvedUrl.startsWith('img_')) {
+      try {
+        resolvedUrl = await resolveImageSrc(resolvedUrl);
+      } catch {
+        // Keep original URL on lookup failure
+      }
+    } else if (resolvedUrl.startsWith('/') && typeof window !== 'undefined') {
+      resolvedUrl = `${window.location.origin}${resolvedUrl}`;
+    }
+
+    const decoded = resolvedUrl.startsWith('data:image/') ? decodeDataUrl(resolvedUrl) : null;
     if (decoded) {
       const vfsPath = `/assets/images/${img.id}.${decoded.ext}`;
       shadowFiles.push({ path: vfsPath, bytes: decoded.bytes });
@@ -223,10 +271,10 @@ export async function resolveTypstAssets(
       continue;
     }
 
-    if (img.url.startsWith('http://') || img.url.startsWith('https://')) {
-      const ext = inferImageExtension(img.url);
+    if (resolvedUrl.startsWith('http://') || resolvedUrl.startsWith('https://')) {
+      const ext = inferImageExtension(resolvedUrl);
       const mime = ext === 'svg' ? 'image/svg+xml' : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
-      const fetched = await getOrFetchCachedAsset(`img:${img.url}`, img.url, mime);
+      const fetched = await getOrFetchCachedAsset(`img:${resolvedUrl}`, resolvedUrl, mime);
       if (fetched) {
         const vfsPath = `/assets/images/${img.id}.${ext}`;
         shadowFiles.push({ path: vfsPath, bytes: fetched });
@@ -242,6 +290,11 @@ export async function resolveTypstAssets(
           message: `Image "${img.alt || img.url}" could not be fetched for offline PDF.`,
         });
       }
+    } else {
+      warnings.push({
+        type: 'remote-image',
+        message: `Local image "${img.alt || img.url}" could not be resolved for PDF.`,
+      });
     }
   }
 

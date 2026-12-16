@@ -2,6 +2,7 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
+import remarkDirective from 'remark-directive';
 import type {
   Blockquote,
   Code,
@@ -22,6 +23,11 @@ import type {
   TableCell,
   Text,
 } from 'mdast';
+import { normalizeDirectiveNesting } from '../../live-blocks/layouts/remarkLiveLayouts';
+import { parseCalculatorBlock } from '../../live-blocks/calculator/calculatorParser';
+import { evaluateFormulaSet } from '../../live-blocks/calculator/mathEvaluator';
+import { parseDataTableBlock, extractNumericValue } from '../../live-blocks/tables/tableDataParser';
+import type { PdfTheme } from '../types';
 
 export interface ConversionWarning {
   type: 'unsupported-html' | 'unsupported-node' | 'diagram-placeholder' | 'remote-image';
@@ -33,7 +39,7 @@ export type MarkdownToTypstWarning = ConversionWarning;
 
 export interface DiagramBlockRef {
   id: string;
-  kind: 'mermaid' | 'echarts';
+  kind: 'mermaid' | 'echarts' | 'chart';
   source: string;
   line?: number;
 }
@@ -49,6 +55,10 @@ export interface MarkdownToTypstOptions {
   hrAsPageBreak?: boolean;
   /** Keep small code blocks (<= this many lines) together on one page (default: 25). */
   smallCodeBlockMaxLines?: number;
+  /** Target PDF theme for theme-aware callouts, tables, and live cards (default: 'light'). */
+  pdfTheme?: PdfTheme;
+  /** Document accent hex color (default: '#8257F5'). */
+  accentColor?: string;
 }
 
 export interface MarkdownToTypstResult {
@@ -70,18 +80,145 @@ interface MathNode {
   position?: { start?: { line?: number } };
 }
 
+interface DirectiveNode {
+  type: 'containerDirective' | 'leafDirective' | 'textDirective';
+  name: string;
+  attributes?: Record<string, string | null | undefined>;
+  children?: RootContent[];
+  position?: { start?: { line?: number } };
+}
+
+interface ThemePalette {
+  isDark: boolean;
+  accentHex: string;
+  inkHex: string;
+  mutedHex: string;
+  surfaceBgHex: string;
+  cardBgHex: string;
+  headerBgHex: string;
+  zebraBgHex: string;
+  borderHex: string;
+  highlightFillExpr: string;
+}
+
 interface ConverterContext {
   options: Required<MarkdownToTypstOptions>;
+  theme: ThemePalette;
   warnings: ConversionWarning[];
   diagrams: DiagramBlockRef[];
   images: ImageAssetRef[];
   stats: MarkdownToTypstResult['stats'];
 }
 
+interface CalloutStyle {
+  label: string;
+  accentHex: string;
+  lightFillHex: string;
+  darkFillHex: string;
+  lightBadgeBgHex: string;
+  darkBadgeBgHex: string;
+  lightTitleHex: string;
+  darkTitleHex: string;
+}
+
+const CALLOUT_STYLES: Record<string, CalloutStyle> = {
+  NOTE: {
+    label: 'NOTE',
+    accentHex: '#8257F5',
+    lightFillHex: '#F6F3FF',
+    darkFillHex: '#1D1530',
+    lightBadgeBgHex: '#ECE6FF',
+    darkBadgeBgHex: '#2F1A63',
+    lightTitleHex: '#5A2FBF',
+    darkTitleHex: '#C4B5FD',
+  },
+  TIP: {
+    label: 'TIP',
+    accentHex: '#059669',
+    lightFillHex: '#ECFDF5',
+    darkFillHex: '#0D261F',
+    lightBadgeBgHex: '#D1FAE5',
+    darkBadgeBgHex: '#064E3B',
+    lightTitleHex: '#047857',
+    darkTitleHex: '#6EE7B7',
+  },
+  WARNING: {
+    label: 'WARNING',
+    accentHex: '#D97706',
+    lightFillHex: '#FFFBEB',
+    darkFillHex: '#291D0B',
+    lightBadgeBgHex: '#FEF3C7',
+    darkBadgeBgHex: '#78350F',
+    lightTitleHex: '#B45309',
+    darkTitleHex: '#FCD34D',
+  },
+  IMPORTANT: {
+    label: 'IMPORTANT',
+    accentHex: '#7C3AED',
+    lightFillHex: '#F5F3FF',
+    darkFillHex: '#201436',
+    lightBadgeBgHex: '#EDE9FE',
+    darkBadgeBgHex: '#4C1D95',
+    lightTitleHex: '#6D28D9',
+    darkTitleHex: '#DDD6FE',
+  },
+  CAUTION: {
+    label: 'CAUTION',
+    accentHex: '#E11D48',
+    lightFillHex: '#FFF1F2',
+    darkFillHex: '#2D1119',
+    lightBadgeBgHex: '#FFE4E6',
+    darkBadgeBgHex: '#881337',
+    lightTitleHex: '#BE123C',
+    darkTitleHex: '#FDA4AF',
+  },
+};
+
+const SHORTCODE_EMOJI_MAP: Record<string, string> = {
+  rocket: '🚀',
+  fire: '🔥',
+  sparkles: '✨',
+  heart: '❤️',
+  star: '⭐',
+  check: '✅',
+  zap: '⚡',
+  bulb: '💡',
+  memo: '📝',
+  book: '📖',
+  tada: '🎉',
+  party: '🎉',
+  warning: '⚠️',
+  info: 'ℹ️',
+  pin: '📌',
+  link: '🔗',
+  laptop: '💻',
+  calendar: '📅',
+};
+
 const markdownProcessor = unified()
   .use(remarkParse)
   .use(remarkGfm)
-  .use(remarkMath);
+  .use(remarkMath)
+  .use(remarkDirective);
+
+function buildThemePalette(pdfTheme: PdfTheme, accentColor: string): ThemePalette {
+  const isDark = pdfTheme === 'dark';
+  const cleanAccent = /^#[0-9a-fA-F]{3,6}$/.test(accentColor.trim())
+    ? accentColor.trim()
+    : '#8257F5';
+  return {
+    isDark,
+    accentHex: cleanAccent,
+    inkHex: isDark ? '#f1f5f9' : '#111827',
+    mutedHex: isDark ? '#94a3b8' : '#64748b',
+    surfaceBgHex: isDark ? '#1e293b' : '#f8fafc',
+    cardBgHex: isDark ? '#162032' : '#ffffff',
+    headerBgHex: isDark ? '#1e293b' : '#f3f4f6',
+    zebraBgHex: isDark ? '#141e30' : '#f9fafb',
+    borderHex: isDark ? '#334155' : '#e2e8f0',
+    highlightFillExpr: isDark ? 'rgb("#854d0e").transparentize(25%)' : 'rgb("#fef08a")',
+  };
+}
 
 /**
  * Escapes Typst markup-significant characters in plain text nodes.
@@ -108,17 +245,14 @@ export function escapeTypstString(value: string): string {
 export function latexMathToTypst(latex: string): string {
   let out = latex.trim();
 
-  // Convert \frac{a}{b} (non-nested braces first, iteratively for simple nesting)
   for (let i = 0; i < 4; i++) {
     out = out.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, 'frac($1, $2)');
   }
 
-  // Convert \sqrt{x} -> sqrt(x)
   for (let i = 0; i < 3; i++) {
     out = out.replace(/\\sqrt\{([^{}]+)\}/g, 'sqrt($1)');
   }
 
-  // Convert \text{...} / \mathrm{...} -> "..."
   out = out.replace(/\\(?:text|mathrm|textbf)\{([^{}]+)\}/g, '"$1"');
 
   const symbolMap: Array<[RegExp, string]> = [
@@ -160,7 +294,6 @@ export function latexMathToTypst(latex: string): string {
     out = out.replace(pattern, replacement);
   }
 
-  // Convert remaining LaTeX ^{...} / _{...} braces to parentheses for Typst grouping
   out = out.replace(/\^\{([^{}]+)\}/g, '^($1)');
   out = out.replace(/_\{([^{}]+)\}/g, '_($1)');
 
@@ -170,6 +303,53 @@ export function latexMathToTypst(latex: string): string {
 function stripFrontmatter(markdown: string): string {
   const match = markdown.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
   return match ? markdown.slice(match[0].length) : markdown;
+}
+
+/**
+ * Normalizes ChatGPT-style \( ... \) / \[ ... \] math delimiters, ==highlights==,
+ * emoji shortcodes, and single-line/smart-quoted ::: directives outside code fences.
+ */
+function preprocessMarkdownForTypst(markdown: string): string {
+  const protectedCode: string[] = [];
+  let text = markdown.replace(/\r\n/g, '\n').replace(/(```[\s\S]*?```|`[^`\n]+`)/g, (m) => {
+    const token = `%%TY_CODE_${protectedCode.length}%%`;
+    protectedCode.push(m);
+    return token;
+  });
+
+  // Normalize LaTeX \(...\) and \[...\]
+  text = text.replace(/(?:\\\\\[|\\\[)([\s\S]*?)(?:\\\\\]|\\\])/g, (_, math: string) => {
+    return `\n$$\n${math.trim()}\n$$\n`;
+  });
+  text = text.replace(/(?:\\\\\([ \t]*|\\\([ \t]*)([^\n]+?)(?:[ \t]*\\\\\)|[ \t]*\\\))/g, (_, math: string) => {
+    return `$${math.trim()}$`;
+  });
+
+  // Normalize ==highlight== to <mark>...</mark>
+  text = text.replace(/(?<!=)==(?!=)([^=\r\n]+?)(?<!=)==(?!=)/g, '<mark>$1</mark>');
+
+  // Expand known :shortcode: tokens to Unicode emoji so Twemoji/font pipeline renders them
+  text = text.replace(/:([a-z0-9_+-]+):/gi, (full, code: string) => {
+    const emoji = SHORTCODE_EMOJI_MAP[code.toLowerCase()];
+    return emoji ?? full;
+  });
+
+  // Normalize curly quotes inside directive {...} attributes and split inline directive markers
+  text = text.replace(/(::::?[a-zA-Z][\w-]*)\{([^}]*)\}/g, (_, head: string, attrs: string) => {
+    const cleanAttrs = attrs.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+    return `${head}{${cleanAttrs}}`;
+  });
+
+  // Split multiple directives written on one line onto separate lines so remark-directive parses them
+  text = text
+    .replace(/([^\n])\s+(::::?[a-zA-Z][\w-]*(?:\{[^}]*\})?)/g, '$1\n$2')
+    .replace(/(::::?[a-zA-Z][\w-]*(?:\{[^}]*\})?)[ \t]+([^\n])/g, '$1\n$2')
+    .replace(/([^\n])[ \t]+(::::?)(?=\s|$)/g, '$1\n$2')
+    .replace(/^[ \t]*(::::?)[ \t]+([^\n])/gm, '$1\n$2');
+
+  text = normalizeDirectiveNesting(text);
+
+  return text.replace(/%%TY_CODE_(\d+)%%/g, (_, idx: string) => protectedCode[Number(idx)] ?? '');
 }
 
 function isSafeLinkUrl(url: string): boolean {
@@ -192,16 +372,57 @@ function extractPlainText(node: RootContent | TableCell): string {
   return '';
 }
 
-function renderInlineNodes(
-  nodes: RootContent[],
-  ctx: ConverterContext
-): string {
-  return nodes.map((node) => renderNode(node, ctx)).join('');
+function renderInlineNodes(nodes: RootContent[], ctx: ConverterContext): string {
+  const parts: string[] = [];
+
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (node.type === 'html') {
+      const tag = (node as Html).value.trim();
+
+      if (/^<br\s*\/?>$/i.test(tag)) {
+        parts.push(' \\\n');
+        continue;
+      }
+
+      const inlineTagMatch = /^<(kbd|mark|sub|sup)\b[^>]*>$/i.exec(tag);
+      if (inlineTagMatch) {
+        const tagName = inlineTagMatch[1].toLowerCase();
+        const closePattern = new RegExp(`^<\\/${tagName}>$`, 'i');
+        let closeIdx = -1;
+        for (let j = i + 1; j < nodes.length; j++) {
+          if (nodes[j].type === 'html' && closePattern.test((nodes[j] as Html).value.trim())) {
+            closeIdx = j;
+            break;
+          }
+        }
+        if (closeIdx !== -1) {
+          const inner = renderInlineNodes(nodes.slice(i + 1, closeIdx), ctx);
+          i = closeIdx;
+          if (tagName === 'kbd') {
+            parts.push(
+              `#box(fill: rgb("${ctx.theme.headerBgHex}"), stroke: 0.5pt + rgb("${ctx.theme.borderHex}"), radius: 3pt, inset: (x: 4pt, y: 1pt), outset: (y: 1.5pt))[#text(font: ("JetBrains Mono", "KaTeX_Typewriter", "Liberation Sans"), size: 8.5pt, weight: "semibold")[${inner}]]`,
+            );
+          } else if (tagName === 'mark') {
+            parts.push(`#highlight(fill: ${ctx.theme.highlightFillExpr}, extent: 1.5pt)[${inner}]`);
+          } else if (tagName === 'sub') {
+            parts.push(`#sub[${inner}]`);
+          } else if (tagName === 'sup') {
+            parts.push(`#super[${inner}]`);
+          }
+          continue;
+        }
+      }
+    }
+
+    parts.push(renderNode(node, ctx));
+  }
+
+  return parts.join('');
 }
 
 function renderInlineCode(node: InlineCode): string {
   const val = node.value;
-  // Choose a backtick fence longer than any backtick run inside the code
   const matches = val.match(/`+/g);
   const maxRun = matches ? Math.max(...matches.map((m) => m.length)) : 0;
   const fence = '`'.repeat(maxRun + 1);
@@ -209,10 +430,180 @@ function renderInlineCode(node: InlineCode): string {
   return `${fence}${pad}${val}${pad}${fence}`;
 }
 
+function formatCalcOutputValue(
+  val: number,
+  format: 'currency' | 'percent' | 'number',
+  currency: string,
+  locale: string,
+): string {
+  const safeVal = Number.isFinite(val) ? val : 0;
+  let formatted = '';
+  try {
+    formatted = safeVal.toLocaleString(locale || 'en-IN', { maximumFractionDigits: 2 });
+  } catch {
+    formatted = safeVal.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+  if (format === 'percent') return `${formatted}%`;
+  if (format === 'number' || !currency) return formatted;
+  return `${currency}${formatted}`;
+}
+
+function renderCalculatorBlockToTypst(source: string, ctx: ConverterContext): string | null {
+  const parsed = parseCalculatorBlock(source);
+  if (!parsed.ok) return null;
+
+  const { spec } = parsed;
+  const defaults: Record<string, number> = {};
+  for (const field of spec.inputs) {
+    defaults[field.key] = field.defaultValue;
+  }
+
+  let computed: Record<string, number> = {};
+  try {
+    computed = evaluateFormulaSet(spec.outputs, defaults);
+  } catch {
+    return null;
+  }
+
+  const title = escapeTypstText(spec.title || 'Interactive Calculator');
+  const subtitle = spec.subtitle
+    ? `\n  #text(size: 8.5pt, fill: rgb("${ctx.theme.mutedHex}"))[${escapeTypstText(spec.subtitle)}]`
+    : '';
+
+  const inputRows = spec.inputs
+    .map((f) => {
+      const valText =
+        f.kind === 'toggle'
+          ? f.defaultValue ? 'On' : 'Off'
+          : f.kind === 'percent'
+          ? `${f.defaultValue}%`
+          : f.kind === 'select'
+          ? f.options.find((o) => o.value === f.defaultValue)?.label ?? String(f.defaultValue)
+          : `${f.defaultValue.toLocaleString(spec.locale || 'en-IN')}${f.kind === 'slider' ? ` (${f.min}–${f.max})` : ''}`;
+      return `    [${escapeTypstText(f.label)}], [#align(right, text(weight: "semibold")[${escapeTypstText(valText)}])],`;
+    })
+    .join('\n');
+
+  const outputCards = spec.outputs
+    .map((out) => {
+      const formatted = formatCalcOutputValue(
+        computed[out.key] ?? 0,
+        out.format,
+        spec.currency,
+        spec.locale,
+      );
+      const isHighlight = Boolean(out.highlight);
+      const fillExpr = isHighlight
+        ? `rgb("${ctx.theme.accentHex}").transparentize(${ctx.theme.isDark ? '78%' : '90%'})`
+        : `rgb("${ctx.theme.surfaceBgHex}")`;
+      const strokeExpr = isHighlight
+        ? `0.8pt + rgb("${ctx.theme.accentHex}")`
+        : `0.6pt + rgb("${ctx.theme.borderHex}")`;
+      return [
+        `    block(breakable: false, width: 100%, inset: 8pt, radius: 4pt, fill: ${fillExpr}, stroke: ${strokeExpr})[`,
+        `      #text(size: 8pt, fill: rgb("${ctx.theme.mutedHex}"))[${escapeTypstText(out.label)}] \\ `,
+        `      #text(size: 13pt, weight: "bold", fill: rgb("${isHighlight ? ctx.theme.accentHex : ctx.theme.inkHex}"))[${escapeTypstText(formatted)}] \\ `,
+        `      #text(size: 7.5pt, fill: rgb("${ctx.theme.mutedHex}"))[${escapeTypstText(out.expression)}]`,
+        '    ]',
+      ].join('\n');
+    })
+    .join(',\n');
+
+  const outCols = spec.outputs.length >= 2 ? '(1fr, 1fr)' : '(1fr,)';
+
+  return [
+    `#block(breakable: false, width: 100%, radius: 6pt, stroke: 0.75pt + rgb("${ctx.theme.borderHex}"), fill: rgb("${ctx.theme.cardBgHex}"), inset: 11pt)[`,
+    `  #block(width: 100%, inset: (bottom: 6pt), stroke: (bottom: 0.6pt + rgb("${ctx.theme.borderHex}")))[`,
+    `    #text(size: 10.5pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[${title}]${subtitle}`,
+    '  ]',
+    '  #v(6pt)',
+    `  #text(size: 8pt, weight: "bold", fill: rgb("${ctx.theme.mutedHex}"))[INPUTS (DEFAULT SNAPSHOT)]`,
+    '  #v(2pt)',
+    '  #table(',
+    '    columns: (1fr, auto),',
+    '    inset: 4.5pt,',
+    `    stroke: 0.4pt + rgb("${ctx.theme.borderHex}"),`,
+    `    fill: none,`,
+    inputRows,
+    '  )',
+    '  #v(6pt)',
+    `  #text(size: 8pt, weight: "bold", fill: rgb("${ctx.theme.mutedHex}"))[COMPUTED OUTPUTS]`,
+    '  #v(2pt)',
+    `  #grid(columns: ${outCols}, gutter: 7pt,`,
+    outputCards,
+    '  )',
+    ']',
+  ].join('\n');
+}
+
+function renderDataTableBlockToTypst(source: string, ctx: ConverterContext): string | null {
+  const parsed = parseDataTableBlock(source);
+  if (!parsed.ok) return null;
+
+  const { spec } = parsed;
+  const rawColSpecs: string[] = spec.columns.map((c) => (c.isNumeric ? 'auto' : '1fr'));
+  const colSpecs =
+    rawColSpecs.length > 1 && rawColSpecs.every((c) => c === 'auto')
+      ? ['1fr', ...rawColSpecs.slice(1)]
+      : rawColSpecs;
+  const alignments = spec.columns.map((c) => (c.isNumeric ? 'right' : 'left'));
+
+  const headerCells = spec.columns
+    .map((c) => `[#strong[${escapeTypstText(c.header)}]]`)
+    .join(', ');
+
+  const bodyRows = spec.rows
+    .map((row) => {
+      const cells = spec.columns
+        .map((c) => `[${escapeTypstText(row[c.id] ?? '')}]`)
+        .join(', ');
+      return `    ${cells},`;
+    })
+    .join('\n');
+
+  let summaryRow = '';
+  if (spec.aggregate !== 'none' && spec.columns.some((c) => c.isNumeric)) {
+    const aggCells = spec.columns
+      .map((c, idx) => {
+        if (idx === 0 && !c.isNumeric) {
+          return `[#strong[${spec.aggregate === 'avg' ? 'Average' : 'Total'}]]`;
+        }
+        if (!c.isNumeric) return '[]';
+        const nums = spec.rows
+          .map((r) => extractNumericValue(r[c.id] ?? ''))
+          .filter((n): n is number => n !== null);
+        if (nums.length === 0) return '[]';
+        const total = nums.reduce((a, b) => a + b, 0);
+        const val = spec.aggregate === 'avg' ? total / nums.length : total;
+        return `[#strong[${escapeTypstText(val.toLocaleString(undefined, { maximumFractionDigits: 2 }))}]]`;
+      })
+      .join(', ');
+    summaryRow = `\n    ${aggCells},`;
+  }
+
+  const titleHeader = spec.title
+    ? `  #text(size: 10pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[${escapeTypstText(spec.title)}]\n  #v(4pt)\n`
+    : '';
+
+  return [
+    '#block(breakable: true, width: 100%)[',
+    `${titleHeader}  #table(`,
+    `    columns: (${colSpecs.join(', ')}),`,
+    `    align: (${alignments.join(', ')}),`,
+    '    inset: 6pt,',
+    `    stroke: 0.5pt + rgb("${ctx.theme.borderHex}"),`,
+    `    fill: (_, y) => if y == 0 { rgb("${ctx.theme.headerBgHex}") } else if calc.odd(y) { rgb("${ctx.theme.zebraBgHex}") } else { none },`,
+    `    table.header(${headerCells}),`,
+    `${bodyRows}${summaryRow}`,
+    '  )',
+    ']',
+  ].join('\n');
+}
+
 function renderCodeBlock(node: Code, ctx: ConverterContext): string {
   const lang = (node.lang || '').trim().toLowerCase();
 
-  if (lang === 'mermaid' || lang === 'echarts') {
+  if (lang === 'mermaid' || lang === 'echarts' || lang === 'chart') {
     const id = `diagram-${ctx.diagrams.length + 1}`;
     ctx.diagrams.push({
       id,
@@ -220,7 +611,17 @@ function renderCodeBlock(node: Code, ctx: ConverterContext): string {
       source: node.value,
       line: node.position?.start?.line,
     });
-    return `#block(breakable: false, width: 100%, inset: 10pt, stroke: 0.5pt + luma(200), radius: 4pt)[#text(size: 9pt, fill: luma(100))[${escapeTypstText(`[${lang.toUpperCase()} Diagram: ${id}]`)}]] // @asset:${id}`;
+    return `#block(breakable: false, width: 100%, inset: 10pt, stroke: 0.5pt + rgb("${ctx.theme.borderHex}"), radius: 4pt)[#text(size: 9pt, fill: rgb("${ctx.theme.mutedHex}"))[${escapeTypstText(`[${lang.toUpperCase()} Diagram: ${id}]`)}]] // @asset:${id}`;
+  }
+
+  if (lang === 'calculator') {
+    const calcTypst = renderCalculatorBlockToTypst(node.value, ctx);
+    if (calcTypst) return calcTypst;
+  }
+
+  if (lang === 'datatable') {
+    const tableTypst = renderDataTableBlockToTypst(node.value, ctx);
+    if (tableTypst) return tableTypst;
   }
 
   ctx.stats.codeBlocks += 1;
@@ -229,7 +630,8 @@ function renderCodeBlock(node: Code, ctx: ConverterContext): string {
   const langArg = lang ? `, lang: "${escapeTypstString(lang)}"` : '';
   const escapedCode = escapeTypstString(node.value);
 
-  return `#block(breakable: ${breakable}, width: 100%, fill: luma(248), stroke: 0.5pt + luma(220), inset: 10pt, radius: 4pt)[#raw("${escapedCode}"${langArg}, block: true)]`;
+  // Inner #raw is styled by template's `#show raw.where(block: true)` to avoid double-nested boxes
+  return `#block(breakable: ${breakable}, width: 100%)[#raw("${escapedCode}"${langArg}, block: true)]`;
 }
 
 function computeTableColumns(table: Table): string {
@@ -255,7 +657,6 @@ function computeTableColumns(table: Table): string {
     return '2.4fr';
   });
 
-  // Ensure at least one flexible column if all columns were short
   if (specs.length > 1 && specs.every((s) => s === 'auto')) {
     return `(${[...specs.slice(0, -1), '1fr'].join(', ')})`;
   }
@@ -305,8 +706,8 @@ function renderTable(table: Table, ctx: ConverterContext): string {
     `    columns: ${columnsSpec},`,
     `    align: ${alignSpec},`,
     `    inset: ${cellInset},`,
-    '    stroke: 0.5pt + luma(210),',
-    '    fill: (_, y) => if y == 0 { luma(242) } else if calc.odd(y) { luma(252) } else { none },',
+    `    stroke: 0.5pt + rgb("${ctx.theme.borderHex}"),`,
+    `    fill: (_, y) => if y == 0 { rgb("${ctx.theme.headerBgHex}") } else if calc.odd(y) { rgb("${ctx.theme.zebraBgHex}") } else { none },`,
     `${headerPart}${bodyPart}`,
     '  )',
     ']',
@@ -358,11 +759,182 @@ function renderBlockquote(node: Blockquote, ctx: ConverterContext): string {
   const alertMatch = rawInner.match(/^\\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\\]\s*/i);
   if (alertMatch) {
     const kind = alertMatch[1].toUpperCase();
+    const style = CALLOUT_STYLES[kind] ?? CALLOUT_STYLES.NOTE;
     const body = rawInner.slice(alertMatch[0].length).trim();
-    return `#block(breakable: false, width: 100%, inset: 10pt, stroke: (left: 3pt + luma(120)), fill: luma(248))[#strong[${kind}] \\ ${body}]`;
+    const fillHex = ctx.theme.isDark ? style.darkFillHex : style.lightFillHex;
+    const badgeBgHex = ctx.theme.isDark ? style.darkBadgeBgHex : style.lightBadgeBgHex;
+    const titleHex = ctx.theme.isDark ? style.darkTitleHex : style.lightTitleHex;
+
+    return [
+      `#block(breakable: false, width: 100%, inset: (left: 12pt, right: 10pt, y: 9pt), radius: (right: 6pt), stroke: (left: 3.5pt + rgb("${style.accentHex}"), top: 0.4pt + rgb("${style.accentHex}").transparentize(70%), right: 0.4pt + rgb("${style.accentHex}").transparentize(70%), bottom: 0.4pt + rgb("${style.accentHex}").transparentize(70%)), fill: rgb("${fillHex}"))[`,
+      `  #box(fill: rgb("${badgeBgHex}"), stroke: 0.5pt + rgb("${style.accentHex}").transparentize(55%), radius: 999pt, inset: (x: 7pt, y: 2.5pt))[#text(size: 8pt, weight: "bold", tracking: 0.6pt, fill: rgb("${titleHex}"))[${style.label}]]`,
+      '  #v(4pt)',
+      `  ${body}`,
+      ']',
+    ].join('\n');
   }
 
   return `#quote(block: true)[${rawInner}]`;
+}
+
+function renderDirective(node: DirectiveNode, ctx: ConverterContext): string {
+  const attrs = node.attributes ?? {};
+  const children = node.children ?? [];
+
+  switch (node.name) {
+    case 'columns': {
+      const colCount = attrs.cols === '3' ? 3 : 2;
+      const colSpec = colCount === 3 ? '(1fr, 1fr, 1fr)' : '(1fr, 1fr)';
+      const items = children
+        .map((child) => renderNode(child, ctx))
+        .filter((s) => s.trim().length > 0);
+      if (items.length === 0) return '';
+      const wrapped = items.map((item) => `  [\n${item}\n  ]`).join(',\n');
+      return `#grid(columns: ${colSpec}, gutter: 10pt,\n${wrapped}\n)`;
+    }
+
+    case 'metric': {
+      const label = escapeTypstText(String(attrs.label ?? ''));
+      const value = escapeTypstText(String(attrs.value ?? '—'));
+      const deltaRaw = attrs.delta ? String(attrs.delta).trim() : '';
+      const innerNotes = children
+        .map((c) => renderNode(c, ctx))
+        .filter((s) => s.trim().length > 0)
+        .join('\n\n');
+
+      let deltaBadge = '';
+      if (deltaRaw) {
+        const isPos = deltaRaw.startsWith('+');
+        const isNeg = deltaRaw.startsWith('-');
+        const deltaColor = isPos
+          ? (ctx.theme.isDark ? '#34d399' : '#059669')
+          : isNeg
+          ? (ctx.theme.isDark ? '#f87171' : '#dc2626')
+          : ctx.theme.mutedHex;
+        const deltaBg = isPos
+          ? (ctx.theme.isDark ? '#064e3b' : '#ecfdf5')
+          : isNeg
+          ? (ctx.theme.isDark ? '#7f1d1d' : '#fef2f2')
+          : ctx.theme.surfaceBgHex;
+        deltaBadge = `, [#box(fill: rgb("${deltaBg}"), radius: 999pt, inset: (x: 6pt, y: 2pt))[#text(size: 8pt, weight: "bold", fill: rgb("${deltaColor}"))[${escapeTypstText(deltaRaw)}]]]`;
+      }
+
+      const lines = [
+        `#block(breakable: false, width: 100%, inset: 10pt, radius: 6pt, fill: rgb("${ctx.theme.cardBgHex}"), stroke: 0.75pt + rgb("${ctx.theme.borderHex}"))[`,
+      ];
+      if (label) {
+        lines.push(`  #text(size: 8pt, weight: "bold", tracking: 0.5pt, fill: rgb("${ctx.theme.mutedHex}"))[${label.toUpperCase()}]`);
+        lines.push('  #v(3pt)');
+      }
+      lines.push(
+        `  #grid(columns: (1fr, auto), align: (left + horizon, right + horizon), [#text(size: 16pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[${value}]]${deltaBadge})`,
+      );
+      if (innerNotes) {
+        lines.push('  #v(4pt)', `  #text(size: 8.5pt, fill: rgb("${ctx.theme.mutedHex}"))[${innerNotes}]`);
+      }
+      lines.push(']');
+      return lines.join('\n');
+    }
+
+    case 'tabs': {
+      const tabBlocks = children
+        .map((child) => renderNode(child, ctx))
+        .filter((s) => s.trim().length > 0);
+      if (tabBlocks.length === 0) return '';
+      return tabBlocks.join('\n\n');
+    }
+
+    case 'tab': {
+      const tabLabel = escapeTypstText(String(attrs.label || 'Tab'));
+      const body = children
+        .map((c) => renderNode(c, ctx))
+        .filter((s) => s.trim().length > 0)
+        .join('\n\n');
+      return [
+        `#block(breakable: true, width: 100%, radius: 6pt, fill: rgb("${ctx.theme.cardBgHex}"), stroke: 0.75pt + rgb("${ctx.theme.borderHex}"))[`,
+        `  #block(width: 100%, inset: (x: 10pt, y: 6pt), fill: rgb("${ctx.theme.headerBgHex}"), stroke: (bottom: 1.5pt + rgb("${ctx.theme.accentHex}")))[`,
+        `    #text(size: 9pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[${tabLabel}]`,
+        '  ]',
+        `  #block(width: 100%, inset: 10pt)[${body || ' '}]`,
+        ']',
+      ].join('\n');
+    }
+
+    case 'details': {
+      const summaryTitle = escapeTypstText(String(attrs.title || attrs.label || 'Details'));
+      const body = children
+        .map((c) => renderNode(c, ctx))
+        .filter((s) => s.trim().length > 0)
+        .join('\n\n');
+      return [
+        `#block(breakable: true, width: 100%, radius: 6pt, fill: rgb("${ctx.theme.surfaceBgHex}"), stroke: 0.75pt + rgb("${ctx.theme.borderHex}"))[`,
+        `  #block(width: 100%, inset: (x: 10pt, y: 6pt), stroke: (bottom: 0.5pt + rgb("${ctx.theme.borderHex}")))[`,
+        `    #text(size: 9.5pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[▸ ${summaryTitle}]`,
+        '  ]',
+        `  #block(width: 100%, inset: 10pt)[${body || ' '}]`,
+        ']',
+      ].join('\n');
+    }
+
+    case 'progress': {
+      const label = escapeTypstText(String(attrs.label || 'Progress'));
+      const rawPct = Number.parseFloat(String(attrs.value ?? '0'));
+      const pct = Number.isFinite(rawPct) ? Math.min(100, Math.max(0, rawPct)) : 0;
+      const statusText = attrs.status ? String(attrs.status).trim() : '';
+      const statusBadge = statusText
+        ? `#box(fill: rgb("${ctx.theme.headerBgHex}"), radius: 999pt, inset: (x: 6pt, y: 1.5pt))[#text(size: 7.5pt, fill: rgb("${ctx.theme.mutedHex}"))[${escapeTypstText(statusText)}]] `
+        : '';
+
+      return [
+        `#block(breakable: false, width: 100%, inset: 10pt, radius: 6pt, fill: rgb("${ctx.theme.cardBgHex}"), stroke: 0.75pt + rgb("${ctx.theme.borderHex}"))[`,
+        `  #grid(columns: (1fr, auto), align: (left, right), [#text(size: 9pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[${label}]], [${statusBadge}#text(size: 9pt, weight: "bold", fill: rgb("${ctx.theme.mutedHex}"))[${pct}%]])`,
+        '  #v(5pt)',
+        `  #box(width: 100%, height: 6pt, radius: 3pt, fill: rgb("${ctx.theme.borderHex}"))[#box(width: ${pct}%, height: 6pt, radius: 3pt, fill: rgb("${ctx.theme.accentHex}"))]`,
+        ']',
+      ].join('\n');
+    }
+
+    default: {
+      return children.map((c) => renderNode(c, ctx)).filter(Boolean).join('\n\n');
+    }
+  }
+}
+
+function renderHtmlBlock(node: Html, ctx: ConverterContext): string {
+  const trimmed = node.value.trim();
+  if (
+    trimmed.startsWith('<!--') ||
+    /^<\/?privateDetail\b/i.test(trimmed)
+  ) {
+    return '';
+  }
+
+  // Support <details><summary>Title</summary>Body</details> HTML blocks
+  const detailsMatch = /^<details\b[^>]*>\s*(?:<summary\b[^>]*>([\s\S]*?)<\/summary>)?([\s\S]*?)<\/details>$/i.exec(trimmed);
+  if (detailsMatch) {
+    const summaryTitle = escapeTypstText((detailsMatch[1] || 'Details').replace(/<[^>]+>/g, '').trim());
+    const innerMd = (detailsMatch[2] || '').trim();
+    const innerTypst = innerMd ? convertMarkdownToTypst(innerMd, ctx.options).typstBody : '';
+    return [
+      `#block(breakable: true, width: 100%, radius: 6pt, fill: rgb("${ctx.theme.surfaceBgHex}"), stroke: 0.75pt + rgb("${ctx.theme.borderHex}"))[`,
+      `  #block(width: 100%, inset: (x: 10pt, y: 6pt), stroke: (bottom: 0.5pt + rgb("${ctx.theme.borderHex}")))[`,
+      `    #text(size: 9.5pt, weight: "bold", fill: rgb("${ctx.theme.inkHex}"))[▸ ${summaryTitle}]`,
+      '  ]',
+      `  #block(width: 100%, inset: 10pt)[${innerTypst || ' '}]`,
+      ']',
+    ].join('\n');
+  }
+
+  if (/^<hr\s*\/?>$/i.test(trimmed)) {
+    return `#line(length: 100%, stroke: 0.5pt + rgb("${ctx.theme.borderHex}"))`;
+  }
+
+  ctx.warnings.push({
+    type: 'unsupported-html',
+    message: `Raw HTML block skipped in vector PDF: ${trimmed.slice(0, 60)}`,
+    line: node.position?.start?.line,
+  });
+  return '';
 }
 
 function renderNode(node: RootContent, ctx: ConverterContext): string {
@@ -422,7 +994,7 @@ function renderNode(node: RootContent, ctx: ConverterContext): string {
     case 'thematicBreak': {
       return ctx.options.hrAsPageBreak
         ? '#pagebreak(weak: true)'
-        : '#line(length: 100%, stroke: 0.5pt + luma(210))';
+        : `#line(length: 100%, stroke: 0.5pt + rgb("${ctx.theme.borderHex}"))`;
     }
 
     case 'break': {
@@ -442,27 +1014,23 @@ function renderNode(node: RootContent, ctx: ConverterContext): string {
       const img = node as Image;
       const id = `img-${ctx.images.length + 1}`;
       ctx.images.push({ id, url: img.url, alt: img.alt || '' });
-      return `#block(breakable: false)[#text(size: 9pt, fill: luma(110))[${escapeTypstText(`[Image: ${img.alt || img.url}]`)}]] // @asset:${id}`;
+      return `#block(breakable: false)[#text(size: 9pt, fill: rgb("${ctx.theme.mutedHex}"))[${escapeTypstText(`[Image: ${img.alt || img.url}]`)}]] // @asset:${id}`;
     }
 
     case 'html': {
-      const h = node as Html;
-      const trimmed = h.value.trim();
-      if (
-        trimmed.startsWith('<!--') ||
-        /^<\/?privateDetail\b/i.test(trimmed)
-      ) {
-        return '';
-      }
-      ctx.warnings.push({
-        type: 'unsupported-html',
-        message: `Raw HTML block skipped in vector PDF: ${trimmed.slice(0, 60)}`,
-        line: h.position?.start?.line,
-      });
-      return '';
+      return renderHtmlBlock(node as Html, ctx);
     }
 
     default: {
+      const maybeDirective = node as unknown as DirectiveNode;
+      if (
+        maybeDirective.type === 'containerDirective' ||
+        maybeDirective.type === 'leafDirective' ||
+        maybeDirective.type === 'textDirective'
+      ) {
+        return renderDirective(maybeDirective, ctx);
+      }
+
       const maybeMath = node as unknown as MathNode;
       if (maybeMath.type === 'inlineMath') {
         ctx.stats.mathBlocks += 1;
@@ -490,14 +1058,19 @@ export function convertMarkdownToTypst(
   markdown: string,
   options: MarkdownToTypstOptions = {}
 ): MarkdownToTypstResult {
-  const cleanMarkdown = stripFrontmatter(markdown);
+  const cleanMarkdown = preprocessMarkdownForTypst(stripFrontmatter(markdown));
   const tree = markdownProcessor.parse(cleanMarkdown) as Root;
 
+  const resolvedOptions: Required<MarkdownToTypstOptions> = {
+    hrAsPageBreak: options.hrAsPageBreak ?? false,
+    smallCodeBlockMaxLines: options.smallCodeBlockMaxLines ?? 25,
+    pdfTheme: options.pdfTheme ?? 'light',
+    accentColor: options.accentColor ?? '#8257F5',
+  };
+
   const ctx: ConverterContext = {
-    options: {
-      hrAsPageBreak: options.hrAsPageBreak ?? false,
-      smallCodeBlockMaxLines: options.smallCodeBlockMaxLines ?? 25,
-    },
+    options: resolvedOptions,
+    theme: buildThemePalette(resolvedOptions.pdfTheme, resolvedOptions.accentColor),
     warnings: [],
     diagrams: [],
     images: [],

@@ -3,6 +3,24 @@ import { AlertTriangle, FileText, Loader2, RefreshCw } from 'lucide-react';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import type { MarkdownToTypstWarning } from '../services/markdownToTypst';
 
+let cachedPdfJsLib: typeof import('pdfjs-dist') | null = null;
+let pdfJsLoadPromise: Promise<typeof import('pdfjs-dist')> | null = null;
+
+async function getPdfJsLib(): Promise<typeof import('pdfjs-dist')> {
+  if (cachedPdfJsLib) return cachedPdfJsLib;
+  if (!pdfJsLoadPromise) {
+    pdfJsLoadPromise = Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]).then(([pdfjsLib, workerModule]) => {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
+      cachedPdfJsLib = pdfjsLib;
+      return pdfjsLib;
+    });
+  }
+  return pdfJsLoadPromise;
+}
+
 interface PdfJsCanvasPreviewProps {
   pdfBytes: Uint8Array | null;
   zoomLevel: number;
@@ -154,14 +172,8 @@ export const PdfJsCanvasPreview: React.FC<PdfJsCanvasPreviewProps> = ({
 
     const loadDocument = async () => {
       setRenderError(null);
-      const [pdfjsLib, workerModule] = await Promise.all([
-        import('pdfjs-dist'),
-        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-      ]);
-
+      const pdfjsLib = await getPdfJsLib();
       if (cancelled) return;
-
-      pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
 
       // Pass a fresh copy so PDF.js worker transfer never detaches cached download bytes
       const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice() });
@@ -191,8 +203,15 @@ export const PdfJsCanvasPreview: React.FC<PdfJsCanvasPreviewProps> = ({
     };
   }, [pdfBytes]);
 
+  // Debounce zoom re-rasterization slightly so rapid + / - clicks don't thrash 2x DPR canvases
+  const [renderZoom, setRenderZoom] = useState<number>(zoomLevel);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRenderZoom(zoomLevel), 70);
+    return () => window.clearTimeout(timer);
+  }, [zoomLevel]);
+
   // Base scale 1.15 gives crisp desktop reading at 100% zoom
-  const scale = Math.max(0.3, (zoomLevel / 100) * 1.15);
+  const scale = Math.max(0.3, (renderZoom / 100) * 1.15);
   const activeError = error || renderError;
 
   return (
@@ -271,7 +290,7 @@ export const PdfJsCanvasPreview: React.FC<PdfJsCanvasPreviewProps> = ({
         ) : (
           Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
             <PdfPageCanvas
-              key={`${pageNum}-${numPages}`}
+              key={pageNum}
               pdfDoc={pdfDoc}
               pageNumber={pageNum}
               scale={scale}

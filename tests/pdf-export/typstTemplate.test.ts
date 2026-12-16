@@ -62,4 +62,19 @@ describe('buildTypstDocument', () => {
     });
     assert.match(out, /rgb\("#8257F5"\)/);
   });
+
+  it('produces distinct preset typography, numbering, and local fallback font stacks', () => {
+    const technical = buildTypstDocument('Spec', '= Section', { ...baseConfig, preset: 'technical', fontFamily: 'mono' });
+    const academic = buildTypstDocument('Paper', '= Abstract', { ...baseConfig, preset: 'academic', fontFamily: 'serif' });
+    const corporate = buildTypstDocument('Brief', '= Summary', { ...baseConfig, preset: 'corporate', fontFamily: 'sans' });
+    const minimalist = buildTypstDocument('Note', '= Intro', { ...baseConfig, preset: 'minimalist', fontFamily: 'sans' });
+
+    assert.match(technical, /numbering: "1\.1"/);
+    assert.match(technical, /"KaTeX_Typewriter"/);
+    assert.match(academic, /justify: true/);
+    assert.match(academic, /"KaTeX_Main"/);
+    assert.match(corporate, /left: 3\.5pt \+ rgb\("#8257F5"\)/);
+    assert.match(corporate, /"Liberation Sans"/);
+    assert.match(minimalist, /spacing: 1\.05em/);
+  });
 });

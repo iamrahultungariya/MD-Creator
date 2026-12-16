@@ -18,11 +18,13 @@ export interface TypstShadowFileInput {
 export interface TypstCompileOptions {
   /** Optional raw font buffers to register during initial WASM boot. */
   fontBuffers?: Uint8Array[];
+  /** Optional stable font IDs paired with fontBuffers to skip redundant postMessage clones. */
+  fontIds?: string[];
   /** Virtual files (SVGs, images, emoji assets) to mount in Typst's VFS. */
   shadowFiles?: TypstShadowFileInput[];
   /** Disable remote default font fetching. */
   offlineOnly?: boolean;
-  /** Timeout in milliseconds before rejecting (default: 30000). */
+  /** Timeout in milliseconds before rejecting (default: 15000). */
   timeoutMs?: number;
 }
 
@@ -81,8 +83,9 @@ function getOrCreateWorker(): Worker {
   return worker;
 }
 
-const MAX_COMPILES_BEFORE_RECYCLE = 25;
+const MAX_COMPILES_BEFORE_RECYCLE = 40;
 let compileCountSinceSpawn = 0;
+const sentFontKeysToWorker = new Set<string>();
 
 /**
  * Compiles Typst markup into a real vector PDF byte array inside a lazy-loaded Web Worker.
@@ -92,19 +95,22 @@ export function compileTypstToPdf(
   typstSource: string,
   options: TypstCompileOptions = {}
 ): Promise<TypstCompileResult> {
-  const timeoutMs = options.timeoutMs ?? 30_000;
+  const timeoutMs = options.timeoutMs ?? 15_000;
   const worker = getOrCreateWorker();
   const id = nextRequestId++;
 
   const transferableBuffers: ArrayBuffer[] = [];
   const transferableFonts: ArrayBuffer[] = [];
   if (options.fontBuffers) {
-    for (const view of options.fontBuffers) {
+    options.fontBuffers.forEach((view, idx) => {
+      const fontKey = options.fontIds?.[idx] ?? `len:${view.byteLength}`;
+      if (sentFontKeysToWorker.has(fontKey)) return;
+      sentFontKeysToWorker.add(fontKey);
       const copy = new Uint8Array(view.byteLength);
       copy.set(view);
       transferableFonts.push(copy.buffer);
       transferableBuffers.push(copy.buffer);
-    }
+    });
   }
 
   const shadowFiles: TypstShadowFileTransfer[] = [];
@@ -120,6 +126,10 @@ export function compileTypstToPdf(
   return new Promise<TypstCompileResult>((resolve, reject) => {
     const timer = setTimeout(() => {
       pendingJobs.delete(id);
+      // Reset wedged worker on timeout so subsequent compiles start clean
+      if (pendingJobs.size === 0) {
+        disposeTypstWorker();
+      }
       reject(new Error(`Typst compilation timed out after ${timeoutMs}ms`));
     }, timeoutMs);
 
@@ -155,10 +165,23 @@ export function compileTypstToPdf(
 }
 
 /**
+ * Rejects/clears any pending compile promises on the main thread when a modal closes
+ * or a newer compile supersedes queued work.
+ */
+export function cancelPendingTypstJobs(): void {
+  for (const [id, job] of pendingJobs.entries()) {
+    clearTimeout(job.timer);
+    job.reject(new Error('Typst compile superseded or cancelled.'));
+    pendingJobs.delete(id);
+  }
+}
+
+/**
  * Terminates the Typst Web Worker and releases WASM memory.
  */
 export function disposeTypstWorker(): void {
   compileCountSinceSpawn = 0;
+  sentFontKeysToWorker.clear();
   if (workerInstance) {
     workerInstance.terminate();
     workerInstance = null;

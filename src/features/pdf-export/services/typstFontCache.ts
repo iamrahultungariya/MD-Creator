@@ -60,17 +60,43 @@ const FONT_CATALOG: Record<string, FontDescriptor> = {
   'inter-regular': {
     id: 'inter-regular',
     family: 'Inter',
-    url: 'https://cdn.jsdelivr.net/gh/rsms/inter@v4.1/docs/font-files/Inter-Regular.ttf',
+    url: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf',
+  },
+  'libertinus-regular': {
+    id: 'libertinus-regular',
+    family: 'Libertinus Serif',
+    url: 'https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/LibertinusSerif-Regular.otf',
+  },
+  'libertinus-bold': {
+    id: 'libertinus-bold',
+    family: 'Libertinus Serif',
+    url: 'https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/LibertinusSerif-Bold.otf',
+  },
+  'libertinus-italic': {
+    id: 'libertinus-italic',
+    family: 'Libertinus Serif',
+    url: 'https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/LibertinusSerif-Italic.otf',
   },
   'jetbrains-mono-regular': {
     id: 'jetbrains-mono-regular',
     family: 'JetBrains Mono',
     url: 'https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@v2.304/fonts/ttf/JetBrainsMono-Regular.ttf',
   },
+  'jetbrains-mono-bold': {
+    id: 'jetbrains-mono-bold',
+    family: 'JetBrains Mono',
+    url: 'https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@v2.304/fonts/ttf/JetBrainsMono-Bold.ttf',
+  },
+  'newcm-math': {
+    id: 'newcm-math',
+    family: 'New Computer Modern Math',
+    url: 'https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/NewCMMath-Regular.otf',
+  },
 };
 
 const GUJARATI_REGEX = /[\u0A80-\u0AFF]/;
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
+const MATH_HINT_REGEX = /\$|\\\(|\\\[/;
 
 /**
  * Determines which lazy-loaded fonts are needed for the document's scripts and typography preset.
@@ -92,6 +118,37 @@ export function detectRequiredFontIds(
   }
   if (DEVANAGARI_REGEX.test(text)) {
     ids.add('noto-sans-devanagari');
+  }
+
+  return Array.from(ids);
+}
+
+/**
+ * Expands the core font IDs into full runtime weights (serif weights, mono bold,
+ * and OpenType MATH font when mathematical expressions are present).
+ */
+export function resolveRuntimeFontIds(
+  text: string,
+  fontFamily: FontFamily,
+): string[] {
+  const ids = new Set<string>(detectRequiredFontIds(text, fontFamily));
+
+  if (fontFamily === 'serif') {
+    ids.add('libertinus-regular');
+    ids.add('libertinus-bold');
+    ids.add('libertinus-italic');
+  } else if (fontFamily === 'mono') {
+    ids.add('jetbrains-mono-bold');
+  }
+
+  // Always include JetBrains Mono if document contains code fences/inline code
+  if (text.includes('`')) {
+    ids.add('jetbrains-mono-regular');
+  }
+
+  // Load OpenType MATH table font only when document contains math delimiters
+  if (MATH_HINT_REGEX.test(text)) {
+    ids.add('newcm-math');
   }
 
   return Array.from(ids);
@@ -128,7 +185,7 @@ async function fetchFontBinary(descriptor: FontDescriptor): Promise<Uint8Array |
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const timeout = setTimeout(() => controller.abort(), 2500);
     const response = await fetch(descriptor.url, { signal: controller.signal });
     clearTimeout(timeout);
 
@@ -164,25 +221,44 @@ async function fetchFontBinary(descriptor: FontDescriptor): Promise<Uint8Array |
   }
 }
 
+export interface LoadedFontPayload {
+  id: string;
+  bytes: Uint8Array;
+}
+
 /**
  * Loads required multilingual & preset fonts from IndexedDB (or fetches & caches them).
- * Never throws; missing fonts fall back cleanly to Typst's built-in text font assets.
+ * Never throws; missing fonts fall back cleanly to Typst's bundled local font assets.
+ */
+export async function loadCachedFontsWithIds(
+  text: string,
+  fontFamily: FontFamily,
+): Promise<LoadedFontPayload[]> {
+  const requiredIds = resolveRuntimeFontIds(text, fontFamily);
+  if (requiredIds.length === 0) return [];
+
+  const results = await Promise.all(
+    requiredIds.map(async (id): Promise<LoadedFontPayload | null> => {
+      const descriptor = FONT_CATALOG[id];
+      if (!descriptor) return null;
+      const bytes = await fetchFontBinary(descriptor);
+      return bytes ? { id, bytes } : null;
+    }),
+  );
+
+  return results.filter((item): item is LoadedFontPayload => item !== null);
+}
+
+/**
+ * Loads required multilingual & preset fonts from IndexedDB (or fetches & caches them).
+ * Never throws; missing fonts fall back cleanly to Typst's bundled local font assets.
  */
 export async function loadCachedFontsForDocument(
   text: string,
   fontFamily: FontFamily,
 ): Promise<Uint8Array[]> {
-  const requiredIds = detectRequiredFontIds(text, fontFamily);
-  if (requiredIds.length === 0) return [];
-
-  const results = await Promise.all(
-    requiredIds.map((id) => {
-      const descriptor = FONT_CATALOG[id];
-      return descriptor ? fetchFontBinary(descriptor) : Promise.resolve(null);
-    }),
-  );
-
-  return results.filter((buf): buf is Uint8Array => buf !== null);
+  const loaded = await loadCachedFontsWithIds(text, fontFamily);
+  return loaded.map((entry) => entry.bytes);
 }
 
 /**
@@ -211,7 +287,7 @@ export async function getOrFetchCachedAsset(
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
+    const timeout = setTimeout(() => controller.abort(), 2500);
     const response = await fetch(url, { signal: controller.signal });
     clearTimeout(timeout);
     if (!response.ok) return null;

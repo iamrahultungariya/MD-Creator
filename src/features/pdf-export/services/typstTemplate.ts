@@ -13,9 +13,9 @@ const PAPER_NAME: Record<PageSize, string> = {
 };
 
 const FONT_STACKS: Record<FontFamily, string> = {
-  sans: '("Inter", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Sans", "DejaVu Sans", "Libertinus Serif", "KaTeX_Main")',
-  serif: '("Libertinus Serif", "Noto Sans Gujarati", "Noto Sans Devanagari", "New Computer Modern", "Georgia", "KaTeX_Main")',
-  mono: '("JetBrains Mono", "DejaVu Sans Mono", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Mono", "KaTeX_Main")',
+  sans: '("Inter", "Liberation Sans", "Noto Sans Gujarati", "Noto Sans Devanagari", "KaTeX_Main")',
+  serif: '("Libertinus Serif", "KaTeX_Main", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Sans")',
+  mono: '("JetBrains Mono", "KaTeX_Typewriter", "Noto Sans Gujarati", "Noto Sans Devanagari", "Liberation Sans")',
 };
 
 interface PresetLayout {
@@ -27,6 +27,11 @@ interface PresetLayout {
   h2Size: string;
   h3Size: string;
   headingColorMode: 'accent' | 'ink';
+  headingNumbering: string;
+  h1BottomRule: boolean;
+  h1LeftBar: boolean;
+  quoteRadius: string;
+  ruleThickness: string;
 }
 
 const PRESET_LAYOUTS: Record<PdfPreset, PresetLayout> = {
@@ -39,26 +44,41 @@ const PRESET_LAYOUTS: Record<PdfPreset, PresetLayout> = {
     h2Size: '14.5pt',
     h3Size: '12pt',
     headingColorMode: 'ink',
+    headingNumbering: 'none',
+    h1BottomRule: true,
+    h1LeftBar: false,
+    quoteRadius: '4pt',
+    ruleThickness: '0.5pt',
   },
   technical: {
     bodySize: '9.5pt',
-    leading: '0.65em',
-    parSpacing: '0.75em',
+    leading: '0.62em',
+    parSpacing: '0.72em',
     justify: false,
     h1Size: '17pt',
     h2Size: '13pt',
     h3Size: '11pt',
     headingColorMode: 'ink',
+    headingNumbering: '"1.1"',
+    h1BottomRule: true,
+    h1LeftBar: false,
+    quoteRadius: '0pt',
+    ruleThickness: '0.8pt',
   },
   academic: {
     bodySize: '10.5pt',
-    leading: '0.78em',
+    leading: '0.82em',
     parSpacing: '0.85em',
     justify: true,
-    h1Size: '18pt',
+    h1Size: '18.5pt',
     h2Size: '13.5pt',
     h3Size: '11.5pt',
     headingColorMode: 'ink',
+    headingNumbering: '"1.1"',
+    h1BottomRule: false,
+    h1LeftBar: false,
+    quoteRadius: '2pt',
+    ruleThickness: '0.5pt',
   },
   corporate: {
     bodySize: '10.5pt',
@@ -69,16 +89,26 @@ const PRESET_LAYOUTS: Record<PdfPreset, PresetLayout> = {
     h2Size: '15pt',
     h3Size: '12pt',
     headingColorMode: 'accent',
+    headingNumbering: 'none',
+    h1BottomRule: false,
+    h1LeftBar: true,
+    quoteRadius: '4pt',
+    ruleThickness: '0.75pt',
   },
   minimalist: {
     bodySize: '10pt',
-    leading: '0.75em',
-    parSpacing: '0.95em',
+    leading: '0.8em',
+    parSpacing: '1.05em',
     justify: false,
     h1Size: '18pt',
-    h2Size: '13.5pt',
-    h3Size: '11.5pt',
+    h2Size: '13pt',
+    h3Size: '11pt',
     headingColorMode: 'ink',
+    headingNumbering: 'none',
+    h1BottomRule: false,
+    h1LeftBar: false,
+    quoteRadius: '0pt',
+    ruleThickness: '0.35pt',
   },
 };
 
@@ -179,6 +209,12 @@ export function buildTypstDocument(
   const safeAuthor = config.coverAuthor.trim();
   const documentAuthorArg = safeAuthor ? `, author: ("${escapeTypstString(safeAuthor)}",)` : '';
 
+  const h1ShowRule = layout.h1BottomRule
+    ? `#show heading.where(level: 1): it => { block(width: 100%, below: 0.7em, inset: (bottom: 4pt), stroke: (bottom: ${layout.ruleThickness} + rgb("${ruleHex}")))[#text(size: ${layout.h1Size}, weight: "bold", fill: rgb("${headingColorHex}"))[#it]] }`
+    : layout.h1LeftBar
+    ? `#show heading.where(level: 1): it => { block(width: 100%, below: 0.7em, inset: (left: 10pt, y: 2pt), stroke: (left: 3.5pt + rgb("${accentHex}")))[#text(size: ${layout.h1Size}, weight: "bold", fill: rgb("${headingColorHex}"))[#it]] }`
+    : `#show heading.where(level: 1): set text(size: ${layout.h1Size}, weight: "${config.preset === 'minimalist' ? 'semibold' : 'bold'}", fill: rgb("${headingColorHex}"))`;
+
   const preamble = [
     `// WriterMD PDF Engine V2 — Preset: ${escapeTypstString(config.preset)} (${config.pdfTheme})`,
     `#set document(title: "${escapeTypstString(documentTitle.trim() || 'Document')}"${documentAuthorArg})`,
@@ -192,10 +228,10 @@ export function buildTypstDocument(
     `)`,
     `#set text(font: ${fontStack}, size: ${layout.bodySize}, fill: rgb("${inkHex}"))`,
     `#set par(leading: ${layout.leading}, spacing: ${layout.parSpacing}, justify: ${layout.justify})`,
-    `#set heading(numbering: none, outlined: true)`,
+    `#set heading(numbering: ${layout.headingNumbering}, outlined: true)`,
     `#show heading: set block(sticky: true, above: 1.25em, below: 0.55em)`,
-    `#show heading.where(level: 1): set text(size: ${layout.h1Size}, weight: "bold", fill: rgb("${headingColorHex}"))`,
-    `#show heading.where(level: 2): set text(size: ${layout.h2Size}, weight: "bold", fill: rgb("${headingColorHex}"))`,
+    h1ShowRule,
+    `#show heading.where(level: 2): set text(size: ${layout.h2Size}, weight: "${config.preset === 'minimalist' ? 'semibold' : 'bold'}", fill: rgb("${headingColorHex}"))`,
     `#show heading.where(level: 3): set text(size: ${layout.h3Size}, weight: "semibold", fill: rgb("${headingColorHex}"))`,
     `#show outline.entry.where(level: 1): it => { v(6pt, weak: true); strong(it) }`,
     `#show figure: set block(breakable: false)`,
@@ -207,7 +243,7 @@ export function buildTypstDocument(
     `  radius: 4pt,`,
     `  inset: 9pt,`,
     `  breakable: true,`,
-    `  text(font: ("JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono"), size: 8.5pt, it),`,
+    `  text(font: ("JetBrains Mono", "KaTeX_Typewriter", "Liberation Sans"), size: 8.5pt, it),`,
     `)`,
     `#show raw.where(block: false): box.with(`,
     `  fill: rgb("${codeBgHex}"),`,
@@ -219,11 +255,12 @@ export function buildTypstDocument(
     `  width: 100%,`,
     `  fill: rgb("${codeBgHex}"),`,
     `  stroke: (left: 3pt + rgb("${accentHex}")),`,
+    `  radius: (right: ${layout.quoteRadius}),`,
     `  inset: (left: 10pt, right: 8pt, y: 7pt),`,
     `  it.body,`,
     `)`,
     `#set table(`,
-    `  stroke: 0.5pt + rgb("${ruleHex}"),`,
+    `  stroke: ${layout.ruleThickness} + rgb("${ruleHex}"),`,
     `  inset: 6pt,`,
     `  fill: (_, y) => if y == 0 { rgb("${tableHeaderBgHex}") } else { none },`,
     `)`,

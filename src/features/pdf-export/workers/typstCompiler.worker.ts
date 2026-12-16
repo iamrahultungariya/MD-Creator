@@ -8,10 +8,17 @@ import {
 import {
   disableDefaultFontAssets,
   loadFonts,
-  preloadFontAssets,
 } from '@myriaddreamin/typst.ts/options.init';
 import compilerWasmUrl from '@myriaddreamin/typst-ts-web-compiler/wasm?url';
-import fallbackFontUrl from 'katex/dist/fonts/KaTeX_Main-Regular.ttf?url';
+import liberationSansRegularUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf?url';
+import liberationSansBoldUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf?url';
+import liberationSansItalicUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Italic.ttf?url';
+import liberationSansBoldItalicUrl from 'pdfjs-dist/standard_fonts/LiberationSans-BoldItalic.ttf?url';
+import katexMainRegularUrl from 'katex/dist/fonts/KaTeX_Main-Regular.ttf?url';
+import katexMainBoldUrl from 'katex/dist/fonts/KaTeX_Main-Bold.ttf?url';
+import katexMainItalicUrl from 'katex/dist/fonts/KaTeX_Main-Italic.ttf?url';
+import katexMainBoldItalicUrl from 'katex/dist/fonts/KaTeX_Main-BoldItalic.ttf?url';
+import katexTypewriterUrl from 'katex/dist/fonts/KaTeX_Typewriter-Regular.ttf?url';
 
 export interface TypstShadowFileTransfer {
   path: string;
@@ -26,7 +33,7 @@ export interface TypstWorkerCompileRequest {
   fontBuffers?: ArrayBuffer[];
   /** Optional virtual files (SVGs, images, emoji assets) mounted via compiler.mapShadow. */
   shadowFiles?: TypstShadowFileTransfer[];
-  /** Skip remote default font asset fetching (useful for strict offline mode). */
+  /** Retained for backward compatibility; local bundled fonts are always preferred. */
   offlineOnly?: boolean;
 }
 
@@ -48,11 +55,23 @@ export type TypstWorkerResponse =
   | TypstWorkerCompileSuccess
   | TypstWorkerCompileError;
 
+const LOCAL_BUNDLED_FONT_URLS = [
+  liberationSansRegularUrl,
+  liberationSansBoldUrl,
+  liberationSansItalicUrl,
+  liberationSansBoldItalicUrl,
+  katexMainRegularUrl,
+  katexMainBoldUrl,
+  katexMainItalicUrl,
+  katexMainBoldItalicUrl,
+  katexTypewriterUrl,
+];
+
 let compilerInstance: TypstCompiler | null = null;
 let compilerInitPromise: Promise<TypstCompiler> | null = null;
-let loadedFontSignature = '';
-let defaultAssetsUnavailable = false;
-let cachedFallbackFont: Uint8Array | null = null;
+const loadedExtraFontMap = new Map<string, Uint8Array>();
+let loadedExtraFontKey = '';
+let cachedLocalFonts: Uint8Array[] | null = null;
 
 function resolveWorkerAssetUrl(rawUrl: string): string {
   try {
@@ -62,82 +81,78 @@ function resolveWorkerAssetUrl(rawUrl: string): string {
   }
 }
 
-async function loadLocalFallbackFont(): Promise<Uint8Array | null> {
-  if (cachedFallbackFont) {
-    return cachedFallbackFont;
+async function loadLocalBundledFonts(): Promise<Uint8Array[]> {
+  if (cachedLocalFonts) {
+    return cachedLocalFonts;
   }
-  try {
-    const res = await fetch(resolveWorkerAssetUrl(fallbackFontUrl));
-    if (!res.ok) return null;
-    const buf = await res.arrayBuffer();
-    if (buf.byteLength === 0) return null;
-    cachedFallbackFont = new Uint8Array(buf);
-    return cachedFallbackFont;
-  } catch {
-    return null;
-  }
+
+  const fetched = await Promise.all(
+    LOCAL_BUNDLED_FONT_URLS.map(async (rawUrl): Promise<Uint8Array | null> => {
+      try {
+        const res = await fetch(resolveWorkerAssetUrl(rawUrl));
+        if (!res.ok) return null;
+        const buf = await res.arrayBuffer();
+        return buf.byteLength > 0 ? new Uint8Array(buf) : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  cachedLocalFonts = fetched.filter((b): b is Uint8Array => b !== null);
+  return cachedLocalFonts;
 }
 
-function computeFontSignature(fontBuffers: Uint8Array[]): string {
-  return fontBuffers.map((b) => String(b.byteLength)).join(':');
+function fingerprintFontBuffer(buf: Uint8Array): string {
+  const len = buf.byteLength;
+  const head = len >= 4 ? `${buf[0]},${buf[1]},${buf[2]},${buf[3]}` : '';
+  const tail = len >= 8 ? `${buf[len - 2]},${buf[len - 1]}` : '';
+  return `${len}:${head}:${tail}`;
 }
 
-async function initCompilerWithOptions(
-  allFonts: Uint8Array[],
-  useRemoteDefaultFonts: boolean,
-): Promise<TypstCompiler> {
+function mergeExtraFonts(incoming: Uint8Array[]): boolean {
+  let addedNew = false;
+  for (const buf of incoming) {
+    const key = fingerprintFontBuffer(buf);
+    if (!loadedExtraFontMap.has(key)) {
+      loadedExtraFontMap.set(key, buf);
+      addedNew = true;
+    }
+  }
+  return addedNew;
+}
+
+async function initCompilerWithFonts(allFonts: Uint8Array[]): Promise<TypstCompiler> {
   const compiler = createTypstCompiler();
-  const beforeBuild = [
-    useRemoteDefaultFonts
-      ? preloadFontAssets({ assets: ['text'] })
-      : disableDefaultFontAssets(),
-    ...(allFonts.length > 0 ? [loadFonts(allFonts)] : []),
-  ];
-
   await compiler.init({
-    beforeBuild,
+    beforeBuild: [
+      disableDefaultFontAssets(),
+      ...(allFonts.length > 0 ? [loadFonts(allFonts)] : []),
+    ],
     getModule: () => resolveWorkerAssetUrl(compilerWasmUrl),
   });
-
   return compiler;
 }
 
-async function getCompiler(
-  fontBuffers: Uint8Array[] = [],
-  offlineOnly = false
-): Promise<TypstCompiler> {
-  const nextSignature = computeFontSignature(fontBuffers);
+async function getCompiler(fontBuffers: Uint8Array[] = []): Promise<TypstCompiler> {
+  const hasNewFonts = mergeExtraFonts(fontBuffers);
+  const nextKey = Array.from(loadedExtraFontMap.keys()).sort().join('|');
 
-  if (compilerInstance && (nextSignature === '' || nextSignature === loadedFontSignature)) {
+  if (compilerInstance && !hasNewFonts && nextKey === loadedExtraFontKey) {
     return compilerInstance;
   }
-  if (compilerInitPromise && nextSignature === loadedFontSignature) {
+  if (compilerInitPromise && !hasNewFonts && nextKey === loadedExtraFontKey) {
     return compilerInitPromise;
   }
 
-  // Re-initialize only if new script fonts arrived that were not loaded on initial boot
+  // Re-initialize only when genuinely unseen fonts arrive (existing fonts stay accumulated)
   compilerInstance = null;
-  loadedFontSignature = nextSignature;
+  loadedExtraFontKey = nextKey;
 
   compilerInitPromise = (async () => {
-    const fallbackFont = await loadLocalFallbackFont();
-    const allFonts = fallbackFont ? [...fontBuffers, fallbackFont] : fontBuffers;
-    const isNavigatorOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    const tryRemoteDefaults = !offlineOnly && !defaultAssetsUnavailable && !isNavigatorOffline;
-
-    if (tryRemoteDefaults) {
-      try {
-        const compiler = await initCompilerWithOptions(allFonts, true);
-        compilerInstance = compiler;
-        return compiler;
-      } catch {
-        // Remote CDN font assets failed (e.g. offline, blocked CDN, or "Failed to fetch");
-        // remember for this worker lifetime and fall back to bundled local + cached fonts.
-        defaultAssetsUnavailable = true;
-      }
-    }
-
-    const compiler = await initCompilerWithOptions(allFonts, false);
+    const localFonts = await loadLocalBundledFonts();
+    const extraFonts = Array.from(loadedExtraFontMap.values());
+    const compiler = await initCompilerWithFonts([...localFonts, ...extraFonts]);
     compilerInstance = compiler;
     return compiler;
   })();
@@ -146,7 +161,7 @@ async function getCompiler(
     return await compilerInitPromise;
   } catch (err) {
     compilerInitPromise = null;
-    loadedFontSignature = '';
+    loadedExtraFontKey = '';
     throw err;
   }
 }
@@ -159,7 +174,7 @@ self.onmessage = async (event: MessageEvent<TypstWorkerCompileRequest>) => {
 
   try {
     const fontViews = (req.fontBuffers ?? []).map((buf) => new Uint8Array(buf));
-    const compiler = await getCompiler(fontViews, Boolean(req.offlineOnly));
+    const compiler = await getCompiler(fontViews);
 
     await compiler.reset();
     compiler.resetShadow();

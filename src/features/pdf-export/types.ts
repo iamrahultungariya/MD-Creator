@@ -13,6 +13,7 @@ export interface AccentColor {
 export const ACCENT_COLORS: AccentColor[] = [
   { id: 'brand', name: 'Brand Violet', hex: '#8257F5' },
   { id: 'indigo', name: 'Indigo Blue', hex: '#4f46e5' },
+  { id: 'sky', name: 'Ocean Blue', hex: '#0284c7' },
   { id: 'emerald', name: 'Emerald Green', hex: '#059669' },
   { id: 'rose', name: 'Crimson Rose', hex: '#e11d48' },
   { id: 'purple', name: 'Royal Violet', hex: '#7c3aed' },

@@ -91,3 +91,96 @@ test('convertMarkdownToTypst keeps small code blocks non-breakable and long ones
   assert.ok(shortRes.typstBody.includes('#block(breakable: false,'));
   assert.ok(longRes.typstBody.includes('#block(breakable: true,'));
 });
+
+test('convertMarkdownToTypst renders chart, calculator, datatable, and live layout directives', () => {
+  const md = `
+\`\`\`chart
+type: scatter
+title: Testing
+data:
+  Jan: 120
+  Feb: 185
+\`\`\`
+
+\`\`\`calculator
+title: Startup Revenue Calculator
+currency: ₹
+locale: en-IN
+inputs:
+  price: 499
+  customers: slider(0, 1000, 900, 10)
+  expenses: 5000
+outputs:
+  revenue: price * customers
+  profit: revenue - expenses | highlight
+\`\`\`
+
+\`\`\`datatable
+title: Metrics Table
+aggregate: sum
+| Item | Amount |
+| --- | --- |
+| A | 100 |
+| B | 250 |
+\`\`\`
+
+::::columns{cols=2} :::metric{label=“Load time” value=“0.8s” delta=“+12%”} ::: :::metric{label=“Offline support” value=“100%”} ::: ::::
+
+::::tabs :::tab{label=“Overview”} Summary content goes here. ::: :::tab{label=“Details”} Detailed notes go here. ::: ::::
+
+:::progress{label="Launch" value="80" status="Active"}
+:::
+`;
+
+  const result = convertMarkdownToTypst(md);
+
+  assert.equal(result.diagrams.length, 1);
+  assert.equal(result.diagrams[0].kind, 'chart');
+  assert.ok(result.typstBody.includes('// @asset:diagram-1'));
+
+  assert.ok(result.typstBody.includes('Startup Revenue Calculator'));
+  assert.ok(result.typstBody.includes('4,49,100') || result.typstBody.includes('449,100'));
+  assert.ok(!result.typstBody.includes('lang: "calculator"'));
+
+  assert.ok(result.typstBody.includes('Metrics Table'));
+  assert.ok(result.typstBody.includes('Total'));
+  assert.ok(result.typstBody.includes('350'));
+  assert.ok(!result.typstBody.includes('lang: "datatable"'));
+
+  assert.ok(result.typstBody.includes('#grid(columns: (1fr, 1fr)'));
+  assert.ok(result.typstBody.includes('LOAD TIME'));
+  assert.ok(result.typstBody.includes('0.8s'));
+  assert.ok(result.typstBody.includes('+12%'));
+  assert.ok(result.typstBody.includes('Overview'));
+  assert.ok(result.typstBody.includes('Summary content goes here.'));
+  assert.ok(result.typstBody.includes('Details'));
+  assert.ok(result.typstBody.includes('80%'));
+  assert.ok(!result.typstBody.includes(':::columns'));
+  assert.ok(!result.typstBody.includes(':::metric'));
+  assert.ok(!result.typstBody.includes(':::tabs'));
+});
+
+test('convertMarkdownToTypst matches semantic callout colors (purple NOTE) and rich inline syntax', () => {
+  const md = `
+> [!NOTE]
+> Purple note content.
+
+> [!TIP]
+> Emerald tip content.
+
+==Highlighted== and <kbd>Ctrl+P</kbd>
+`;
+
+  const lightRes = convertMarkdownToTypst(md, { pdfTheme: 'light' });
+  assert.ok(lightRes.typstBody.includes('#8257F5'), 'NOTE must use Brand Violet #8257F5');
+  assert.ok(lightRes.typstBody.includes('#F6F3FF'), 'NOTE light fill must match WriterMD preview');
+  assert.ok(lightRes.typstBody.includes('#059669'), 'TIP must use Emerald #059669');
+  assert.ok(!lightRes.typstBody.includes('luma(120)'), 'Callout must not render neutral grey');
+  assert.ok(lightRes.typstBody.includes('#highlight('));
+  assert.ok(lightRes.typstBody.includes('Ctrl+P'));
+  assert.equal(lightRes.warnings.length, 0);
+
+  const darkRes = convertMarkdownToTypst(md, { pdfTheme: 'dark' });
+  assert.ok(darkRes.typstBody.includes('#1D1530'), 'Dark mode NOTE must use dark violet fill');
+  assert.ok(!darkRes.typstBody.includes('luma(248)'), 'Dark mode must not emit light luma(248) fills');
+});

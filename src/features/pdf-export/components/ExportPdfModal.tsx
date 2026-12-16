@@ -106,12 +106,13 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
 
   const typstPreview = useTypstPdfPreview(isOpen, documentTitle, documentContent, pdfConfig);
 
-  // Extract Table of Contents from markdown headings (H1, H2, H3)
+  // Extract Table of Contents from markdown headings (H1, H2, H3), ignoring fenced code blocks
   const tableOfContents = useMemo<TocItem[]>(() => {
+    const strippedFences = documentContent.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, '');
     const headingRegex = /^(#{1,3})\s+(.+)$/gm;
     const items: TocItem[] = [];
     let match;
-    while ((match = headingRegex.exec(documentContent)) !== null) {
+    while ((match = headingRegex.exec(strippedFences)) !== null) {
       items.push({
         level: match[1].length,
         title: match[2].trim(),
@@ -127,15 +128,20 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
       setFontFamily('sans');
       setAccentColor('#8257F5');
       setMargins('normal');
+      setIncludeCoverPage(false);
+      setIncludeToc(false);
     } else if (p === 'technical') {
       setFontFamily('mono');
       setAccentColor('#0f172a');
       setMargins('compact');
+      setIncludeCoverPage(false);
+      setIncludeToc(true);
     } else if (p === 'academic') {
       setFontFamily('serif');
       setAccentColor('#059669');
       setMargins('wide');
       setIncludeCoverPage(true);
+      setIncludeToc(true);
     } else if (p === 'corporate') {
       setFontFamily('sans');
       setAccentColor('#0284c7');
@@ -326,7 +332,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
               type="button"
               onClick={handleDirectDownload}
               disabled={isDownloading}
-              className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-[#2A2338] disabled:opacity-50 text-neutral-800 dark:text-neutral-200 text-xs font-semibold border border-neutral-200 dark:border-neutral-800 transition-colors duration-150 hidden md:flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+              className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-[#2A2338] disabled:opacity-50 text-neutral-800 dark:text-neutral-200 text-xs font-semibold border border-neutral-200 dark:border-neutral-800 transition-colors duration-150 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
               title="Direct File Download (Ctrl+S / Cmd+S)"
             >
               {isDownloading ? (
@@ -337,7 +343,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
               ) : (
                 <>
                   <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                  <span>Download</span>
+                  <span className="hidden xs:inline">Download</span>
                 </>
               )}
             </button>

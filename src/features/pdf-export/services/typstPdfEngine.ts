@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import type { PdfConfigState } from '../types';
 import {
   convertMarkdownToTypst,
   type MarkdownToTypstWarning,
 } from './markdownToTypst';
 import { buildTypstDocument } from './typstTemplate';
-import { compileTypstToPdf, disposeTypstWorker } from './typstPocService';
-import { loadCachedFontsForDocument } from './typstFontCache';
+import {
+  cancelPendingTypstJobs,
+  compileTypstToPdf,
+  disposeTypstWorker,
+} from './typstPocService';
+import { loadCachedFontsWithIds } from './typstFontCache';
 import { resolveTypstAssets } from './typstAssetResolver';
 
 export interface CompiledPdfBundle {
@@ -73,10 +77,13 @@ export async function compileMarkdownToPdf(
     };
   }
 
-  const converted = convertMarkdownToTypst(markdown);
+  const converted = convertMarkdownToTypst(markdown, {
+    pdfTheme: config.pdfTheme,
+    accentColor: config.accentColor,
+  });
 
-  const [fontBuffers, resolvedAssets] = await Promise.all([
-    loadCachedFontsForDocument(`${documentTitle}\n${markdown}`, config.fontFamily),
+  const [loadedFonts, resolvedAssets] = await Promise.all([
+    loadCachedFontsWithIds(`${documentTitle}\n${markdown}`, config.fontFamily),
     resolveTypstAssets(
       converted.typstBody,
       converted.diagrams,
@@ -87,7 +94,8 @@ export async function compileMarkdownToPdf(
 
   const typstSource = buildTypstDocument(documentTitle, resolvedAssets.typstBody, config);
   const compiled = await compileTypstToPdf(typstSource, {
-    fontBuffers,
+    fontBuffers: loadedFonts.map((f) => f.bytes),
+    fontIds: loadedFonts.map((f) => f.id),
     shadowFiles: resolvedAssets.shadowFiles,
   });
 
@@ -147,7 +155,8 @@ export interface TypstPdfPreviewState {
   recompileNow: () => void;
 }
 
-const PREVIEW_DEBOUNCE_MS = 100;
+const CONTROL_DEBOUNCE_MS = 60;
+const TEXT_INPUT_DEBOUNCE_MS = 350;
 
 /**
  * Debounced, latest-job-wins Typst WASM compilation hook.
@@ -168,9 +177,18 @@ export function useTypstPdfPreview(
 
   const latestJobIdRef = useRef<number>(0);
   const isFirstCompileRef = useRef<boolean>(true);
+  const prevTextInputsRef = useRef<string>('');
 
   const recompileNow = useCallback(() => {
     setManualTrigger((prev) => prev + 1);
+  }, []);
+
+  // Cancel in-flight jobs if modal unmounts while a compile is pending
+  useEffect(() => {
+    return () => {
+      latestJobIdRef.current += 1;
+      cancelPendingTypstJobs();
+    };
   }, []);
 
   useEffect(() => {
@@ -180,8 +198,17 @@ export function useTypstPdfPreview(
       return;
     }
 
+    const textSignature = `${documentTitle}\n${config.coverSubtitle}\n${config.coverAuthor}\n${config.coverOrg}\n${config.watermarkText}`;
+    const isTextEdit =
+      !isFirstCompileRef.current && textSignature !== prevTextInputsRef.current;
+    prevTextInputsRef.current = textSignature;
+
     const jobId = ++latestJobIdRef.current;
-    const delay = isFirstCompileRef.current ? 40 : PREVIEW_DEBOUNCE_MS;
+    const delay = isFirstCompileRef.current
+      ? 40
+      : isTextEdit
+      ? TEXT_INPUT_DEBOUNCE_MS
+      : CONTROL_DEBOUNCE_MS;
     isFirstCompileRef.current = false;
 
     setIsCompiling(true);
@@ -191,10 +218,12 @@ export function useTypstPdfPreview(
       void compileMarkdownToPdf(documentTitle, markdown, config)
         .then((result) => {
           if (jobId !== latestJobIdRef.current) return;
-          setPdfBytes(result.pdfBytes);
-          setWarnings(result.warnings);
-          setDurationMs(result.durationMs);
-          setIsCompiling(false);
+          startTransition(() => {
+            setPdfBytes(result.pdfBytes);
+            setWarnings(result.warnings);
+            setDurationMs(result.durationMs);
+            setIsCompiling(false);
+          });
         })
         .catch((err: unknown) => {
           if (jobId !== latestJobIdRef.current) return;

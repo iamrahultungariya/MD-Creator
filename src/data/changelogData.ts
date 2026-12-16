@@ -61,54 +61,70 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
     version: '3.4.1',
     versionLabel: 'v3.4.1',
     date: 'December 2026',
-    title: 'PDF Studio Offline Font Fallback & Snappy Controls',
+    title: 'PDF Studio Live Blocks, Instant Fonts & Visual Parity',
     summary:
-      'v3.4.1 fixes the "Failed to fetch" startup error in PDF Studio by adding an automatic local font fallback when remote font assets are unreachable, and removes hidden layout re-renders and animations for instant preset, accent color, and page size switching.',
+      'v3.4.1 brings full rendering support for live charts, calculators, data tables, and layout directives (columns, metrics, tabs, details, progress) to PDF Studio, eliminates the 30-second font/preset hang with bundled offline fonts, matches WriterMD callout colors (purple Notes, emerald Tips, etc.), and makes the PDF Studio UI snappy.',
     tag: 'Latest',
     metrics: [
       { label: 'Version', value: 'v3.4.1' },
-      { label: 'Startup Fix', value: 'Offline Safe' },
-      { label: 'Updates', value: '5 Items' },
+      { label: 'Startup & Fonts', value: 'Offline Ready' },
+      { label: 'Updates', value: '7 Items' },
     ],
     items: [
       {
-        section: 'fixes',
-        type: 'fixed',
-        title: 'Fixed "Failed to fetch" Error on PDF Studio Launch',
+        section: 'new-features',
+        type: 'added',
+        title: 'Live Charts, Calculators, Data Tables & Layout Directives in PDF',
         description:
-          'PDF Studio previously required remote font downloads during startup, which caused a "Failed to fetch" error when offline or when external font servers were blocked. It now automatically falls back to a built-in local font so PDFs compile reliably in any environment.',
+          'PDF Studio now renders interactive ```chart blocks (line, area, bar, hbar, pie, donut, scatter, radar) as crisp vector SVGs, ```calculator blocks as evaluated input/output cards, ```datatable blocks with totals/averages, and :::columns, :::metric, :::tabs, :::details, and :::progress layouts instead of raw code or text.',
         badge: 'PDF Studio',
       },
       {
-        section: 'performance',
-        type: 'performance',
-        title: 'Eliminated Lag When Switching Presets, Colors & Page Sizes',
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Eliminated 30s Preset Hang & Broken Font Selection',
         description:
-          'Removed an unnecessary hidden page layout that was re-rendering the entire document on every click, making accent color, design preset, and paper size switches respond immediately.',
-        badge: 'Speed',
+          'Fixed a 404 Inter font URL, removed the blocking 17-font remote preload on preset/font switches, bundled local Sans/Serif/Mono TTF weights for instant offline compilation, and stopped destroying the Typst WASM compiler when switching between Sans-Serif, Serif, and Mono.',
+        badge: 'Fonts & Speed',
+      },
+      {
+        section: 'ui',
+        type: 'fixed',
+        title: 'Matched Callout Colors, Highlights, Keyboard Badges & Dark Mode',
+        description:
+          'Fixed > [!NOTE] callouts appearing grey in PDFs—Notes now render in Brand Violet (#8257F5), Tips in Emerald, Warnings in Amber, Important in Purple, and Caution in Rose, matching the live preview. Also fixed ==highlight==, <kbd>, <details>, image:// embeds, and dark-mode table/code contrast.',
+        badge: 'Visual Parity',
+      },
+      {
+        section: 'ui',
+        type: 'changed',
+        title: 'Distinct Design Presets & Clean State Switching',
+        description:
+          'Gave Editorial, Technical RFC, Academic, Corporate, and Minimalist presets distinct heading rules, numbering, and spacing, and ensured switching presets cleanly updates cover page, TOC, and accent swatches.',
+        badge: 'Presets',
       },
       {
         section: 'performance',
         type: 'performance',
-        title: 'Faster Live Preview Refresh',
+        title: 'Eliminated PDF Studio Popup Lag & Keystroke Stutters',
         description:
-          'Reduced the preview update delay from 450ms to 100ms so style and layout changes appear in the PDF preview almost immediately.',
-        badge: 'Preview',
+          'Cached PDF.js module loading and font transfers, stabilized page canvas keys across recompiles, debounced zoom and text input changes (watermark/cover metadata), and cancelled stale compile jobs cleanly.',
+        badge: 'Performance',
       },
       {
         section: 'ui',
         type: 'changed',
         title: 'Snappy, Zero-Animation Studio Controls',
         description:
-          'Removed backdrop blur, fade-in delays, and button transition animations across PDF Studio so opening the modal and toggling options feel crisp and instant.',
+          'Removed backdrop blur, fade-in delays, and heavy transition animations across PDF Studio so opening the modal and toggling options feel crisp and instant.',
         badge: 'UI',
       },
       {
         section: 'ux',
         type: 'changed',
-        title: 'On-Demand System Print Preparation',
+        title: 'Mobile Download Access & Clean Print Fallback',
         description:
-          'Print-dialog layout preparation now runs only when System Print is clicked instead of staying active in the background during normal editing.',
+          'Made the 1-click PDF Download button accessible on all screen sizes and excluded fenced code block comments from the sidebar Table of Contents heading counter.',
         badge: 'Workflow',
       },
     ],

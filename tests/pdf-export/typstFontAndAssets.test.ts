@@ -1,9 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectRequiredFontIds } from '../../src/features/pdf-export/services/typstFontCache.ts';
+import {
+  detectRequiredFontIds,
+  resolveRuntimeFontIds,
+} from '../../src/features/pdf-export/services/typstFontCache.ts';
 import { convertMarkdownToTypst } from '../../src/features/pdf-export/services/markdownToTypst.ts';
 import { buildTypstDocument } from '../../src/features/pdf-export/services/typstTemplate.ts';
-import type { PdfConfigState } from '../../src/features/pdf-export/types.ts';
+import { ACCENT_COLORS, type PdfConfigState } from '../../src/features/pdf-export/types.ts';
 
 const sampleConfig: PdfConfigState = {
   preset: 'editorial',
@@ -32,6 +35,17 @@ describe('detectRequiredFontIds (P4)', () => {
   it('detects JetBrains Mono when mono fontFamily is selected', () => {
     const ids = detectRequiredFontIds('Plain ASCII text', 'mono');
     assert.deepEqual(ids, ['jetbrains-mono-regular']);
+  });
+
+  it('resolves serif weights and OpenType math font when math is present', () => {
+    const ids = resolveRuntimeFontIds('Theorem: $E = mc^2$', 'serif');
+    assert.ok(ids.includes('libertinus-regular'));
+    assert.ok(ids.includes('libertinus-bold'));
+    assert.ok(ids.includes('newcm-math'));
+  });
+
+  it('includes corporate Ocean Blue (#0284c7) in ACCENT_COLORS', () => {
+    assert.ok(ACCENT_COLORS.some((c) => c.hex.toLowerCase() === '#0284c7'));
   });
 });
 
