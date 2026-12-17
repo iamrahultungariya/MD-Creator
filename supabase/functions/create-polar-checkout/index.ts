@@ -89,8 +89,25 @@ Deno.serve(async (req: Request) => {
     const polarData = await polarRes.json().catch(() => ({}));
     if (!polarRes.ok || !polarData?.url) {
       console.error('[create-polar-checkout] Polar API error:', polarRes.status, polarData);
+      const rawDetail = polarData?.detail;
+      const detailMessage = Array.isArray(rawDetail)
+        ? rawDetail
+            .map((item: { msg?: unknown; loc?: unknown }) =>
+              typeof item?.msg === 'string'
+                ? item.msg
+                : JSON.stringify(item)
+            )
+            .join('; ')
+        : typeof rawDetail === 'string'
+          ? rawDetail
+          : typeof polarData?.error_description === 'string'
+            ? polarData.error_description
+            : typeof polarData?.error === 'string'
+              ? polarData.error
+              : 'Failed to create Polar checkout session';
+
       return jsonResponse(
-        { error: polarData?.detail || 'Failed to create Polar checkout session' },
+        { error: detailMessage || 'Failed to create Polar checkout session' },
         502
       );
     }

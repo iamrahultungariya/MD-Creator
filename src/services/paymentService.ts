@@ -400,9 +400,27 @@ export async function initiatePolarCheckout(
       const errorWithContext = error as { context?: Response };
       if (errorWithContext.context && typeof errorWithContext.context.json === 'function') {
         try {
-          const errorBody = (await errorWithContext.context.json()) as { error?: string; message?: string };
-          if (errorBody?.error || errorBody?.message) {
-            detailedMessage = errorBody.error || errorBody.message || detailedMessage;
+          const errorBody = (await errorWithContext.context.json()) as {
+            error?: unknown;
+            message?: unknown;
+          };
+          const rawMessage = errorBody?.error ?? errorBody?.message;
+          if (typeof rawMessage === 'string' && rawMessage.trim()) {
+            detailedMessage = rawMessage;
+          } else if (Array.isArray(rawMessage) && rawMessage.length > 0) {
+            detailedMessage = rawMessage
+              .map((item) =>
+                typeof item === 'string'
+                  ? item
+                  : typeof (item as { msg?: unknown })?.msg === 'string'
+                    ? (item as { msg: string }).msg
+                    : JSON.stringify(item)
+              )
+              .join('; ');
+          } else if (rawMessage && typeof rawMessage === 'object') {
+            const msg = (rawMessage as { msg?: unknown; message?: unknown }).msg ??
+              (rawMessage as { message?: unknown }).message;
+            detailedMessage = typeof msg === 'string' ? msg : JSON.stringify(rawMessage);
           }
         } catch {
           // Keep the original error message if the response body is not JSON.
