@@ -66,21 +66,25 @@ describe('Lifetime Checkout Flow & Winter Sale', () => {
     assert.ok(modalCode.includes("import { X } from 'lucide-react'"), 'Only close X icon should be imported');
   });
 
-  it('persists lifetime reservation and locks modal against repeated email prompts', async () => {
+  it('validates coupon via server-side Polar endpoint and blocks already-Pro users', async () => {
     const modalCode = fs.readFileSync('src/components/checkout/CheckoutModal.tsx', 'utf-8');
     const serviceCode = fs.readFileSync('src/services/paymentService.ts', 'utf-8');
 
     assert.ok(
-      serviceCode.includes('getSavedEarlyBirdReservation'),
-      'paymentService must export function to check saved reservation'
+      serviceCode.includes('validatePolarCoupon'),
+      'paymentService must export validatePolarCoupon'
     );
     assert.ok(
-      modalCode.includes('savedReservation'),
-      'CheckoutModal must inspect existing reservations on modal open'
+      modalCode.includes('validatePolarCoupon'),
+      'CheckoutModal must validate promotional codes server-side'
     );
     assert.ok(
-      modalCode.includes('Use a different email'),
-      'CheckoutModal must allow switching email if already locked'
+      modalCode.includes('You already own WriterMD Pro'),
+      'CheckoutModal must prevent duplicate purchases for existing Pro users'
+    );
+    assert.ok(
+      modalCode.includes('Continue to secure checkout'),
+      'CheckoutModal must render primary Polar checkout CTA'
     );
   });
 });

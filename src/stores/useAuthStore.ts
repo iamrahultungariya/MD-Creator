@@ -2,6 +2,12 @@ import { create } from 'zustand';
 import { supabase, isSupabaseConfigured, syncAllDocuments, pullLatestCloudChanges } from '../lib/supabase';
 import { queryClient } from '../lib/queryClient';
 import { getDefaultAvatar } from '../components/auth/avatarPresets';
+import {
+  clearOfflineLicense,
+  getValidOfflineLicense,
+  saveOfflineLicense,
+  type SignedOfflineLicense,
+} from '../services/offlineLicenseService';
 
 export interface UserProfile {
   id: string;
@@ -30,52 +36,15 @@ export const isHolidayFreeProActive = (): boolean =>
   Boolean(PROMO_FREE_PRO_UNTIL && new Date() <= new Date(PROMO_FREE_PRO_UNTIL));
 
 /**
- * Helper to check local pro activation (e.g. promo code or early-bird reservation unlock).
- */
-export const isLocalProUnlocked = (): boolean => {
-  try {
-    const expiresAt = localStorage.getItem('md_writer_pro_expires_at');
-    if (expiresAt) {
-      const exp = Number(expiresAt);
-      if (!isNaN(exp) && exp > 0) {
-        if (Date.now() <= exp) return true;
-        // Expired
-        localStorage.removeItem('md_writer_pro_expires_at');
-        localStorage.removeItem('md_writer_pro_tier_unlocked');
-        return false;
-      }
-    }
-    return localStorage.getItem('md_writer_pro_tier_unlocked') === 'true';
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Grants or revokes local Pro capabilities.
- */
-export const setLocalProUnlocked = (unlocked: boolean): void => {
-  try {
-    if (unlocked) {
-      localStorage.setItem('md_writer_pro_tier_unlocked', 'true');
-    } else {
-      localStorage.removeItem('md_writer_pro_tier_unlocked');
-    }
-  } catch {
-    // Ignore localStorage write errors
-  }
-};
-
-/**
  * Returns true if user has Pro privileges.
- * Derived from database subscription tier, active promotion, or local promo unlock.
+ * Derived strictly from authenticated user's server-verified entitlement/tier
+ * (or an explicit env-configured promotional window).
  */
 export const isUserPro = (user?: UserProfile | null): boolean => {
-  if (isHolidayFreeProActive() || isLocalProUnlocked()) return true;
+  if (isHolidayFreeProActive()) return true;
   if (!user) return false;
   return (
     user.subscriptionTier === 'pro' ||
-    user.subscriptionTier === 'team' ||
     user.subscriptionTier === 'lifetime'
   );
 };
@@ -106,23 +75,87 @@ interface AuthState {
 
 let authSubscription: { unsubscribe: () => void } | null = null;
 
+async function fetchAuthoritativeTier(
+  userId: string
+): Promise<{ tier: 'free' | 'pro' | 'lifetime'; proExpiresAt: string | null; prof: any }> {
+  const isPromo = isHolidayFreeProActive();
+  let tier: 'free' | 'pro' | 'lifetime' = isPromo ? 'pro' : 'free';
+  let proExpiresAt: string | null = isPromo ? PROMO_FREE_PRO_UNTIL : null;
+
+  if (!isSupabaseConfigured() || !supabase) {
+    return { tier, proExpiresAt, prof: null };
+  }
+
+  try {
+    const [{ data: entitlement, error: entErr }, { data: prof, error: profErr }] =
+      await Promise.all([
+        supabase
+          .from('user_entitlements')
+          .select('plan, status, expires_at')
+          .eq('user_id', userId)
+          .eq('status', 'active')
+          .maybeSingle(),
+        supabase
+          .from('profiles')
+          .select('subscription_tier, pro_expires_at, display_name, avatar_url')
+          .eq('id', userId)
+          .maybeSingle(),
+      ]);
+
+    if (entErr && profErr) {
+      throw entErr;
+    }
+
+    const hasValidEntitlement = Boolean(
+      entitlement &&
+        entitlement.status === 'active' &&
+        (!entitlement.expires_at || new Date(entitlement.expires_at) > new Date())
+    );
+
+    if (hasValidEntitlement) {
+      tier = 'lifetime';
+      proExpiresAt = entitlement?.expires_at || null;
+      // Refresh signed offline license proof in background when online
+      supabase.functions
+        .invoke('billing-status', { method: 'POST' })
+        .then(({ data }) => {
+          const signed = data?.signedOfflineLicense as SignedOfflineLicense | null | undefined;
+          if (signed) {
+            saveOfflineLicense(signed).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    } else if (prof?.subscription_tier === 'lifetime' || prof?.subscription_tier === 'pro') {
+      tier = prof.subscription_tier;
+      proExpiresAt = prof.pro_expires_at || null;
+    } else if (!entErr && !profErr) {
+      // Authoritative online check confirmed free/revoked -> clear any stale offline cache
+      clearOfflineLicense(userId).catch(() => {});
+    }
+
+    return { tier, proExpiresAt, prof };
+  } catch {
+    // Offline / transient backend outage: fall back to cryptographically verified IndexedDB cache
+    const offlineCheck = await getValidOfflineLicense(userId);
+    if (offlineCheck.valid) {
+      tier = 'lifetime';
+      proExpiresAt = null;
+    }
+    return { tier, proExpiresAt, prof: null };
+  }
+}
+
 async function buildUserProfile(u: any): Promise<UserProfile> {
-  const isPromo = isHolidayFreeProActive() || isLocalProUnlocked();
-  let tier: 'free' | 'pro' | 'team' | 'lifetime' = isPromo ? 'pro' : 'free';
-  let proExpiresAt: string | null = isHolidayFreeProActive() ? PROMO_FREE_PRO_UNTIL : null;
+  const isPromo = isHolidayFreeProActive();
+  let tier: 'free' | 'pro' | 'lifetime' = isPromo ? 'pro' : 'free';
+  let proExpiresAt: string | null = isPromo ? PROMO_FREE_PRO_UNTIL : null;
 
   if (isSupabaseConfigured() && supabase) {
     try {
-      const { data: prof } = await supabase
-        .from('profiles')
-        .select('subscription_tier, pro_expires_at, display_name, avatar_url')
-        .eq('id', u.id)
-        .maybeSingle();
-
-      if (prof?.subscription_tier) {
-        tier = prof.subscription_tier;
-        proExpiresAt = prof.pro_expires_at || null;
-      }
+      const resolved = await fetchAuthoritativeTier(u.id);
+      tier = resolved.tier;
+      proExpiresAt = resolved.proExpiresAt;
+      const prof = resolved.prof;
 
       return {
         id: u.id,
@@ -169,15 +202,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const currentUser = get().user;
     if (!currentUser || !isSupabaseConfigured() || !supabase) return;
     try {
-      const isPromo = isHolidayFreeProActive();
-      const { data: prof } = await supabase
-        .from('profiles')
-        .select('subscription_tier, pro_expires_at')
-        .eq('id', currentUser.id)
-        .maybeSingle();
-
-      const tier = prof?.subscription_tier || (isPromo ? 'pro' : 'free');
-      const proExpiresAt = prof?.pro_expires_at || (isPromo ? PROMO_FREE_PRO_UNTIL : null);
+      const { tier, proExpiresAt } = await fetchAuthoritativeTier(currentUser.id);
 
       set({
         user: {
@@ -249,21 +274,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
 
       if (data.user) {
-        const isPromo = isHolidayFreeProActive();
-        let tier: 'free' | 'pro' | 'team' | 'lifetime' = isPromo ? 'pro' : 'free';
-        let proExpiresAt: string | null = isPromo ? PROMO_FREE_PRO_UNTIL : null;
-
-        // Fetch user profile from database
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('subscription_tier, pro_expires_at, display_name, avatar_url')
-          .eq('id', data.user.id)
-          .maybeSingle();
-
-        if (prof?.subscription_tier) {
-          tier = prof.subscription_tier;
-          proExpiresAt = prof.pro_expires_at || null;
-        }
+        const { tier, proExpiresAt, prof } = await fetchAuthoritativeTier(data.user.id);
 
         const profile: UserProfile = {
           id: data.user.id,
@@ -345,6 +356,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signOut: async () => {
+    try {
+      sessionStorage.removeItem('writermd_pending_checkout');
+    } catch {}
+    await clearOfflineLicense();
     if (isSupabaseConfigured() && supabase) {
       await supabase.auth.signOut().catch(console.warn);
     }

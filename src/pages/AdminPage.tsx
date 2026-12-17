@@ -15,6 +15,9 @@ const ActiveUserDashboard = React.lazy(() =>
 const AdminOverviewTab = React.lazy(() =>
   import('../components/admin/AdminOverviewTab').then((m) => ({ default: m.AdminOverviewTab }))
 );
+const AdminBillingTab = React.lazy(() =>
+  import('../components/admin/AdminBillingTab').then((m) => ({ default: m.AdminBillingTab }))
+);
 const AdminBlogsTab = React.lazy(() =>
   import('../components/admin/AdminBlogsTab').then((m) => ({ default: m.AdminBlogsTab }))
 );
@@ -53,7 +56,7 @@ export const AdminPage: React.FC = () => {
   // Admin Dashboard State
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = (searchParams.get('tab') as AdminTab) || 'overview';
-  const validTabs: AdminTab[] = ['overview', 'analytics', 'blogs', 'reviews', 'feedback'];
+  const validTabs: AdminTab[] = ['overview', 'analytics', 'billing', 'blogs', 'reviews', 'feedback'];
   const [activeTab, setActiveTabState] = useState<AdminTab>(
     validTabs.includes(urlTab) ? urlTab : 'overview'
   );
@@ -264,6 +267,11 @@ export const AdminPage: React.FC = () => {
           {/* Tab 1.5: User Analytics & Telemetry */}
           {activeTab === 'analytics' && (
             <ActiveUserDashboard onRefresh={loadAdminData} />
+          )}
+
+          {/* Tab 1.8: Billing & Lifetime Licenses */}
+          {activeTab === 'billing' && (
+            <AdminBillingTab onToast={showToast} />
           )}
 
           

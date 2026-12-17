@@ -8,7 +8,12 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { setLocalProUnlocked, useAuthStore } from '../stores/useAuthStore';
+import { useAuthStore } from '../stores/useAuthStore';
+import {
+  clearOfflineLicense,
+  saveOfflineLicense,
+  type SignedOfflineLicense,
+} from './offlineLicenseService';
 
 export type SubscriptionPlanId = 'lifetime';
 export type PaymentGatewayId = 'early_bird' | 'polar' | 'stripe' | 'razorpay';
@@ -143,16 +148,24 @@ export interface GatewayCheckoutResult {
   status: 'staged' | 'redirect' | 'error';
   message: string;
   url?: string;
+  code?: string;
+  checkoutId?: string;
+  reused?: boolean;
 }
 
-const VALID_PROMO_CODES = new Set([
-  'EARLYBIRD',
-  'PRO2026',
-  'VIP',
-  'FOUNDER',
-  'LOCALFIRST',
-  'MDSTUDIO',
-]);
+export interface PolarCouponValidationResult {
+  valid: boolean;
+  code?: string;
+  discountId?: string;
+  discountPercent?: number;
+  subtotalMinor?: number;
+  discountMinor?: number;
+  totalMinor?: number;
+  currency?: string;
+  remainingRedemptions?: number | null;
+  reason?: string;
+  error?: string;
+}
 
 /**
  * Stores early-bird lead reservation locally and via Supabase `reserve_early_bird_spot` RPC.
@@ -291,14 +304,13 @@ export function clearSavedEarlyBirdReservation(planId: SubscriptionPlanId = 'lif
 }
 
 /**
- * Validates and redeems an invite or promotional code.
- * Uses server-side `redeem_promo_code` RPC when signed in, falling back to local unlock for guests.
+ * Validates and redeems an invite or promotional code via server-side `redeem_promo_code` RPC.
  */
 export async function redeemPromoCode(code: string): Promise<PromoRedemptionResult> {
   const clean = code.trim().toUpperCase();
 
   if (!clean) {
-    return { success: false, message: 'Please enter an invite or promo code.' };
+    return { success: false, message: 'Please enter a promotional code.' };
   }
 
   if (isSupabaseConfigured() && supabase) {
@@ -308,7 +320,6 @@ export async function redeemPromoCode(code: string): Promise<PromoRedemptionResu
         const { data, error } = await supabase.rpc('redeem_promo_code', { p_code: clean });
         if (!error && data && typeof data === 'object') {
           if ((data as any).success) {
-            setLocalProUnlocked(true);
             await useAuthStore.getState().refreshProfile();
             return {
               success: true,
@@ -324,42 +335,114 @@ export async function redeemPromoCode(code: string): Promise<PromoRedemptionResu
         }
       }
     } catch (err) {
-      console.warn('[paymentService] Promo RPC fallback:', err);
+      console.warn('[paymentService] Promo RPC error:', err);
     }
-  }
-
-  if (VALID_PROMO_CODES.has(clean)) {
-    setLocalProUnlocked(true);
-
-    const user = useAuthStore.getState().user;
-    if (user) {
-      useAuthStore.setState({
-        user: {
-          ...user,
-          subscriptionTier: 'pro',
-        },
-      });
-    }
-
-    return {
-      success: true,
-      grantedTier: 'pro',
-      message: `Code "${clean}" applied. Pro Studio features are now active on this browser.`,
-    };
   }
 
   return {
     success: false,
-    message: 'Invalid or expired invite code. Please check for typos or reserve your early-bird spot.',
+    message: 'Invalid or expired code. Use WINTER20 during checkout for 10% off.',
   };
+}
+
+/**
+ * Validates a checkout coupon code (e.g. WINTER20) against Polar via Edge Function.
+ * Never trusts client-side math or assumes validity when offline/unavailable.
+ */
+export async function validatePolarCoupon(
+  code: string
+): Promise<PolarCouponValidationResult> {
+  const clean = code.trim().toUpperCase();
+  if (!clean) {
+    return { valid: false, reason: 'EMPTY_CODE', error: 'Please enter a coupon code.' };
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      valid: false,
+      reason: 'OFFLINE',
+      error: 'You are offline. Connect to the internet to validate your coupon.',
+    };
+  }
+
+  if (!isSupabaseConfigured() || !supabase) {
+    return {
+      valid: false,
+      reason: 'NOT_CONFIGURED',
+      error: 'Cloud billing is not configured in this environment.',
+    };
+  }
+
+  try {
+    let {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      session = refreshed.session;
+    }
+
+    if (!session?.user || !session?.access_token) {
+      return {
+        valid: false,
+        reason: 'UNAUTHENTICATED',
+        error: 'Please sign in to apply a promotional code.',
+      };
+    }
+
+    const { data, error } = await supabase.functions.invoke('validate-polar-coupon', {
+      body: { code: clean },
+    });
+
+    if (error) {
+      let detailedMessage = 'Unable to validate coupon right now. Please try again.';
+      const errorWithContext = error as { context?: Response };
+      if (errorWithContext.context && typeof errorWithContext.context.json === 'function') {
+        try {
+          const errorBody = (await errorWithContext.context.json()) as {
+            error?: string;
+            reason?: string;
+          };
+          if (errorBody?.error) detailedMessage = errorBody.error;
+          return {
+            valid: false,
+            reason: errorBody?.reason,
+            error: detailedMessage,
+          };
+        } catch {
+          // Keep fallback error
+        }
+      }
+      return { valid: false, reason: 'SERVICE_UNAVAILABLE', error: detailedMessage };
+    }
+
+    return data as PolarCouponValidationResult;
+  } catch {
+    return {
+      valid: false,
+      reason: 'NETWORK_ERROR',
+      error: 'Could not reach coupon validation service. Please try again.',
+    };
+  }
 }
 
 /**
  * Initiates a Polar.sh checkout session via the `create-polar-checkout` Supabase Edge Function.
  */
 export async function initiatePolarCheckout(
-  planId: SubscriptionPlanId = 'lifetime'
+  planId: SubscriptionPlanId = 'lifetime',
+  couponCode?: string
 ): Promise<GatewayCheckoutResult> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      success: false,
+      status: 'error',
+      code: 'OFFLINE',
+      message: 'You are offline. Your local writing continues normally; connect to the internet to complete purchase.',
+    };
+  }
+
   if (!isSupabaseConfigured() || !supabase) {
     return {
       success: false,
@@ -382,8 +465,9 @@ export async function initiatePolarCheckout(
       return {
         success: false,
         status: 'error',
+        code: 'UNAUTHENTICATED',
         message:
-          'No active session found. If you just signed up, please confirm your email first (or sign out and sign back in).',
+          'Your session expired. Please sign in again to continue to checkout.',
       };
     }
 
@@ -395,19 +479,26 @@ export async function initiatePolarCheckout(
       ? `${origin}/payment/status?status=canceled`
       : undefined;
 
+    const cleanCoupon = couponCode?.trim().toUpperCase() || undefined;
+
     const { data, error } = await supabase.functions.invoke('create-polar-checkout', {
-      body: { planId, successUrl, returnUrl },
+      body: { planId, successUrl, returnUrl, couponCode: cleanCoupon },
     });
 
     if (error) {
       let detailedMessage = error.message || 'Could not start Polar checkout. Please try again.';
+      let errorCode: string | undefined;
       const errorWithContext = error as { context?: Response };
       if (errorWithContext.context && typeof errorWithContext.context.json === 'function') {
         try {
           const errorBody = (await errorWithContext.context.json()) as {
             error?: unknown;
             message?: unknown;
+            code?: string;
           };
+          if (typeof errorBody?.code === 'string') {
+            errorCode = errorBody.code;
+          }
           const rawMessage = errorBody?.error ?? errorBody?.message;
           if (typeof rawMessage === 'string' && rawMessage.trim()) {
             detailedMessage = rawMessage;
@@ -434,6 +525,7 @@ export async function initiatePolarCheckout(
       return {
         success: false,
         status: 'error',
+        code: errorCode,
         message: detailedMessage,
       };
     }
@@ -443,6 +535,8 @@ export async function initiatePolarCheckout(
         success: true,
         status: 'redirect',
         url: data.url,
+        checkoutId: typeof data.checkoutId === 'string' ? data.checkoutId : undefined,
+        reused: Boolean(data.reused),
         message: 'Redirecting to Polar checkout...',
       };
     }
@@ -546,7 +640,7 @@ export async function verifyPolarCheckout(checkoutId: string): Promise<VerifyPol
     }
 
     return {
-      verified: Boolean(data?.verified),
+      verified: Boolean(data?.verified || data?.proActive),
       status: typeof data?.status === 'string' ? data.status : 'unknown',
       message: typeof data?.message === 'string' ? data.message : undefined,
       receipt: data?.receipt as PolarReceipt | undefined,
@@ -575,6 +669,203 @@ export async function initiateStripeCheckout(
     status: 'staged',
     message: 'Stripe card checkout is staged for launch. Reserve above to lock in your rate today.',
   };
+}
+
+export interface BillingOrderSummary {
+  polar_order_id: string;
+  currency: string;
+  subtotal_amount: number;
+  discount_amount: number;
+  tax_amount: number;
+  total_amount: number;
+  refunded_amount: number;
+  discount_code: string | null;
+  status: string;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface BillingEntitlementSummary {
+  id: string;
+  plan: string;
+  status: string;
+  source: string;
+  polar_order_id: string | null;
+  granted_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  revocation_reason: string | null;
+  last_verified_at: string | null;
+}
+
+export interface BillingStatusResult {
+  isPro: boolean;
+  entitlement: BillingEntitlementSummary | null;
+  latestOrder: BillingOrderSummary | null;
+  orders: BillingOrderSummary[];
+  signedOfflineLicense: SignedOfflineLicense | null;
+  error?: string;
+}
+
+export interface RestorePurchaseResult {
+  restored: boolean;
+  isPro: boolean;
+  orderId?: string | null;
+  message: string;
+  error?: string;
+}
+
+/**
+ * Fetches authoritative entitlement & order history from Supabase Edge Function
+ * and refreshes (or revokes) the signed offline license cache in IndexedDB.
+ */
+export async function fetchBillingStatus(userId?: string): Promise<BillingStatusResult> {
+  if (!isSupabaseConfigured() || !supabase) {
+    return {
+      isPro: false,
+      entitlement: null,
+      latestOrder: null,
+      orders: [],
+      signedOfflineLicense: null,
+      error: 'Cloud billing service is not configured.',
+    };
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('billing-status', {
+      method: 'POST',
+    });
+
+    if (error) {
+      return {
+        isPro: false,
+        entitlement: null,
+        latestOrder: null,
+        orders: [],
+        signedOfflineLicense: null,
+        error: error.message || 'Unable to fetch billing status.',
+      };
+    }
+
+    const isPro = Boolean(data?.isPro);
+    const signedOfflineLicense = (data?.signedOfflineLicense as SignedOfflineLicense | null) ?? null;
+
+    if (isPro && signedOfflineLicense) {
+      await saveOfflineLicense(signedOfflineLicense);
+    } else if (!isPro && userId) {
+      await clearOfflineLicense(userId);
+    }
+
+    return {
+      isPro,
+      entitlement: (data?.entitlement as BillingEntitlementSummary | null) ?? null,
+      latestOrder: (data?.latestOrder as BillingOrderSummary | null) ?? null,
+      orders: Array.isArray(data?.orders) ? (data.orders as BillingOrderSummary[]) : [],
+      signedOfflineLicense,
+    };
+  } catch (err) {
+    return {
+      isPro: false,
+      entitlement: null,
+      latestOrder: null,
+      orders: [],
+      signedOfflineLicense: null,
+      error: err instanceof Error ? err.message : 'Unexpected billing status error.',
+    };
+  }
+}
+
+/**
+ * Restores a legitimate Polar lifetime purchase for the authenticated user.
+ */
+export async function restorePolarPurchase(userId?: string): Promise<RestorePurchaseResult> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      restored: false,
+      isPro: false,
+      message: 'You appear to be offline. Connect to the internet to restore your purchase.',
+      error: 'offline',
+    };
+  }
+
+  if (!isSupabaseConfigured() || !supabase) {
+    return {
+      restored: false,
+      isPro: false,
+      message: 'Cloud billing service is not configured.',
+      error: 'not_configured',
+    };
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('restore-polar-purchase', {
+      method: 'POST',
+    });
+
+    if (error) {
+      return {
+        restored: false,
+        isPro: false,
+        message: error.message || 'Unable to restore purchase right now.',
+        error: error.message,
+      };
+    }
+
+    const isPro = Boolean(data?.isPro);
+    const signedOfflineLicense = (data?.signedOfflineLicense as SignedOfflineLicense | null) ?? null;
+
+    if (isPro && signedOfflineLicense) {
+      await saveOfflineLicense(signedOfflineLicense);
+    } else if (!isPro && userId) {
+      await clearOfflineLicense(userId);
+    }
+
+    return {
+      restored: Boolean(data?.restored),
+      isPro,
+      orderId: data?.orderId ?? null,
+      message:
+        typeof data?.message === 'string'
+          ? data.message
+          : isPro
+          ? 'Your WriterMD Pro Lifetime license has been restored.'
+          : 'No active WriterMD Pro Lifetime purchase was found for this account.',
+    };
+  } catch (err) {
+    return {
+      restored: false,
+      isPro: false,
+      message: err instanceof Error ? err.message : 'Unexpected error restoring purchase.',
+      error: 'unexpected',
+    };
+  }
+}
+
+/**
+ * Creates a Polar Customer Portal session URL for viewing receipts & billing details.
+ */
+export async function openPolarCustomerPortal(): Promise<{ url?: string; error?: string }> {
+  if (!isSupabaseConfigured() || !supabase) {
+    return { error: 'Cloud billing service is not configured.' };
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('create-polar-portal', {
+      method: 'POST',
+    });
+
+    if (error || !data?.url) {
+      return {
+        error: error?.message || data?.error || 'Unable to open customer billing portal.',
+      };
+    }
+
+    return { url: data.url };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'Unable to open customer billing portal.',
+    };
+  }
 }
 
 /**

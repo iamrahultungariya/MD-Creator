@@ -12,6 +12,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import { PolarReceipt, verifyPolarCheckout } from '../services/paymentService';
+import { notifyBillingEvent } from '../services/billingNotificationService';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useCheckoutModalStore } from '../stores/useCheckoutModalStore';
 
@@ -68,6 +69,7 @@ export const PaymentStatusPage: React.FC = () => {
       setReceipt(result.receipt);
       setViewState('succeeded');
       setMessage('Your WriterMD Lifetime license is now active.');
+      notifyBillingEvent('pro_activated');
       await checkAuth();
       return;
     }
@@ -81,17 +83,20 @@ export const PaymentStatusPage: React.FC = () => {
     if (result.status === 'open' || result.status === 'confirmed') {
       setViewState('pending');
       setMessage(result.message || 'Payment is still processing with Polar. Please wait a few seconds.');
+      notifyBillingEvent('payment_pending');
       return;
     }
 
     setViewState('failed');
     setMessage(result.message || 'Payment could not be confirmed.');
+    notifyBillingEvent('payment_failed');
   }, [checkoutId, queryStatus, checkAuth]);
 
   useEffect(() => {
     if (queryStatus === 'canceled' || queryStatus === 'cancelled') {
       setViewState('canceled');
       setMessage('You returned from checkout before completing payment. No charge was made.');
+      notifyBillingEvent('checkout_canceled');
       return;
     }
     void runVerification();

@@ -35,6 +35,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const tabs: { id: AdminTab; label: string; badge?: number }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'analytics', label: 'Analytics & Telemetry' },
+    { id: 'billing', label: 'Billing & Licenses' },
     { id: 'blogs', label: 'Blog Moderation', badge: stats.pendingBlogs },
     { id: 'reviews', label: 'Reviews Desk', badge: stats.pendingReviews },
     { id: 'feedback', label: 'Feedback & Bugs', badge: stats.newFeedback },

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   ArrowLeft, 
   Lock, 
@@ -27,6 +27,10 @@ export const AuthPage: React.FC = () => {
 
   const { signIn, signUp, isLoading } = useAuthStore();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawRedirect = searchParams.get('redirect') || '';
+  const postAuthTarget =
+    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/documents';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,14 +50,14 @@ export const AuthPage: React.FC = () => {
     if (mode === 'signin') {
       const res = await signIn(cleanEmail, password);
       if (res.success) {
-        navigate('/documents');
+        navigate(postAuthTarget);
       } else {
         setFormError(res.error || 'Failed to sign in.');
       }
     } else {
       const res = await signUp(cleanEmail, password, name.trim());
       if (res.success) {
-        navigate('/documents');
+        navigate(postAuthTarget);
       } else {
         setFormError(res.error || 'Failed to create account.');
       }

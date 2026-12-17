@@ -56,8 +56,10 @@ const MimoIntroModal = React.lazy(() =>
 const AppUpdateBanner = React.lazy(() =>
   import('./components/common/AppUpdateBanner').then((m) => ({ default: m.AppUpdateBanner }))
 );
-const TrialEndingBanner = React.lazy(() =>
-  import('./components/common/TrialEndingBanner').then((m) => ({ default: m.TrialEndingBanner }))
+const BillingNotificationBanner = React.lazy(() =>
+  import('./components/billing/BillingNotificationBanner').then((m) => ({
+    default: m.BillingNotificationBanner,
+  }))
 );
 
 const AppRoutes: React.FC = () => {
@@ -95,6 +97,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/terms" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><LegalPage defaultTab="terms" /></Suspense></PageTransition>} />
           <Route path="/pricing" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PricingPage /></Suspense></PageTransition>} />
           <Route path="/payment/status" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PaymentStatusPage /></Suspense></PageTransition>} />
+          <Route path="/payment/success" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PaymentStatusPage /></Suspense></PageTransition>} />
           <Route path="/blog" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><BlogPage /></Suspense></PageTransition>} />
           <Route path="/blog/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><BlogPostPage /></Suspense></PageTransition>} />
           <Route path="/about" element={<Navigate to="/" replace />} />
@@ -251,9 +254,9 @@ export const App: React.FC = () => {
           <CheckoutModal />
         </Suspense>
 
-        {/* Pro Studio 14-Day Free Trial Ending Daily Warning Banner (Days 12-14) */}
+        {/* Global In-App Billing Stage Notifications */}
         <Suspense fallback={null}>
-          <TrialEndingBanner />
+          <BillingNotificationBanner />
         </Suspense>
 
         <AppRoutes />

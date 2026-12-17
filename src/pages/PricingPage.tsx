@@ -1,7 +1,8 @@
-import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useCheckoutModalStore } from '../stores/useCheckoutModalStore';
+import { useAuthStore } from '../stores/useAuthStore';
 import {
   CLOUD_SYNC_FAIR_USE_GB,
   LIFETIME_PRICE_DISPLAY,
@@ -31,6 +32,32 @@ const COMPARISON_FEATURES: FeatureRow[] = [
 
 export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const user = useAuthStore((s) => s.user);
+
+  // PRE-01 / PRE-04: Resume checkout automatically after authentication
+  useEffect(() => {
+    const wantsCheckout =
+      searchParams.get('checkout') === 'lifetime' ||
+      (() => {
+        try {
+          return sessionStorage.getItem('writermd_pending_checkout') === 'lifetime';
+        } catch {
+          return false;
+        }
+      })();
+
+    if (wantsCheckout && user) {
+      try {
+        sessionStorage.removeItem('writermd_pending_checkout');
+      } catch {}
+      if (searchParams.has('checkout')) {
+        searchParams.delete('checkout');
+        setSearchParams(searchParams, { replace: true });
+      }
+      useCheckoutModalStore.getState().openCheckout('lifetime');
+    }
+  }, [user, searchParams, setSearchParams]);
 
   const handleStartFree = () => {
     navigate('/editor');
@@ -156,6 +183,9 @@ export const PricingPage: React.FC = () => {
                 </div>
                 <div className="text-xs font-mono text-neutral-500 mt-1.5 tabular-nums">
                   One-time payment · All v3.x releases included
+                </div>
+                <div className="mt-2.5 inline-flex items-center px-2.5 py-1 rounded-md border border-brand-200 dark:border-brand-800 bg-brand-50/70 dark:bg-brand-950/40 text-[11px] font-medium text-brand-700 dark:text-brand-300">
+                  Launch offer: 10% off for the first 20 customers with code <span className="font-mono font-bold ml-1">WINTER20</span>
                 </div>
               </div>
               <div className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold font-mono mb-3">
