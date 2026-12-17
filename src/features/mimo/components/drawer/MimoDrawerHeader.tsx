@@ -1,9 +1,9 @@
 import React from 'react';
-import { X, Trash2, ShieldCheck, FileText } from 'lucide-react';
+import { X, Trash2, ShieldCheck, FileText, SlidersHorizontal } from 'lucide-react';
 import { MimoAvatar } from '../MimoAvatar';
 import { MimoQuotaRing } from '../MimoQuotaRing';
 import { MascotState } from '../../types/mimoTypes';
-import { MimoHeaderIcicleTrim } from './MimoWinterOverlay';
+import { useMimoStore } from '../../stores/useMimoStore';
 
 export interface MimoDrawerHeaderProps {
   title: string;
@@ -19,8 +19,7 @@ export const MimoDrawerHeader: React.FC<MimoDrawerHeaderProps> = ({
   onClose,
 }) => {
   return (
-    <div className="relative z-20 px-4 py-3 mimo-frost-header flex items-center justify-between shrink-0">
-      <MimoHeaderIcicleTrim />
+    <div className="relative z-20 px-4 py-3 mimo-header-surface flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         <MimoAvatar
           size="sm"
@@ -54,6 +53,16 @@ export const MimoDrawerHeader: React.FC<MimoDrawerHeaderProps> = ({
 
       <div className="flex items-center gap-1 shrink-0">
         <MimoQuotaRing />
+
+        <button
+          type="button"
+          onClick={() => useMimoStore.getState().openSettingsModal('general')}
+          className="p-1.5 rounded-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 transition-colors duration-150 cursor-pointer"
+          title="Mimo Settings (Ctrl+Shift+G)"
+          aria-label="Mimo Settings"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+        </button>
 
         <button
           onClick={onClearMessages}

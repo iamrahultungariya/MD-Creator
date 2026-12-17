@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Minimal Bar: Brand & Quick Navigation */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Brand + Version + License */}
+          {/* Brand + Version */}
           <div className="flex items-center gap-3 select-none">
             <img
               src="/logo.png"
@@ -24,9 +24,6 @@ export const Footer: React.FC<FooterProps> = () => {
             </span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
               {APP_VERSION_LABEL}
-            </span>
-            <span className="font-mono text-[10px] px-2 py-0.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
-              MIT
             </span>
           </div>
 

@@ -270,10 +270,10 @@ export const BlogPage: React.FC = () => {
           </p>
           <div className="pt-2">
             <Link
-              to="/editor"
+              to="/documents"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors duration-150 active:translate-y-[1px]"
             >
-              <span>Launch Studio Editor</span>
+              <span>Open Documents</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

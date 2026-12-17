@@ -7,6 +7,7 @@ import fs from 'fs';
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf-8'));
 const APP_VERSION: string = pkg.version || '2.3.0';
+const BUILD_ID: string = `${APP_VERSION}-${Date.now()}`;
 
 function versionJsonPlugin(): Plugin {
   return {
@@ -15,6 +16,7 @@ function versionJsonPlugin(): Plugin {
       try {
         const versionData = {
           version: APP_VERSION,
+          buildId: BUILD_ID,
           builtAt: Date.now(),
         };
         const pubPath = path.resolve(import.meta.dirname, 'public/version.json');
@@ -42,12 +44,15 @@ export default defineConfig({
     port: 5173,
     host: true
   },
+  define: {
+    __APP_BUILD_ID__: JSON.stringify(BUILD_ID),
+  },
   plugins: [
     versionJsonPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'logo.png', 'MD Writer logo.png'],
       manifest: {
         name: 'WriterMD — Offline-First Markdown Editor',
@@ -85,6 +90,8 @@ export default defineConfig({
         enabled: false,
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,woff,ttf}'],
         globIgnores: [

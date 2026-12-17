@@ -1,6 +1,9 @@
 import { APP_VERSION } from '../config/version';
 import { useUpdateModalStore } from '../stores/useUpdateModalStore';
 
+declare const __APP_BUILD_ID__: string | undefined;
+const LOCAL_BUILD_ID = typeof __APP_BUILD_ID__ !== 'undefined' ? __APP_BUILD_ID__ : '';
+
 let swRegistration: ServiceWorkerRegistration | null = null;
 let updateSWFn: ((reloadPage?: boolean) => Promise<void>) | null = null;
 let isCheckingUpdate = false;
@@ -67,11 +70,22 @@ export const appUpdateService = {
 
       const data = await res.json();
       const serverVersion = typeof data?.version === 'string' ? data.version : null;
+      const serverBuildId = typeof data?.buildId === 'string' ? data.buildId : null;
 
-      if (serverVersion && compareSemver(serverVersion, APP_VERSION) > 0) {
-        useUpdateModalStore.getState().setPendingAppUpdate(serverVersion);
+      const isNewerSemver = Boolean(serverVersion && compareSemver(serverVersion, APP_VERSION) > 0);
+      const isNewerBuild = Boolean(
+        LOCAL_BUILD_ID &&
+          serverBuildId &&
+          serverBuildId !== LOCAL_BUILD_ID &&
+          serverVersion &&
+          compareSemver(serverVersion, APP_VERSION) >= 0
+      );
+
+      if (isNewerSemver || isNewerBuild) {
+        const displayVersion = serverVersion || APP_VERSION;
+        useUpdateModalStore.getState().setPendingAppUpdate(displayVersion);
         window.dispatchEvent(
-          new CustomEvent('md-writer-app-update-available', { detail: { version: serverVersion } })
+          new CustomEvent('md-writer-app-update-available', { detail: { version: displayVersion } })
         );
         return true;
       }

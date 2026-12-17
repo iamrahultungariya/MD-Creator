@@ -27,7 +27,7 @@ export const MimoCrossNoteInsightsCard: React.FC<MimoCrossNoteInsightsCardProps>
   }
 
   return (
-    <div className="rounded-md mimo-frost-card p-3.5 space-y-3">
+    <div className="rounded-md mimo-card-surface p-3.5 space-y-3">
       <div className="flex items-center justify-between border-b border-sky-200/50 dark:border-sky-300/15 pb-2">
         <div className="flex items-center gap-2">
           <div className="p-1 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-300">

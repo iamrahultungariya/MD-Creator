@@ -5,6 +5,7 @@ import { useOnlineStatus } from '../../../hooks/useOnlineStatus';
 import { MimoChatMessage } from './MimoChatMessage';
 import { MimoApiKeyModal } from './MimoApiKeyModal';
 import { MimoPrivacyModal } from './MimoPrivacyModal';
+import { MimoSettingsModal } from './MimoSettingsModal';
 import { MimoDrawerHeader } from './drawer/MimoDrawerHeader';
 import { MimoStarterCards } from './drawer/MimoStarterCards';
 import { MimoInputDock } from './drawer/MimoInputDock';
@@ -25,7 +26,17 @@ export interface MimoDrawerProps {
   onInsertSnippet?: (snippet: string) => void;
 }
 
-export const MimoDrawer: React.FC<MimoDrawerProps> = ({
+export const MimoDrawer: React.FC<MimoDrawerProps> = (props) => {
+  const isOpen = useMimoStore((s) => s.isOpen);
+  return (
+    <>
+      {isOpen && <MimoDrawerInner {...props} />}
+      <MimoSettingsModal />
+    </>
+  );
+};
+
+const MimoDrawerInner: React.FC<MimoDrawerProps> = ({
   docId,
   title,
   content,
@@ -38,7 +49,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
   onInsertSnippet,
 }) => {
   const isOnline = useOnlineStatus();
-  const isOpen = useMimoStore((s) => s.isOpen);
+  const isOpen = true;
   const setIsOpen = useMimoStore((s) => s.setIsOpen);
   const syncActiveDocument = useMimoStore((s) => s.syncActiveDocument);
   const messages = useMimoStore((s) => s.messages);
@@ -136,8 +147,6 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
     sendPromptIfOnline(formattedPrompt);
   };
 
-  if (!isOpen) return null;
-
   const isChatEmpty = messages.filter((m) => m.role === 'user').length === 0;
 
   return (
@@ -145,7 +154,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
       <div
         onMouseMove={touchMimoActivity}
         onClick={touchMimoActivity}
-        className="fixed inset-y-0 right-0 z-40 w-full sm:w-[460px] md:w-[490px] mimo-winter-drawer shadow-xl flex flex-col font-sans select-text overflow-hidden"
+        className="fixed inset-y-0 right-0 z-40 w-full sm:w-[460px] md:w-[490px] mimo-drawer-surface shadow-xl flex flex-col font-sans select-text overflow-hidden"
       >
 
         {/* Header */}
@@ -159,7 +168,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
         {/* Message Feed */}
         <div className="relative z-10 flex-1 overflow-y-auto p-4 space-y-3">
           {isAiExcluded && (
-            <div className="p-3 rounded-sm mimo-frost-card text-neutral-800 dark:text-neutral-200 text-xs flex items-start gap-2.5">
+            <div className="p-3 rounded-sm mimo-card-surface text-neutral-800 dark:text-neutral-200 text-xs flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
               <div>
                 <div className="font-medium text-neutral-900 dark:text-neutral-100">AI scanning excluded</div>
@@ -243,7 +252,7 @@ export const MimoDrawer: React.FC<MimoDrawerProps> = ({
         onAccept={acceptPrivacyNotice}
         onOpenByok={() => {
           setIsPrivacyModalOpen(false);
-          setIsKeyModalOpen(true);
+          useMimoStore.getState().openSettingsModal('byok');
         }}
         onDecline={() => {
           setIsPrivacyModalOpen(false);

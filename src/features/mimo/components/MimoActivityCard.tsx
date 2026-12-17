@@ -48,7 +48,7 @@ export const MimoActivityCard: React.FC<MimoActivityCardProps> = ({ activity }) 
     : '';
 
   return (
-    <div className="w-full my-2.5 rounded-md mimo-frost-card overflow-hidden text-xs font-sans">
+    <div className="w-full my-2.5 rounded-md mimo-card-surface overflow-hidden text-xs font-sans">
       {/* Activity Top Header */}
       <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-sky-200/50 dark:border-sky-300/15 bg-sky-50/50 dark:bg-slate-900/55">
         <div className="flex items-center gap-2.5 min-w-0">

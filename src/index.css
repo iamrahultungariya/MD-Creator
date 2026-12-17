@@ -2222,147 +2222,54 @@ dialog::backdrop {
 }
 
 /* ============================================================================
-   Mimo Drawer Solid Theme Utilities (Hardware-friendly, Zero Glass/Blur)
+   Mimo Drawer Clean Modern Surface Utilities (Hardware-friendly, Zero Glass/Blur)
    ============================================================================ */
-.mimo-winter-drawer {
+.mimo-drawer-surface {
   background-color: var(--surface);
   border-left: 1px solid var(--border);
   box-shadow: -8px 0 24px -8px rgba(0, 0, 0, 0.14);
 }
 
-.dark .mimo-winter-drawer,
-[data-theme='dark'] .mimo-winter-drawer {
+.dark .mimo-drawer-surface,
+[data-theme='dark'] .mimo-drawer-surface {
   background-color: var(--surface);
   border-left: 1px solid var(--border);
   box-shadow: -12px 0 28px -6px rgba(0, 0, 0, 0.55);
 }
 
-.mimo-frost-header {
+.mimo-header-surface {
   background-color: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
-.dark .mimo-frost-header,
-[data-theme='dark'] .mimo-frost-header {
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.mimo-frost-card {
+.mimo-card-surface {
   position: relative;
   background-color: var(--elevated);
   border: 1px solid var(--border);
 }
 
-.dark .mimo-frost-card,
-[data-theme='dark'] .mimo-frost-card {
+.mimo-pill-surface {
   background-color: var(--elevated);
   border: 1px solid var(--border);
 }
 
-.mimo-frost-pill {
-  background-color: var(--elevated);
-  border: 1px solid var(--border);
-}
-
-.mimo-frost-pill:hover {
+.mimo-pill-surface:hover {
   background-color: var(--subtle);
   border-color: var(--border-strong);
 }
 
-.dark .mimo-frost-pill,
-[data-theme='dark'] .mimo-frost-pill {
-  background-color: var(--elevated);
-  border: 1px solid var(--border);
-}
-
-.dark .mimo-frost-pill:hover,
-[data-theme='dark'] .mimo-frost-pill:hover {
-  background-color: var(--subtle);
-  border-color: var(--border-strong);
-}
-
-.mimo-winter-active {
+.mimo-active-pill {
   background-color: var(--spotlight-surface);
   border: 1px solid var(--color-brand-500);
 }
 
-.dark .mimo-winter-active,
-[data-theme='dark'] .mimo-winter-active {
-  background-color: var(--spotlight-surface);
-  border: 1px solid var(--color-brand-500);
-}
-
-.mimo-frost-popover {
+.mimo-popover-surface {
   background-color: var(--surface);
   border: 1px solid var(--border-strong);
   box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.2);
 }
 
-.dark .mimo-frost-popover,
-[data-theme='dark'] .mimo-frost-popover {
-  background-color: var(--surface);
-  border: 1px solid var(--border-strong);
+.dark .mimo-popover-surface,
+[data-theme='dark'] .mimo-popover-surface {
   box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
-}
-
-.mimo-drawer-snow-fall {
-  animation: mimo-drawer-fall var(--d, 14s) linear var(--delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-
-.mimo-drawer-snow-sway {
-  animation: mimo-drawer-sway var(--sd, 4.2s) ease-in-out var(--sdelay, 0s) infinite;
-  will-change: transform;
-}
-
-.mimo-drawer-snow-sway-rev {
-  animation: mimo-drawer-sway-rev var(--sd, 4.8s) ease-in-out var(--sdelay, 0s) infinite;
-  will-change: transform;
-}
-
-@keyframes mimo-drawer-fall {
-  0% {
-    transform: translate3d(0, -24px, 0);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(0, 102vh, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes mimo-drawer-sway {
-  0%,
-  100% {
-    transform: translateX(-8px) rotate(-18deg);
-  }
-  50% {
-    transform: translateX(8px) rotate(18deg);
-  }
-}
-
-@keyframes mimo-drawer-sway-rev {
-  0%,
-  100% {
-    transform: translateX(9px) rotate(22deg);
-  }
-  50% {
-    transform: translateX(-9px) rotate(-22deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mimo-drawer-snow-fall,
-  .mimo-drawer-snow-sway,
-  .mimo-drawer-snow-sway-rev {
-    animation: none !important;
-    opacity: 0.35;
-  }
 }

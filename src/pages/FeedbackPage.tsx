@@ -286,7 +286,7 @@ export const FeedbackPage: React.FC = () => {
                 <div>
                   <input
                     type="text"
-                    placeholder="Subject / Summary (e.g., 'Add syntax highlighting for Rust' or 'Table formatting bug')"
+                    placeholder="Subject / Summary (e.g., 'Add a new chart type', 'Academic template suggestion', or 'PWA sync issue')"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium"
@@ -366,24 +366,24 @@ export const FeedbackPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Optional 4. Willingness to Pay & Feature Demand */}
+              {/* Optional 4. Lifetime Plan & Roadmap Priorities */}
               <div className="space-y-3 pt-3 border-t border-neutral-200/60 dark:border-neutral-800/60 text-xs">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    4. Product Demand & Pricing (Optional)
+                    4. Lifetime Plan &amp; Feature Priorities (Optional)
                   </label>
-                  <span className="text-[10px] text-brand-600 dark:text-brand-400 font-mono font-semibold">Roadmap Input</span>
+                  <span className="text-[10px] text-brand-600 dark:text-brand-400 font-mono font-semibold">v3.4.2 Feedback</span>
                 </div>
 
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-normal">
-                  Would you pay for premium capabilities like cross-device cloud sync, team collaboration, or custom branding?
+                  How are you using WriterMD today, and which Pro or interactive feature matters most to you?
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {[
-                    { id: 'yes', label: 'Yes ($5–$10 / mo)', desc: 'For sync & teams' },
-                    { id: 'maybe', label: 'Maybe', desc: 'Depends on feature' },
-                    { id: 'free_only', label: 'Prefer Free Only', desc: 'Love open source' },
+                    { id: 'lifetime_pro', label: 'Lifetime Pro', desc: 'Using sync & PDF Studio' },
+                    { id: 'considering', label: 'Considering Pro', desc: 'Exploring Lifetime plan' },
+                    { id: 'free_only', label: 'Free Local Mode', desc: 'IndexedDB offline only' },
                   ].map((opt) => (
                     <button
                       key={opt.id}
@@ -404,7 +404,7 @@ export const FeedbackPage: React.FC = () => {
                 <div>
                   <input
                     type="text"
-                    placeholder="Which specific feature would you pay for most? (e.g., Live Team Sync, PDF Custom Themes, Advanced Outlines)"
+                    placeholder="Which feature should we improve next? (e.g., Interactive Charts, Calculators, Templates, PDF Studio, Mimo AI)"
                     value={monetizationFeature}
                     onChange={(e) => setMonetizationFeature(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
@@ -423,7 +423,7 @@ export const FeedbackPage: React.FC = () => {
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-neutral-200/60 dark:border-neutral-800/60">
                 <button
                   type="button"
-                  onClick={() => navigate('/editor')}
+                  onClick={() => navigate('/documents')}
                   className="px-4 py-2 rounded-sm text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                 >
                   Cancel
@@ -479,10 +479,10 @@ export const FeedbackPage: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => navigate('/editor')}
+                  onClick={() => navigate('/documents')}
                   className="px-5 py-2 rounded-sm bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-colors duration-150 cursor-pointer"
                 >
-                  Open Editor
+                  Open Documents
                 </button>
               </div>
             </motion.div>

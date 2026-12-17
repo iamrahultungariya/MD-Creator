@@ -115,8 +115,7 @@ export const CheckoutModal: React.FC = () => {
     navigate('/auth?redirect=/pricing?checkout=lifetime');
   };
 
-  const handleApplyCoupon = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyCouponCode = async (rawCode: string) => {
     if (isProAlready || isValidatingCoupon || isSubmitting) return;
     setErrorMessage(null);
 
@@ -125,12 +124,13 @@ export const CheckoutModal: React.FC = () => {
       return;
     }
 
-    const cleanCode = sanitizeCouponCode(promoCode);
+    const cleanCode = sanitizeCouponCode(rawCode);
     if (!cleanCode) {
       setErrorMessage('Please enter a promotional code.');
       return;
     }
 
+    setPromoCode(cleanCode);
     setIsValidatingCoupon(true);
     try {
       const res = await validatePolarCoupon(cleanCode);
@@ -148,6 +148,11 @@ export const CheckoutModal: React.FC = () => {
     } finally {
       setIsValidatingCoupon(false);
     }
+  };
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await applyCouponCode(promoCode);
   };
 
   const handleRemoveCoupon = () => {
@@ -283,39 +288,58 @@ export const CheckoutModal: React.FC = () => {
                   Remove
                 </button>
               </div>
-            ) : showPromoInput ? (
-              <form onSubmit={handleApplyCoupon} className="flex items-center gap-2">
-                <input
-                  id="checkout-promo-input"
-                  type="text"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(sanitizeCouponCode(e.target.value))}
-                  placeholder="Enter code (e.g. WINTER20)"
-                  maxLength={32}
-                  autoComplete="off"
-                  spellCheck={false}
-                  autoFocus
-                  className="flex-1 px-3 py-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-mono uppercase tracking-wider text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500"
-                />
-                <button
-                  type="submit"
-                  disabled={isValidatingCoupon || !promoCode.trim()}
-                  className="px-3.5 py-2 rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                >
-                  {isValidatingCoupon ? 'Checking...' : 'Apply'}
-                </button>
-              </form>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPromoInput(true);
-                  setErrorMessage(null);
-                }}
-                className="text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
-              >
-                Have a promotional code?
-              </button>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-brand-200 dark:border-brand-800/70 bg-brand-50/70 dark:bg-brand-950/30">
+                  <div className="text-[11px] text-brand-800 dark:text-brand-200">
+                    <span className="font-semibold">Launch Offer:</span> 10% off with{' '}
+                    <span className="font-mono font-bold">WINTER20</span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isValidatingCoupon || isSubmitting}
+                    onClick={() => applyCouponCode('WINTER20')}
+                    className="px-2.5 py-1 rounded bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    {isValidatingCoupon ? 'Applying...' : 'Apply 1-Click'}
+                  </button>
+                </div>
+
+                {showPromoInput ? (
+                  <form onSubmit={handleApplyCoupon} className="flex items-center gap-2">
+                    <input
+                      id="checkout-promo-input"
+                      type="text"
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(sanitizeCouponCode(e.target.value))}
+                      placeholder="Enter promo code"
+                      maxLength={32}
+                      autoComplete="off"
+                      spellCheck={false}
+                      autoFocus
+                      className="flex-1 px-3 py-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-mono uppercase tracking-wider text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isValidatingCoupon || !promoCode.trim()}
+                      className="px-3.5 py-2 rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                    >
+                      {isValidatingCoupon ? 'Checking...' : 'Apply'}
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPromoInput(true);
+                      setErrorMessage(null);
+                    }}
+                    className="text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
+                  >
+                    Have another promotional code?
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}

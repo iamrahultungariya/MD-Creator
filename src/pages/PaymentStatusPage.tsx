@@ -129,10 +129,10 @@ export const PaymentStatusPage: React.FC = () => {
             </span>
           </Link>
           <Link
-            to="/editor"
+            to="/documents"
             className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors"
           >
-            Back to Editor
+            Documents
           </Link>
         </div>
       </header>
@@ -254,10 +254,10 @@ export const PaymentStatusPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 print:hidden">
                 <button
                   type="button"
-                  onClick={() => navigate('/editor')}
+                  onClick={() => navigate('/documents')}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-sm font-semibold hover:opacity-90 transition-opacity"
                 >
-                  Open Editor
+                  Open Documents
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
@@ -321,10 +321,10 @@ export const PaymentStatusPage: React.FC = () => {
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <Link
-                  to="/editor"
+                  to="/documents"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 text-sm font-medium text-neutral-700 dark:text-neutral-300"
                 >
-                  Back to Editor
+                  Documents
                 </Link>
               </div>
             </div>

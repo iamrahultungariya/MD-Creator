@@ -210,6 +210,7 @@ export function resolveThinkingLevel(configured: ThinkingLevel, prompt: string, 
     return evaluateAutoThinkingLevel(prompt, docLines);
   }
   if (configured === 'MINIMAL') return 'LOW';
+  if (configured === 'XHIGH') return 'HIGH';
   return configured;
 }
 

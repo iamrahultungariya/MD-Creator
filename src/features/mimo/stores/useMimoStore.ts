@@ -8,6 +8,8 @@ import {
   MimoDiffHunk,
   MimoQuotaState,
   ActivityTelemetry,
+  MimoSettingsTab,
+  MimoContextBudgetMode,
 } from '../types/mimoTypes';
 import { applyDiffHunkToDocument } from '../services/diffService';
 import { encryptApiKey, decryptApiKey } from '../services/apiKeyVault';
@@ -25,10 +27,15 @@ interface MimoStoreState {
   activeDiffHunk: MimoDiffHunk | null;
   isKeyModalOpen: boolean;
   isPrivacyModalOpen: boolean;
+  isSettingsModalOpen: boolean;
+  settingsModalTab: MimoSettingsTab;
 
   // Settings & Toggles
   showThinking: boolean;
   webSearchEnabled: boolean;
+  autoRouteCommands: boolean;
+  allowModelFallback: boolean;
+  contextBudgetMode: MimoContextBudgetMode;
   lastMimoInteractionTime: number;
 
   // Vault & Document Pinning (@doc context)
@@ -58,12 +65,21 @@ interface MimoStoreState {
   setUserApiKey: (key: string) => void;
   setIsKeyModalOpen: (open: boolean) => void;
   setIsPrivacyModalOpen: (open: boolean) => void;
+  openSettingsModal: (tab?: MimoSettingsTab) => void;
+  closeSettingsModal: () => void;
+  setSettingsModalTab: (tab: MimoSettingsTab) => void;
+  setAutoRouteCommands: (enabled: boolean) => void;
+  setAllowModelFallback: (enabled: boolean) => void;
+  setContextBudgetMode: (mode: MimoContextBudgetMode) => void;
   acceptPrivacyNotice: () => void;
   consumeCredit: (costPercent: number, isDocGen?: boolean) => { allowed: boolean; reason?: string };
   recordRealUsage: (params: {
     tokensUsed: number;
     promptTokens?: number;
     candidateTokens?: number;
+    thinkingTokens?: number;
+    cachedTokens?: number;
+    failed?: boolean;
     modelId: string;
     latencyMs?: number;
   }) => void;
@@ -159,8 +175,13 @@ export const useMimoStore = create<MimoStoreState>()(
       activeDiffHunk: null,
       isKeyModalOpen: false,
       isPrivacyModalOpen: false,
+      isSettingsModalOpen: false,
+      settingsModalTab: 'general',
       showThinking: false, // Default false to prevent unwanted token consumption!
       webSearchEnabled: false,
+      autoRouteCommands: true,
+      allowModelFallback: false,
+      contextBudgetMode: 'smart',
       lastMimoInteractionTime: Date.now(),
       quota: INITIAL_QUOTA,
 
@@ -330,6 +351,26 @@ export const useMimoStore = create<MimoStoreState>()(
 
       setIsPrivacyModalOpen: (isPrivacyModalOpen) => set({ isPrivacyModalOpen }),
 
+      openSettingsModal: (tab = 'general') =>
+        set({
+          isSettingsModalOpen: true,
+          settingsModalTab: tab,
+        }),
+
+      closeSettingsModal: () =>
+        set({
+          isSettingsModalOpen: false,
+          isKeyModalOpen: false,
+        }),
+
+      setSettingsModalTab: (settingsModalTab) => set({ settingsModalTab }),
+
+      setAutoRouteCommands: (autoRouteCommands) => set({ autoRouteCommands }),
+
+      setAllowModelFallback: (allowModelFallback) => set({ allowModelFallback }),
+
+      setContextBudgetMode: (contextBudgetMode) => set({ contextBudgetMode }),
+
       acceptPrivacyNotice: () =>
         set((state) => ({
           isPrivacyModalOpen: false,
@@ -434,15 +475,28 @@ export const useMimoStore = create<MimoStoreState>()(
         return { allowed: true };
       },
 
-      recordRealUsage: ({ tokensUsed, promptTokens, candidateTokens, modelId, latencyMs }) => {
+      recordRealUsage: ({
+        tokensUsed,
+        promptTokens,
+        candidateTokens,
+        thinkingTokens,
+        cachedTokens,
+        failed,
+        modelId,
+        latencyMs,
+      }) => {
         const state = get();
         const today = getTodayString();
         const isNewDay = state.quota.lastResetDate !== today;
 
         const currentRequests = isNewDay ? 0 : state.quota.requestsToday || 0;
+        const currentFailed = isNewDay ? 0 : state.quota.failedRequestsToday || 0;
+        const currentLatencyTotal = isNewDay ? 0 : state.quota.totalLatencyMsToday || 0;
         const currentTokens = isNewDay ? 0 : state.quota.totalTokensToday || 0;
         const currentPrompt = isNewDay ? 0 : state.quota.promptTokensToday || 0;
         const currentCandidate = isNewDay ? 0 : state.quota.candidatesTokensToday || 0;
+        const currentThinking = isNewDay ? undefined : state.quota.thinkingTokensToday;
+        const currentCached = isNewDay ? undefined : state.quota.cachedTokensToday;
         const currentModelMap = isNewDay ? {} : state.quota.modelUsageToday || {};
 
         const prevModel = currentModelMap[modelId] || { requests: 0, tokens: 0 };
@@ -460,9 +514,19 @@ export const useMimoStore = create<MimoStoreState>()(
             ...state.quota,
             lastResetDate: today,
             requestsToday: currentRequests + 1,
+            failedRequestsToday: currentFailed + (failed ? 1 : 0),
+            totalLatencyMsToday: currentLatencyTotal + (latencyMs ?? 0),
             totalTokensToday: currentTokens + tokensUsed,
-            promptTokensToday: currentPrompt + (promptTokens || Math.round(tokensUsed * 0.7)),
-            candidatesTokensToday: currentCandidate + (candidateTokens || Math.round(tokensUsed * 0.3)),
+            promptTokensToday: currentPrompt + (promptTokens ?? Math.round(tokensUsed * 0.7)),
+            candidatesTokensToday: currentCandidate + (candidateTokens ?? Math.round(tokensUsed * 0.3)),
+            thinkingTokensToday:
+              typeof thinkingTokens === 'number'
+                ? (currentThinking ?? 0) + thinkingTokens
+                : currentThinking,
+            cachedTokensToday:
+              typeof cachedTokens === 'number'
+                ? (currentCached ?? 0) + cachedTokens
+                : currentCached,
             lastRequestLatencyMs: latencyMs,
             modelUsageToday: updatedModelMap,
           },
@@ -645,6 +709,9 @@ export const useMimoStore = create<MimoStoreState>()(
         activeDocTitle: state.activeDocTitle,
         showThinking: state.showThinking,
         webSearchEnabled: state.webSearchEnabled,
+        autoRouteCommands: state.autoRouteCommands,
+        allowModelFallback: state.allowModelFallback,
+        contextBudgetMode: state.contextBudgetMode,
         pinnedDocIdsByDoc: state.pinnedDocIdsByDoc || {},
         episodicSummariesByDoc: state.episodicSummariesByDoc || {},
         messages: state.messages.map((m) =>

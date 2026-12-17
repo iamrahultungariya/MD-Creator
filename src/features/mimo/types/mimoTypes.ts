@@ -9,9 +9,10 @@ export type MimoActivityType =
   | 'improving'
   | 'translating';
 
-export type ThinkingLevel = 'AUTO' | 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH';
+export type ThinkingLevel = 'AUTO' | 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH';
 
 export type MimoModelChoice =
+  | 'gemini-4-hydrogen'
   | 'gemini-3.8-flash'
   | 'gemini-3.5-flash'
   | 'gemini-3.5-flash-lite'
@@ -129,6 +130,10 @@ export interface MimoMessage {
   suggestedActions?: string[];
 }
 
+export type MimoSettingsTab = 'general' | 'byok' | 'style' | 'usage';
+
+export type MimoContextBudgetMode = 'selection' | 'section' | 'smart' | 'full';
+
 export interface MimoModelUsageItem {
   requests: number;
   tokens: number;
@@ -147,7 +152,11 @@ export interface MimoQuotaState {
   totalTokensToday?: number;
   promptTokensToday?: number;
   candidatesTokensToday?: number;
+  thinkingTokensToday?: number;
+  cachedTokensToday?: number;
   requestsToday?: number;
+  failedRequestsToday?: number;
+  totalLatencyMsToday?: number;
   lastRequestLatencyMs?: number;
   lastCheckedTimestamp?: number;
   liveApiStatus?: 'HEALTHY' | 'THROTTLED' | 'HIGH_DEMAND' | 'CHECKING' | 'OFFLINE' | 'UNCONFIGURED';

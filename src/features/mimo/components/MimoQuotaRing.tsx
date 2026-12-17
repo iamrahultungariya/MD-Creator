@@ -3,7 +3,7 @@ import { useMimoStore } from '../stores/useMimoStore';
 
 export const MimoQuotaRing: React.FC = () => {
   const quota = useMimoStore((s) => s.quota);
-  const setIsKeyModalOpen = useMimoStore((s) => s.setIsKeyModalOpen);
+  const openSettingsModal = useMimoStore((s) => s.openSettingsModal);
 
   const envApiKey = (
     (import.meta.env?.VITE_GEMINI_API_KEY as string) ||
@@ -23,11 +23,11 @@ export const MimoQuotaRing: React.FC = () => {
     return (
       <button
         type="button"
-        onClick={() => setIsKeyModalOpen(true)}
+        onClick={() => openSettingsModal('usage')}
         className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-medium tabular-nums transition-colors cursor-pointer ${
           isThrottled
             ? 'bg-amber-50/90 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100'
-            : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
+            : 'mimo-pill-surface text-neutral-700 dark:text-neutral-200'
         }`}
         title={`Personal Gemini API Key Active • ${requests} requests today • ${latency > 0 ? `${latency}ms latency` : 'Connected'}`}
       >
@@ -53,11 +53,11 @@ export const MimoQuotaRing: React.FC = () => {
   return (
     <button
       type="button"
-      onClick={() => setIsKeyModalOpen(true)}
+      onClick={() => openSettingsModal('usage')}
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums transition-colors cursor-pointer ${
         isCritical
           ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
-          : 'mimo-frost-pill text-slate-700 dark:text-sky-100'
+          : 'mimo-pill-surface text-neutral-700 dark:text-neutral-200'
       }`}
       title={`Daily Shared AI Capacity: ${percent}% used`}
     >

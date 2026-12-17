@@ -233,10 +233,10 @@ export const BlogPostPage: React.FC = () => {
               )}
             </button>
             <Link
-              to="/editor"
+              to="/documents"
               className="px-3.5 py-1.5 rounded-sm bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity"
             >
-              Open Studio
+              Documents
             </Link>
           </div>
         </div>
@@ -303,10 +303,10 @@ export const BlogPostPage: React.FC = () => {
           </p>
           <div className="pt-2">
             <Link
-              to="/editor"
+              to="/documents"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors"
             >
-              Open Studio Editor
+              Open Documents
             </Link>
           </div>
         </div>

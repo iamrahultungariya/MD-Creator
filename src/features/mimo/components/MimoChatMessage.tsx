@@ -154,7 +154,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
       {/* Rich Formatted Markdown Response Body */}
       {message.text && (
         <div
-          className={`p-4 rounded-md rounded-tl-xs mimo-frost-card text-slate-800 dark:text-slate-100 text-xs leading-relaxed space-y-2 contain-content ${
+          className={`p-4 rounded-md rounded-tl-xs mimo-card-surface text-neutral-800 dark:text-neutral-100 text-xs leading-relaxed space-y-2 contain-content ${
             isStreamingThis ? 'will-change-[contents]' : ''
           }`}
           style={{ contain: 'content' }}
@@ -411,9 +411,9 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                     );
                   }
                 }}
-                className="group inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full mimo-frost-pill text-sky-700 dark:text-sky-200 hover:text-sky-950 dark:hover:text-white transition-colors cursor-pointer font-medium"
+                className="group inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full mimo-pill-surface text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer font-medium"
               >
-                <span className="text-sky-500 dark:text-sky-300 group-hover:text-sky-400">✦</span>
+                <span className="text-brand-500 dark:text-brand-400">✦</span>
                 <span>{action}</span>
               </button>
             ))}

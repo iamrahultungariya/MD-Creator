@@ -58,13 +58,61 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.4.2',
+    versionLabel: 'v3.4.2',
+    date: 'December 2026',
+    title: 'Payment Integration, Lifetime Model, New Templates & Mimo Blocks',
+    summary:
+      'v3.4.2 activates live payment integration in WriterMD with a one-time Lifetime plan (replacing subscriptions), introduces 3 interactive starter templates for students and developers, adds full interactive block support to Mimo AI, and fixes PWA updates.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Version', value: 'v3.4.2' },
+      { label: 'Licensing', value: 'Lifetime Plan' },
+      { label: 'Updates', value: '4 Items' },
+    ],
+    items: [
+      {
+        section: 'new-features',
+        type: 'changed',
+        title: 'Live Payment Integration & Lifetime Model',
+        description:
+          'Previously, payment screens were present in the app but inactive, leaving all Pro features unlocked for free. Payment integration is now live—non-premium users can purchase a one-time Lifetime license (replacing the subscription model) to unlock Cloud Sync, PDF Export Studio, and Word (.docx) export.',
+        badge: 'Payments',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: '3 New Interactive Starter Templates',
+        description:
+          'Added Academic Notes & Exam Preparation, Project Documentation & Technical Report, and Developer Workspace & Sprint Journal. Each template is a functional starter document built with progress trackers, collapsible Q&As, Mermaid ER/flowcharts, data tables, charts, and calculators.',
+        badge: 'Templates',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Mimo AI Support for Interactive Blocks',
+        description:
+          'Mimo now natively understands and generates WriterMD interactive blocks including ```chart, ```calculator, ```datatable, :::columns, :::metric, :::tabs, :::progress, and <details> sections.',
+        badge: 'Mimo AI',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Instant PWA Update Detection & Activation',
+        description:
+          'Fixed service worker lifecycle and cache invalidation so new deployments are detected and applied cleanly without users getting stuck on stale reloads.',
+        badge: 'PWA',
+      },
+    ],
+  },
+  {
     version: '3.4.1',
     versionLabel: 'v3.4.1',
     date: 'December 2026',
     title: 'PDF Studio Live Blocks, Instant Fonts & Visual Parity',
     summary:
       'v3.4.1 brings full rendering support for live charts, calculators, data tables, and layout directives (columns, metrics, tabs, details, progress) to PDF Studio, eliminates the 30-second font/preset hang with bundled offline fonts, matches WriterMD callout colors (purple Notes, emerald Tips, etc.), and makes the PDF Studio UI snappy.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Version', value: 'v3.4.1' },
       { label: 'Startup & Fonts', value: 'Offline Ready' },

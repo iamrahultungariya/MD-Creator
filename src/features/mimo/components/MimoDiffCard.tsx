@@ -23,7 +23,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
   };
 
   return (
-    <div className="w-full my-3 rounded-md mimo-frost-card overflow-hidden text-xs font-sans">
+    <div className="w-full my-3 rounded-md mimo-card-surface overflow-hidden text-xs font-sans">
       {/* Premium Minimal Header */}
       <div className="px-3.5 py-2.5 bg-sky-50/55 dark:bg-slate-900/60 border-b border-sky-200/55 dark:border-sky-300/15 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">

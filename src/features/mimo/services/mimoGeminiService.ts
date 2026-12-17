@@ -1,5 +1,10 @@
-import { GoogleGenAI } from '@google/genai';
 import { ThinkingLevel, MimoModelChoice, MimoMessage, MimoIntentType, MimoProtocolStepId } from '../types/mimoTypes';
+import { HYDROGEN } from '../core/model-registry';
+
+async function createGeminiClient(apiKey: string) {
+  const { GoogleGenAI } = await import('@google/genai');
+  return new GoogleGenAI({ apiKey });
+}
 import { resolveThinkingLevel, classifyUserIntent, resolveAdaptiveDepth } from './promptRouter';
 import { PreparedContext } from './contextEngine';
 import { sanitizeTextForAi } from './privacySanitizer';
@@ -23,10 +28,12 @@ export interface MimoStreamResult {
   fullText: string;
   thoughtText: string;
   modelUsed: string;
-  resolvedLevel: 'LOW' | 'MEDIUM' | 'HIGH';
+  resolvedLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH';
   tokensUsed: number;
   promptTokens?: number;
   candidatesTokens?: number;
+  thinkingTokens?: number;
+  cachedTokens?: number;
   aborted?: boolean;
 }
 
@@ -77,7 +84,13 @@ Section body here...
 7. AST Section Surgeon (Targeted Scoped Editing):
    - When the user asks to modify, rewrite, or expand a section, pinpoint the exact Markdown heading (H1, H2, or H3) or cursor section.
    - Surgically propose diffs or replacements for ONLY that section without rewriting, repeating, or disrupting the rest of the document.
-   - Preserve all surrounding markdown structure, KaTeX math formulas, and frontmatter.`;
+   - Preserve all surrounding markdown structure, KaTeX math formulas, and frontmatter.
+8. WriterMD Interactive Blocks & Commands:
+   - When the user asks for charts, calculators, interactive tables, KPI metrics, multi-column layouts, tabs, progress bars, or collapsible Q&A, use WriterMD's native interactive block syntax:
+     * Chart: \`\`\`chart\\ntype: line|bar|area|pie|donut|scatter|radar\\ntitle: ...\\ncolor: #8257F5\\ndata:\\n  Label: 120\\n\`\`\`
+     * Calculator: \`\`\`calculator\\ntitle: ...\\ncurrency: ₹\\ninputs:\\n  x: slider(0, 100, 25, 5)\\noutputs:\\n  total: x * 2\\n\`\`\`
+     * Data Table: \`\`\`datatable\\ntitle: ...\\npageSize: 10\\naggregate: sum|avg|count\\nCol1, Col2, Val\\nA, B, 10\\n\`\`\`
+     * Layout & KPIs: \`:::metric{label="..." value="..." delta="..."}\\n:::\`, \`::::columns{cols=2}\\n...\\n::::\`, \`::::tabs\\n:::tab{label="..."}\\n...\\n:::\\n::::\`, \`:::progress{value=65 max=100 label="..."}\\n:::\`, and \`<details><summary>...</summary>...</details>\`.`;
 
 /**
  * Resolves the optimal Gemini model & display label based on evaluated complexity:
@@ -338,7 +351,7 @@ export async function validateGeminiApiKey(
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey: trimmed });
+    const ai = await createGeminiClient(trimmed);
 
     // Primary probe: 0-token, ultra-fast metadata list request (~200ms)
     // Does not trigger model generation load or 503 model-specific high demand!
@@ -388,7 +401,7 @@ export async function validateGeminiApiKey(
     // Secondary fallback probe with lightweight generateContent on gemini-3.5-flash-lite
     // in case the key has strict endpoint restrictions that block models.list
     try {
-      const ai2 = new GoogleGenAI({ apiKey: trimmed });
+      const ai2 = await createGeminiClient(trimmed);
       const probe2 = await withAbortAndTimeout(
         ai2.models.generateContent({
           model: 'gemini-3.5-flash-lite',
@@ -571,7 +584,7 @@ export async function fetchLiveGeminiHealthAndQuota(
 
   const startTime = Date.now();
   try {
-    const ai = new GoogleGenAI({ apiKey: effectiveKey });
+    const ai = await createGeminiClient(effectiveKey);
     const listRes = await withAbortAndTimeout(
       ai.models.list({ config: { pageSize: 25 } }),
       undefined,
@@ -674,7 +687,23 @@ export async function streamMimoResponse(options: {
     history,
   } = options;
 
-  const resolvedLevel = resolveThinkingLevel(thinkingLevel, prompt, context.totalDocLines);
+  const resolvedBaseLevel = resolveThinkingLevel(thinkingLevel, prompt, context.totalDocLines);
+  const resolvedLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH' =
+    selectedModel === 'gemini-4-hydrogen'
+      ? thinkingLevel === 'XHIGH'
+        ? 'XHIGH'
+        : thinkingLevel === 'HIGH'
+        ? 'HIGH'
+        : thinkingLevel === 'LOW'
+        ? 'LOW'
+        : 'MEDIUM' // WriterMD explicit default for Hydrogen
+      : resolvedBaseLevel;
+
+  const hydrogenModel = {
+    modelId: HYDROGEN.id,
+    displayLabel: HYDROGEN.name,
+    ttftTimeout: HYDROGEN.ttftTimeoutMs,
+  };
   const flash38Model = {
     modelId: 'gemini-3.8-flash',
     displayLabel: 'Gemini 3.8 Flash (Deep Reasoning)',
@@ -691,11 +720,15 @@ export async function streamMimoResponse(options: {
     ttftTimeout: 18000,
   };
 
+  const allowFallback = useMimoStore.getState().allowModelFallback;
+
   // Resilient Downward Fallback Cascade:
+  // - Gemini 4 Hydrogen never silently substitutes Flash unless user opted in to allowModelFallback.
   // - Gemini 3.5 Flash-Lite stays 100% isolated (never escalates upward, preserving quotas).
-  // - Gemini 3.5 Flash & 3.8 Flash gracefully step down to 3.5 Flash-Lite if rate-limited (429) or high demand (503).
   let modelsToTry: Array<{ modelId: string; displayLabel: string; ttftTimeout: number }>;
-  if (selectedModel === 'gemini-3.5-flash-lite') {
+  if (selectedModel === 'gemini-4-hydrogen') {
+    modelsToTry = allowFallback ? [hydrogenModel, flash38Model, flash35Model] : [hydrogenModel];
+  } else if (selectedModel === 'gemini-3.5-flash-lite') {
     modelsToTry = [liteModel];
   } else if (selectedModel === 'gemini-3.5-flash') {
     modelsToTry = [flash35Model, liteModel];
@@ -703,7 +736,7 @@ export async function streamMimoResponse(options: {
     modelsToTry = [flash38Model, liteModel];
   } else {
     // AUTO mode: Map by assessed complexity; if heavy, allow failover to liteModel
-    const autoModel = getModelForComplexity(resolvedLevel);
+    const autoModel = getModelForComplexity(resolvedBaseLevel);
     modelsToTry = autoModel.modelId === 'gemini-3.5-flash-lite' ? [liteModel] : [autoModel, liteModel];
   }
 
@@ -734,11 +767,11 @@ export async function streamMimoResponse(options: {
 
   // If no API key configured or browser is offline, run document-aware local synthesis
   if (!effectiveApiKey || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-    callbacks.onModelResolved?.('Offline Local Engine', resolvedLevel);
-    return executeDocumentAwareOfflineAssistance(prompt, context, intent, resolvedLevel, callbacks, signal);
+    callbacks.onModelResolved?.('Offline Local Engine', resolvedBaseLevel);
+    return executeDocumentAwareOfflineAssistance(prompt, context, intent, resolvedBaseLevel, callbacks, signal);
   }
 
-  const ai = new GoogleGenAI({ apiKey: effectiveApiKey });
+  const ai = await createGeminiClient(effectiveApiKey);
 
   // 2. Build token-optimized history with rolling episodic memory
   const { historyContents, episodicPromptLayer } = buildTokenOptimizedHistory(
@@ -822,7 +855,12 @@ export async function streamMimoResponse(options: {
         callbacks.onProtocolStage?.('understand', 'active');
       }
 
-      if (candidateModel.modelId === 'gemini-3.8-flash') {
+      if (candidateModel.modelId === 'gemini-4-hydrogen') {
+        thinkingConfig = {
+          includeThoughts: showThinking,
+          thinkingLevel: resolvedLevel,
+        };
+      } else if (candidateModel.modelId === 'gemini-3.8-flash') {
         const hasBudget = typeof thinkingBudget === 'number';
         const shouldIncludeThoughts = showThinking && (!hasBudget || thinkingBudget > 0);
         const apiThinkingLevel = resolvedLevel === 'HIGH' ? 'high' : resolvedLevel === 'MEDIUM' ? 'medium' : 'low';
@@ -883,6 +921,9 @@ export async function streamMimoResponse(options: {
       const config: Record<string, unknown> = {
         systemInstruction: compositeSystemInstruction,
         temperature: 0.65,
+        ...(candidateModel.modelId === 'gemini-4-hydrogen'
+          ? { maxOutputTokens: resolvedLevel === 'XHIGH' ? 32768 : 16384 }
+          : {}),
         ...(thinkingConfig ? { thinkingConfig } : {}),
       };
 
@@ -899,6 +940,8 @@ export async function streamMimoResponse(options: {
       const iterator = responseStream[Symbol.asyncIterator]();
       let promptTokensCount = inputTokensEst;
       let candidatesTokensCount = 0;
+      let thinkingTokensCount: number | undefined = undefined;
+      let cachedTokensCount: number | undefined = undefined;
       let totalTokensCount = 0;
 
       while (true) {
@@ -919,6 +962,8 @@ export async function streamMimoResponse(options: {
           const um = (chunk as any).usageMetadata;
           if (typeof um.promptTokenCount === 'number') promptTokensCount = um.promptTokenCount;
           if (typeof um.candidatesTokenCount === 'number') candidatesTokensCount = um.candidatesTokenCount;
+          if (typeof um.thoughtsTokenCount === 'number') thinkingTokensCount = um.thoughtsTokenCount;
+          if (typeof um.cachedContentTokenCount === 'number') cachedTokensCount = um.cachedContentTokenCount;
           if (typeof um.totalTokenCount === 'number') totalTokensCount = um.totalTokenCount;
         }
 
@@ -966,6 +1011,8 @@ export async function streamMimoResponse(options: {
           tokensUsed,
           promptTokens: promptTokensCount,
           candidatesTokens: candidatesTokensCount > 0 ? candidatesTokensCount : outputTokensEst,
+          thinkingTokens: thinkingTokensCount,
+          cachedTokens: cachedTokensCount,
           aborted: true,
         };
       }
@@ -986,6 +1033,8 @@ export async function streamMimoResponse(options: {
           tokensUsed,
           promptTokens: promptTokensCount,
           candidatesTokens: candidatesTokensCount > 0 ? candidatesTokensCount : outputTokensEst,
+          thinkingTokens: thinkingTokensCount,
+          cachedTokens: cachedTokensCount,
         };
       }
     } catch (err: any) {
@@ -1540,7 +1589,7 @@ export async function generateNextOperationSuggestions(
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
+    const ai = await createGeminiClient(apiKey.trim());
     const response = await ai.models.generateContent({
       model: 'gemini-3.5-flash-lite',
       contents: [

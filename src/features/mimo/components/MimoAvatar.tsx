@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { MascotState } from '../types/mimoTypes';
 import { useMimoStore } from '../stores/useMimoStore';
 
@@ -27,48 +26,32 @@ const SIZE_CLASSES = {
   hero: 'w-24 h-24 sm:w-28 sm:h-28',
 };
 
-export const MimoAvatar: React.FC<MimoAvatarProps> = ({
+export const MimoAvatar: React.FC<MimoAvatarProps> = React.memo(({
   state: propState,
   size = 'md',
   className = '',
   onClick,
 }) => {
-  const storeState = useMimoStore((s) => s.mascotState);
-  const activeState = propState || storeState;
+  const storeState = useMimoStore((s) => (propState ? undefined : s.mascotState));
+  const activeState = propState || storeState || 'happy';
 
   const assetSrc = STATE_ASSETS[activeState] || STATE_ASSETS.happy;
 
   return (
     <div
       onClick={onClick}
-      className={`relative inline-flex items-center justify-center select-none ${
+      className={`relative inline-flex items-center justify-center select-none bg-transparent ${
         onClick ? 'cursor-pointer group' : ''
       } ${className}`}
       title={`Mimo (${activeState})`}
     >
-      <motion.div
-        animate={
-          activeState === 'thinking'
-            ? { y: [0, -4, 0], scale: [1, 1.04, 1] }
-            : activeState === 'sleeping'
-            ? { y: [0, 2, 0], opacity: [0.85, 0.98, 0.85] }
-            : activeState === 'excited'
-            ? { scale: [1, 1.06, 1], y: [0, -3, 0] }
-            : activeState === 'typing'
-            ? { y: [0, -2, 0], scale: [1, 1.02, 1] }
-            : { y: [0, -2, 0] }
-        }
-        transition={{
-          duration: activeState === 'thinking' ? 1.8 : activeState === 'sleeping' ? 3.5 : 2.5,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-        className={`relative ${SIZE_CLASSES[size]} flex items-center justify-center overflow-visible`}
+      <div
+        className={`relative ${SIZE_CLASSES[size]} flex items-center justify-center overflow-visible bg-transparent`}
       >
         <img
           src={assetSrc}
           alt={`Mimo ${activeState}`}
-          className="w-full h-full object-contain filter drop-shadow-sm select-none pointer-events-none"
+          className="w-full h-full object-contain select-none pointer-events-none"
           draggable={false}
           onError={(e) => {
             const img = e.currentTarget;
@@ -78,7 +61,7 @@ export const MimoAvatar: React.FC<MimoAvatarProps> = ({
             }
           }}
         />
-      </motion.div>
+      </div>
     </div>
   );
-};
+});

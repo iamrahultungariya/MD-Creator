@@ -60,7 +60,7 @@ export const MimoThoughtBlock: React.FC<MimoThoughtBlockProps> = ({
   // ── 1. ACTIVE IN-FLIGHT THINKING STATE (Minimal, sleek, low-profile) ──
   if (!isDone && !isStopped) {
     return (
-      <div className="w-full my-2 rounded-sm mimo-frost-card overflow-hidden text-xs font-sans">
+      <div className="w-full my-2 rounded-sm mimo-card-surface overflow-hidden text-xs font-sans">
         <div className="px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 dark:bg-neutral-500 animate-pulse shrink-0" />
@@ -158,7 +158,7 @@ export const MimoThoughtBlock: React.FC<MimoThoughtBlockProps> = ({
   // ── 2. COMPLETED / SETTLED REASONING ACCORDION (Clean & Space-Efficient) ──
   return (
     <div className="w-full my-1.5 select-text font-sans">
-      <div className="rounded-sm mimo-frost-card text-slate-700 dark:text-slate-200 overflow-hidden">
+      <div className="rounded-sm mimo-card-surface text-slate-700 dark:text-slate-200 overflow-hidden">
         {/* Compact Summary Header */}
         <button
           type="button"

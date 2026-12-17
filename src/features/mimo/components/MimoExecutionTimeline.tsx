@@ -33,7 +33,7 @@ export const MimoExecutionTimeline: React.FC<MimoExecutionTimelineProps> = ({
   const activeLabel = STEP_LABELS[activeStep?.id]?.label || activeStep?.label || 'Thinking';
 
   return (
-    <div className="mb-2.5 rounded-sm mimo-frost-card text-xs overflow-hidden">
+    <div className="mb-2.5 rounded-sm mimo-card-surface text-xs overflow-hidden">
       <button
         type="button"
         onClick={() => setIsExpanded((prev) => !prev)}

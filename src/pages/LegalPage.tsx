@@ -42,10 +42,10 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
           </button>
 
           <Link
-            to="/editor"
+            to="/documents"
             className="px-3 py-1.5 rounded-sm bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold hover:opacity-90 transition-opacity"
           >
-            Open Editor
+            Documents
           </Link>
         </div>
       </header>
@@ -91,10 +91,10 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
             <>
               <section className="space-y-2">
                 <h2 className="text-base font-semibold text-neutral-950 dark:text-white">
-                  1. Local-First Storage
+                  1. Local-First Storage (IndexedDB)
                 </h2>
                 <p>
-                  WriterMD stores your documents, revisions, and embedded images locally in your browser&apos;s IndexedDB. Your notes stay on your device by default and work offline without an account.
+                  WriterMD stores your documents, revisions, and embedded images locally in your browser&apos;s IndexedDB—giving you full offline storage capacity bounded only by your browser and device storage. Your notes stay on your device by default without requiring an account.
                 </p>
               </section>
 
@@ -118,10 +118,10 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
 
               <section className="space-y-2">
                 <h2 className="text-base font-semibold text-neutral-950 dark:text-white">
-                  4. Analytics, Ads &amp; Data Deletion
+                  4. Payments, Analytics &amp; Data Deletion
                 </h2>
                 <p>
-                  WriterMD does not sell your data or run third-party ad trackers. You can export all your documents at any time (Markdown, PDF, or Word) or permanently delete your local vault and cloud account data from Settings.
+                  Lifetime Pro purchases are processed securely through our payment provider (Polar). WriterMD does not store your raw card details, sell your data, or run third-party ad trackers. You can export all your documents at any time (Markdown, PDF, or Word) or permanently delete your local vault and cloud account data from Settings.
                 </p>
               </section>
             </>
@@ -132,7 +132,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
                   1. License &amp; Acceptable Use
                 </h2>
                 <p>
-                  WriterMD is provided under the MIT License for personal, academic, and commercial writing. You retain 100% ownership and copyright of all documents, diagrams, and exports you create.
+                  WriterMD is proprietary software licensed for personal, academic, and commercial writing. You retain 100% ownership and copyright of all documents, diagrams, and exports you create.
                 </p>
               </section>
 
@@ -147,10 +147,10 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
 
               <section className="space-y-2">
                 <h2 className="text-base font-semibold text-neutral-950 dark:text-white">
-                  3. Pro Plans &amp; Published Links
+                  3. Lifetime Pro License &amp; Published Links
                 </h2>
                 <p>
-                  Optional Pro subscriptions unlock multi-device cloud sync and extended cloud storage. Publicly shared links (<code className="px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-xs font-mono">/p/...</code>) are accessible to anyone with the link until you unpublish or delete them, and must not be used to distribute unlawful or abusive content.
+                  WriterMD offers a one-time Lifetime Pro license (replacing recurring subscriptions) that unlocks multi-device cloud sync, PDF Export Studio, and Word (.docx) export across v3.x releases. Publicly shared links (<code className="px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-xs font-mono">/p/...</code>) are accessible to anyone with the link until you unpublish or delete them, and must not be used to distribute unlawful or abusive content.
                 </p>
               </section>
 

@@ -1,4 +1,4 @@
-export type TemplateCategory = 'Engineering' | 'Product' | 'Skill';
+export type TemplateCategory = 'Academic' | 'Engineering' | 'Product' | 'Productivity' | 'Skill';
 
 export interface MarkdownTemplate {
   id: string;
@@ -310,6 +310,444 @@ Agent:
 2. Applies scoped change -> runs verification check.
 3. Reports exact files changed and test output.
 \`\`\`
+`
+  },
+
+  // ── 4. ACADEMIC NOTES & EXAM PREPARATION ──────────────────────────
+  {
+    id: 'academic-notes-and-exam-preparation',
+    title: 'academic-notes-and-exam-preparation.md',
+    category: 'Academic',
+    desc: 'Structured study workspace for college lectures, semester exams, formulas, Mermaid diagrams, collapsible Q&A, and revision tracking.',
+    badge: 'Student Essential',
+    content: `# Study Notes — Unit 01: Database Management Systems (DBMS)
+
+> [!NOTE]
+> **Subject**: Database Management Systems (CS-502)  
+> **Semester**: Semester 5 • **Unit / Chapter**: Unit 01 — Relational Model & Normalization  
+> **Exam Weightage**: 18 Marks • **Last Revised**: ${new Date().toISOString().split('T')[0]}
+
+:::progress{value=65 max=100 label="Unit 01 Revision Progress"}
+:::
+
+---
+
+## 1. Learning Objectives
+- Understand the relational data model, keys (Primary, Candidate, Foreign), and integrity constraints.
+- Normalize unnormalized schemas up to **BCNF** to eliminate insertion, update, and deletion anomalies.
+- Apply relational algebra operations ($\\sigma$, $\\pi$, $\\bowtie$) to query structured tables.
+
+---
+
+## 2. Key Concepts & Definitions
+
+| Term | Definition | Exam Keyword |
+| --- | --- | --- |
+| **Super Key** | Any set of attributes that uniquely identifies a tuple in a relation. | Uniqueness |
+| **Candidate Key** | Minimal super key with no redundant attributes. | Minimal Super Key |
+| **Functional Dependency ($X \\to Y$)** | Value of $X$ uniquely determines the value of $Y$. | Determinant |
+| **BCNF** | Stronger 3NF where for every non-trivial FD $X \\to Y$, $X$ is a super key. | Super Key Determinant |
+
+---
+
+## 3. Detailed Notes with Examples
+
+### Normalization Pipeline
+1. **1NF (First Normal Form)**: Atomic values only; no repeating groups or multi-valued attributes.
+2. **2NF (Second Normal Form)**: In 1NF + no **partial dependency** (non-prime attribute depending on part of a composite key).
+3. **3NF (Third Normal Form)**: In 2NF + no **transitive dependency** ($A \\to B$ and $B \\to C$ where $B$ is non-prime).
+4. **BCNF (Boyce-Codd Normal Form)**: Every determinant is a candidate/super key.
+
+> [!TIP]
+> **Quick Exam Rule**: Every relation in BCNF is automatically in 3NF, 2NF, and 1NF—but the reverse is not always true.
+
+---
+
+## 4. Formulas & Diagrams
+
+### Relational Algebra & Cardinality Formula
+$$
+\\text{Lossless Join Condition: } (R_1 \\cap R_2) \\to R_1 \\quad \\text{or} \\quad (R_1 \\cap R_2) \\to R_2
+$$
+
+\`\`\`mermaid
+flowchart LR
+    UNF["Unnormalized Table"] -->|"Remove multi-valued attrs"| NF1["1NF"]
+    NF1 -->|"Remove partial dependency"| NF2["2NF"]
+    NF2 -->|"Remove transitive dependency"| NF3["3NF"]
+    NF3 -->|"Every determinant = Super Key"| BCNF["BCNF"]
+\`\`\`
+
+---
+
+## 5. Important Questions (2, 3 & 5 Marks)
+
+### 2-Mark Questions
+1. Define **Entity Integrity** and **Referential Integrity** constraints.
+2. Differentiate between **Super Key** and **Candidate Key** with one example.
+
+### 3-Mark Questions
+1. Explain **Insertion, Update, and Deletion anomalies** using an unnormalized Student-Course table.
+2. Write the closure of attribute set $A^+$ given $F = \\{A \\to B, B \\to C, CD \\to E\\}$.
+
+### 5-Mark Questions
+1. Decompose $R(A, B, C, D, E)$ with functional dependencies into **3NF** and verify lossless-join & dependency preservation.
+
+---
+
+## 6. Practice Questions (Collapsible Answers)
+
+<details>
+<summary>Q1. Given R(A, B, C, D) and F = {A → B, B → C, C → D}. Find the Candidate Key and highest normal form.</summary>
+
+**Answer:**
+- Attribute closure $A^+ = \\{A, B, C, D\\}$, so **$A$ is the Candidate Key**.
+- Prime attribute = $\\{A\\}$; Non-prime = $\\{B, C, D\\}$.
+- Since $B \\to C$ and $C \\to D$ are transitive dependencies on non-prime attributes, $R$ is in **2NF** (not 3NF).
+
+</details>
+
+<details>
+<summary>Q2. Why is a Foreign Key allowed to contain NULL values in SQL?</summary>
+
+**Answer:**  
+A Foreign Key can be \`NULL\` when the relationship is **optional** (e.g., an \`Employee\` row whose \`DepartmentID\` is not yet assigned). Referential integrity only requires that *non-null* foreign key values match an existing primary key in the parent table.
+
+</details>
+
+---
+
+## 7. Quick Revision Cheat Sheet
+- **1NF**: Atomic cells, unique rows.
+- **2NF**: No partial dependency on composite PK.
+- **3NF**: No transitive dependency ($\\text{Non-prime} \\to \\text{Non-prime}$).
+- **BCNF**: LHS of every non-trivial FD must be a super key.
+- **ACID**: Atomicity, Consistency, Isolation, Durability.
+
+---
+
+## 8. Chapter Completion Checklist
+- [x] Read lecture slides & textbook examples
+- [x] Memorize key definitions & normalization rules
+- [ ] Solve 5 previous-year 5-mark numerical problems
+- [ ] Complete timed 20-minute self-test
+
+---
+
+## 9. Self-Assessment & Revision Tracker
+
+\`\`\`datatable
+title: Topic Confidence Tracker
+pageSize: 10
+aggregate: avg
+Topic, Notes Done, Practice Solved, Confidence (%)
+Keys & Constraints, Yes, 6, 90
+Functional Dependencies, Yes, 4, 75
+1NF to 3NF Decomposition, Yes, 3, 65
+BCNF & Lossless Joins, In Progress, 1, 45
+\`\`\`
+`
+  },
+
+  // ── 5. PROJECT DOCUMENTATION & TECHNICAL REPORT ───────────────────
+  {
+    id: 'project-documentation-and-technical-report',
+    title: 'project-documentation-and-technical-report.md',
+    category: 'Engineering',
+    desc: 'Complete software project report for college final-year projects, hackathons, and engineering deliverables with ER diagrams and test cases.',
+    badge: 'Academic · Engineering',
+    content: `# Project Report — [Project Name]
+
+> [!IMPORTANT]
+> **Version**: v1.0 • **Date**: ${new Date().toISOString().split('T')[0]}  
+> **Team / Author**: [Your Name / Team Name] • **Domain**: Full-Stack / AI Systems  
+> **Repository**: \`github.com/username/project-name\`
+
+---
+
+## 1. Project Overview & Abstract
+Write a crisp 1–2 paragraph abstract summarizing what the system builds, who it serves, the core technical architecture, and the measurable outcome achieved.
+
+> [!NOTE]
+> **PDF Cover Page Tip**: Use **PDF Export Studio** to render this report with a clean cover page, automatic table of contents, and vector Mermaid diagrams.
+
+---
+
+## 2. Problem Statement & Proposed Solution
+- **Problem Statement**: Existing workflows suffer from slow manual processing, fragmented data storage, and lack of real-time offline reliability.
+- **Proposed Solution**: Build a local-first web application powered by IndexedDB, modular REST/Edge APIs, and automated validation pipelines.
+
+---
+
+## 3. Objectives & Scope
+### Objectives
+- Deliver sub-100ms interactive UI response times for core user workflows.
+- Ensure offline-first persistence with conflict-safe cloud synchronization.
+- Maintain >= 90% automated test coverage across critical business logic.
+
+### Scope
+- **In Scope**: User authentication, core CRUD workflows, real-time analytics dashboard, PDF/CSV export.
+- **Out of Scope**: Native iOS/Android binaries (planned for v2.0).
+
+---
+
+## 4. Functional & Non-Functional Requirements
+
+| ID | Category | Requirement | Priority |
+| --- | --- | --- | --- |
+| **FR-01** | Functional | Users can create, edit, search, and export structured records offline. | High |
+| **FR-02** | Functional | Role-based access control for standard users and administrators. | High |
+| **NFR-01** | Performance | Initial page load < 1.5s on 4G connections. | Medium |
+| **NFR-02** | Security | All API routes protected by JWT auth and input schema validation. | Critical |
+
+---
+
+## 5. Technology Stack
+
+::::columns{cols=2}
+:::metric{label="Frontend" value="React + TS" delta="Vite + Tailwind"}
+:::
+:::metric{label="Backend & DB" value="Postgres" delta="IndexedDB Local"}
+:::
+::::
+
+- **Frontend**: React 19, TypeScript, Tailwind CSS
+- **State & Storage**: Zustand, TanStack Query, IndexedDB (Dexie)
+- **Backend**: Node.js / Edge Functions, PostgreSQL (Supabase)
+- **Testing & CI**: Vitest / Node Test Runner, GitHub Actions
+
+---
+
+## 6. System Architecture
+
+\`\`\`mermaid
+flowchart TD
+    UI["Client Web App (React + IndexedDB)"] -->|"HTTPS / JSON"| API["API Gateway & Auth Layer"]
+    API -->|"Validated Queries"| Service["Core Application Service"]
+    Service -->|"Read / Write"| DB[("PostgreSQL Database")]
+    Service -->|"Async Jobs"| Worker["Background Export / Sync Worker"]
+\`\`\`
+
+---
+
+## 7. ER Diagram & Database Schema
+
+\`\`\`mermaid
+erDiagram
+    USERS ||--o{ PROJECTS : owns
+    PROJECTS ||--o{ TASKS : contains
+    USERS {
+        uuid id PK
+        string email
+        string role
+        timestamp created_at
+    }
+    PROJECTS {
+        uuid id PK
+        uuid user_id FK
+        string title
+        string status
+    }
+    TASKS {
+        uuid id PK
+        uuid project_id FK
+        string title
+        boolean completed
+    }
+\`\`\`
+
+---
+
+## 8. Module-Wise Implementation
+
+### Module A: Local Persistence & Sync Engine
+\`\`\`typescript
+export async function saveProjectRecord(id: string, payload: ProjectInput) {
+  await db.projects.put({
+    id,
+    ...payload,
+    updatedAt: Date.now(),
+    syncStatus: 'pending',
+  });
+}
+\`\`\`
+
+### Module B: Export & Reporting Pipeline
+- Compiles structured Markdown/JSON data into print-ready PDF and structured CSV outputs.
+
+---
+
+## 9. Screenshots & Output
+- \`[Insert Dashboard Screenshot Here]\`
+- \`[Insert Architecture / Result Output Screenshot Here]\`
+
+---
+
+## 10. Testing & Test Cases
+
+\`\`\`datatable
+title: System Verification & Test Suite
+pageSize: 10
+aggregate: avg
+Test ID, Module, Expected Outcome, Status, Pass Rate (%)
+TC-01, Auth Flow, Valid JWT issued on login, Passed, 100
+TC-02, Offline Save, Record persists in IndexedDB, Passed, 100
+TC-03, Export PDF, Vector diagrams render cleanly, Passed, 100
+TC-04, Edge Validation, Rejects malformed payload (400), Passed, 100
+\`\`\`
+
+---
+
+## 11. Limitations & Future Enhancements
+- **Current Limitations**: Single-user workspace editing; large media attachments are capped by browser storage quota.
+- **Future Enhancements**: Real-time multiplayer collaboration via CRDTs and native mobile companion apps.
+
+---
+
+## 12. Conclusion & References
+1. **Conclusion**: The project successfully demonstrates a reliable, fast, and maintainable architecture ready for production deployment.
+2. **References**:
+   - MDN Web Docs — *IndexedDB API & Service Workers*
+   - React & TypeScript Official Documentation
+`
+  },
+
+  // ── 6. DEVELOPER WORKSPACE & SPRINT JOURNAL ───────────────────────
+  {
+    id: 'developer-workspace-and-sprint-journal',
+    title: 'developer-workspace-and-sprint-journal.md',
+    category: 'Productivity',
+    desc: 'Daily engineering workspace for sprint objectives, bug tracking, technical debt, performance metrics, and time estimation.',
+    badge: 'Daily Workspace',
+    content: `# Sprint 04 — Developer Workspace & Journal
+
+> [!NOTE]
+> **Sprint Window**: Dec 14 – Dec 21, 2026 • **Owner**: Solo / Core Eng  
+> **Focus**: Parser stability, bundle optimization, and PWA release readiness.
+
+::::columns{cols=3}
+:::metric{label="Tasks Done" value="12" delta="+4 this week"}
+:::
+:::metric{label="Open Tasks" value="04" delta="2 high priority"}
+:::
+:::metric{label="Build Time" value="3.8s" delta="-18% faster"}
+:::
+::::
+
+---
+
+## 1. Weekly Sprint Objectives
+- [x] Eliminate markdown parser edge-case crashes on nested code blocks.
+- [x] Reduce initial JS bundle size below 220 KB gzipped.
+- [ ] Ship automated PWA update activation without stale reload loops.
+
+---
+
+## 2. Daily Development Logs
+
+### Thursday — Dec 17
+- **Completed**: Fixed \`CommandPaletteModal\` backdrop blur lag and updated starter templates.
+- **Next**: Run production build and verify \`vite-plugin-pwa\` service worker lifecycle.
+
+### Wednesday — Dec 16
+- **Completed**: Added interactive block support (\`chart\`, \`calculator\`, \`datatable\`) in PDF Studio.
+- **Notes**: Bundled local TTF fonts eliminated the 30s remote font hang.
+
+---
+
+## 3. Prioritized Task Backlog
+- [x] **[P0]** Fix parser crash on unclosed math blocks
+- [x] **[P1]** Optimize \`Cmd + K\` modal open latency
+- [ ] **[P1]** Add keyboard shortcut hints to slash menu
+- [ ] **[P2]** Refactor duplicate export helper utilities
+
+---
+
+## 4. Bug Tracker
+
+\`\`\`datatable
+title: Active & Resolved Bugs
+pageSize: 10
+aggregate: count
+ID, Summary, Severity, Status, Owner
+BUG-104, PWA stuck on old SW until version bump, High, In Progress, Core
+BUG-103, Cmd+K backdrop blur drops frames on low-end GPU, Medium, Fixed, UI
+BUG-102, Currency $50 parsed as inline KaTeX, High, Fixed, Parser
+BUG-101, Callout note block rendered grey in PDF, Low, Fixed, PDF Studio
+\`\`\`
+
+---
+
+## 5. Technical Debt Register
+| Area | Debt Description | Impact | Planned Fix |
+| --- | --- | --- | --- |
+| **Templates** | Static category icon mapping | Low | Map category metadata cleanly |
+| **SW Cache** | Manual semver-only update check | High | Add buildId + \`skipWaiting\` |
+
+---
+
+## 6. Implementation Decisions
+- **Decision**: Use \`registerType: 'autoUpdate'\` with \`skipWaiting: true\` + \`buildId\` check in \`version.json\`.
+- **Rationale**: Prevents users from getting stuck on stale cached bundles even when deploying hotfixes on the same semver.
+
+---
+
+## 7. Code Snippets & Useful Commands
+\`\`\`powershell
+# Run full typecheck + production build
+npm run build
+
+# Run targeted test suite
+npm test
+\`\`\`
+
+---
+
+## 8. Performance Tracking & Time Estimator
+
+\`\`\`chart
+type: line
+title: Weekly Build Time (seconds)
+color: #8257F5
+width: 2.5
+smooth: true
+points: true
+data:
+  Mon: 5.4
+  Tue: 4.9
+  Wed: 4.3
+  Thu: 3.8
+\`\`\`
+
+\`\`\`calculator
+title: Sprint Capacity & Effort Estimator
+currency: hrs
+inputs:
+  remaining_tasks: slider(1, 20, 4, 1)
+  avg_hours_per_task: 2.5
+  buffer_hours: 3
+outputs:
+  estimated_work: remaining_tasks * avg_hours_per_task
+  total_with_buffer: estimated_work + buffer_hours
+\`\`\`
+
+---
+
+## 9. Blockers & Dependencies
+- Waiting on final QA verification of payment webhook status on staging.
+
+---
+
+## 10. Release Checklist
+- [x] \`npm run build\` passes with zero TypeScript errors
+- [ ] All interactive blocks verified in live preview & PDF Studio
+- [ ] Changelog updated and deployed
+
+---
+
+## 11. Weekly Retrospective
+- **What went well**: Shipping local bundled fonts and live blocks in PDF Studio dramatically improved UX.
+- **What to improve**: Catch service worker caching issues earlier with an automated preview check.
 `
   }
 ];

@@ -60,7 +60,7 @@ export const PricingPage: React.FC = () => {
   }, [user, searchParams, setSearchParams]);
 
   const handleStartFree = () => {
-    navigate('/editor');
+    navigate('/documents');
   };
 
   const handleLifetimeCta = () => {
@@ -86,10 +86,10 @@ export const PricingPage: React.FC = () => {
           </div>
           <div className="flex items-center gap-3">
             <Link
-              to="/editor"
+              to="/documents"
               className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors"
             >
-              Open Editor
+              Documents
             </Link>
           </div>
         </div>
@@ -137,7 +137,7 @@ export const PricingPage: React.FC = () => {
               </div>
               <ul className="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs text-neutral-700 dark:text-neutral-300 mb-8">
                 <li className="py-2.5 first:pt-0 last:pb-0">
-                  Unlimited local storage (IndexedDB — no storage cap)
+                  Full IndexedDB storage capacity (bounded only by your browser &amp; device)
                 </li>
                 <li className="py-2.5 first:pt-0 last:pb-0">
                   All 45 slash commands &amp; interactive Live Blocks

@@ -79,7 +79,7 @@ export const MimoToolCallCard: React.FC<MimoToolCallCardProps> = ({
   const meta = getToolMeta();
 
   return (
-    <div className="w-full my-2.5 rounded-md mimo-frost-card p-3 text-xs font-sans">
+    <div className="w-full my-2.5 rounded-md mimo-card-surface p-3 text-xs font-sans">
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-sky-200/50 dark:border-sky-300/15">
         <div className="flex items-center gap-2 min-w-0">

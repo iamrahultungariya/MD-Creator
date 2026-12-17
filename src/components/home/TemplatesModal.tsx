@@ -9,10 +9,12 @@ import {
   Compass, 
   Check, 
   Zap, 
-  Loader2 
+  Loader2,
+  BookOpen,
+  Terminal
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { MARKDOWN_TEMPLATES, MarkdownTemplate } from '../../data/templates';
+import { MARKDOWN_TEMPLATES, MarkdownTemplate, TemplateCategory } from '../../data/templates';
 import { useCreateDocument } from '../../hooks/useDocuments';
 import { ModalPortal } from '../common/ModalPortal';
 
@@ -33,7 +35,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
   const navigate = useNavigate();
   const createDocumentMutation = useCreateDocument();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'All' | 'Engineering' | 'Product' | 'Skill'>('All');
+  const [selectedCategory, setSelectedCategory] = useState<'All' | TemplateCategory>('All');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(MARKDOWN_TEMPLATES[0].id);
   const [activeTemplateForAction, setActiveTemplateForAction] = useState<MarkdownTemplate | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -133,7 +135,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-            {(['All', 'Engineering', 'Product', 'Skill'] as const).map((cat) => (
+            {(['All', 'Academic', 'Engineering', 'Productivity', 'Product', 'Skill'] as const).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
@@ -157,6 +159,8 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
               const isSelected = activeTemplate?.id === template.id;
               const isEngineering = template.category === 'Engineering';
               const isSkill = template.category === 'Skill';
+              const isAcademic = template.category === 'Academic';
+              const isProductivity = template.category === 'Productivity';
 
               return (
                 <div
@@ -171,13 +175,17 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${
-                        isSkill
-                          ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
-                          : isEngineering 
-                            ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400' 
-                            : 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400'
+                        isAcademic
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
+                          : isProductivity
+                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
+                            : isSkill
+                              ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
+                              : isEngineering 
+                                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400' 
+                                : 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400'
                       }`}>
-                        {isSkill ? <Zap className="w-3.5 h-3.5" /> : isEngineering ? <Code2 className="w-3.5 h-3.5" /> : <Compass className="w-3.5 h-3.5" />}
+                        {isAcademic ? <BookOpen className="w-3.5 h-3.5" /> : isProductivity ? <Terminal className="w-3.5 h-3.5" /> : isSkill ? <Zap className="w-3.5 h-3.5" /> : isEngineering ? <Code2 className="w-3.5 h-3.5" /> : <Compass className="w-3.5 h-3.5" />}
                       </div>
                       <span className="font-semibold text-xs text-neutral-900 dark:text-white tracking-tight line-clamp-1">
                         {template.title.replace(/\.md$/i, '')}

@@ -7,13 +7,13 @@ describe('Footer Technical Metadata', () => {
     const code = fs.readFileSync('src/components/home/Footer.tsx', 'utf-8');
     const versionFile = fs.readFileSync('src/config/version.ts', 'utf-8');
     assert.ok(
-      code.includes('APP_VERSION_LABEL') && versionFile.includes('v3.2.0 (Beta)'),
+      code.includes('APP_VERSION_LABEL') && versionFile.includes('v3.4.2'),
       'Shows current release version'
     );
     assert.ok(!code.includes('github.com'), 'GitHub link removed');
     assert.ok(!code.includes('Benchmarks'), 'Benchmarks link removed');
     assert.ok(!code.includes('Preferences'), 'Preferences link removed');
-    assert.ok(code.includes('MIT'), 'Shows license');
+    assert.ok(!code.includes('MIT'), 'MIT badge removed');
     assert.ok(code.includes('writermd.vercel.app') || code.includes('WriterMD'), 'Brand identity');
   });
 });

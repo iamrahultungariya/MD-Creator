@@ -22,6 +22,12 @@ const DOC_QUERY_PROMPT = `${COMMON_CORE_IDENTITY}
 Accurately reference the active document's sections, arguments, and content.
 If asked to quiz or test from the document, output interactive selectable questions using \`\`\`json:mimo-clarification with title and questions array.`;
 
+const INTERACTIVE_BLOCKS_GUIDE = `WriterMD Interactive Blocks supported when requested:
+- \`\`\`chart (type: line|bar|area|pie|donut|scatter|radar, title, data: key: value)
+- \`\`\`calculator (title, currency, inputs with slider(min, max, def, step), outputs with formulas)
+- \`\`\`datatable (title, pageSize, aggregate: sum|avg|count, CSV header + rows)
+- :::metric{label="..." value="..." delta="..."}:::, ::::columns{cols=2}...::::, ::::tabs :::tab{label="..."}...::::, :::progress{value=65 max=100 label="..."}:::, <details><summary>...</summary>...</details>.`;
+
 const DOC_TRANSFORM_PROMPT = `${COMMON_CORE_IDENTITY}
 Surgically propose precise non-destructive modifications for the active section or selected text.
 Output a clean diff block:
@@ -34,10 +40,12 @@ Or for replacing a section:
 ### Section Heading
 Updated content...
 \`\`\`
+${INTERACTIVE_BLOCKS_GUIDE}
 Preserve all surrounding markdown structure, KaTeX math formulas, and frontmatter.`;
 
 const CREATIVE_EXPANSION_PROMPT = `${COMMON_CORE_IDENTITY}
-Continue drafting or expanding content naturally matching the document's established voice and structure.`;
+Continue drafting or expanding content naturally matching the document's established voice and structure.
+${INTERACTIVE_BLOCKS_GUIDE}`;
 
 const CHAT_BANTER_PROMPT = `${COMMON_CORE_IDENTITY}
 Respond warmly, casually, and concisely in 1-2 punchy sentences.`;

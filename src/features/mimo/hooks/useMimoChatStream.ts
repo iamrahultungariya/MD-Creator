@@ -62,6 +62,7 @@ import {
   computeLineDiff,
 } from '../services/diffService';
 import { streamMimoResponse, generateNextOperationSuggestions } from '../services/mimoGeminiService';
+import { routeSlashCommandTask } from '../core/model-registry';
 import { telemetryService } from '../../../services/telemetryService';
 import { fetchPinnedDocReferences, formatPinnedDocsPromptLayer } from '../services/docPinningService';
 import { extractEpisodicBulletsLocally, shouldCompressEpisodicTurns } from '../services/episodicMemoryEngine';
@@ -410,12 +411,18 @@ export function useMimoChatStream({
       // Mascot remains in 'thinking' until first text token is received
       setMascotState('thinking');
 
+      const autoRoute = useMimoStore.getState().autoRouteCommands;
+      const slashCmdToken = raw.trim().startsWith('/') ? raw.trim().split(/\s+/)[0] : '';
+      const routed = autoRoute && slashCmdToken ? routeSlashCommandTask(slashCmdToken) : null;
+      const effectiveModel = routed?.model ?? selectedModel;
+      const effectiveThinking = routed?.thinking ?? thinkingLevel;
+
       const result = await streamMimoResponse({
         apiKey: userApiKey,
         prompt: promptToSend,
         context,
-        thinkingLevel: thinkingLevel,
-        selectedModel: selectedModel,
+        thinkingLevel: effectiveThinking,
+        selectedModel: effectiveModel,
         showThinking: showThinking,
         pinnedDocsLayer,
         episodicBullets: effectiveEpisodic,
@@ -544,7 +551,9 @@ export function useMimoChatStream({
         tokensUsed: result.tokensUsed,
         promptTokens: result.promptTokens,
         candidateTokens: result.candidatesTokens,
-        modelId: selectedModel,
+        thinkingTokens: result.thinkingTokens,
+        cachedTokens: result.cachedTokens,
+        modelId: effectiveModel,
         latencyMs,
       });
 

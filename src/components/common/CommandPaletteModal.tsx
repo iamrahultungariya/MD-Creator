@@ -641,29 +641,26 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const clickAnimationVariants: Variants = {
     initial: {
       opacity: 0,
-      scale: 0.15,
-      borderRadius: 48,
-      filter: 'blur(10px)',
+      scale: 0.92,
+      borderRadius: 24,
     },
     animate: {
       opacity: 1,
       scale: 1,
       borderRadius: 16,
-      filter: 'blur(0px)',
       transition: {
         type: 'spring',
-        damping: 24,
-        stiffness: 340,
-        mass: 0.75,
+        damping: 26,
+        stiffness: 420,
+        mass: 0.65,
       },
     },
     exit: {
       opacity: 0,
-      scale: 0.15,
-      borderRadius: 48,
-      filter: 'blur(8px)',
+      scale: 0.94,
+      borderRadius: 24,
       transition: {
-        duration: 0.2,
+        duration: 0.14,
         ease: [0.32, 0, 0.67, 0],
       },
     },
@@ -673,29 +670,26 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const keyboardAnimationVariants: Variants = {
     initial: {
       opacity: 0,
-      y: -44,
-      scale: 0.96,
-      filter: 'blur(4px)',
+      y: -24,
+      scale: 0.97,
     },
     animate: {
       opacity: 1,
       y: 0,
       scale: 1,
-      filter: 'blur(0px)',
       transition: {
         type: 'spring',
-        damping: 28,
-        stiffness: 380,
-        mass: 0.7,
+        damping: 30,
+        stiffness: 440,
+        mass: 0.65,
       },
     },
     exit: {
       opacity: 0,
-      y: -36,
-      scale: 0.97,
-      filter: 'blur(4px)',
+      y: -18,
+      scale: 0.98,
       transition: {
-        duration: 0.18,
+        duration: 0.14,
         ease: [0.32, 0, 0.67, 0],
       },
     },
@@ -712,14 +706,14 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               className="fixed inset-0 z-50 flex items-start justify-center pt-14 sm:pt-24 px-3 sm:px-4 select-none font-sans"
               role="presentation"
             >
-              {/* Backdrop Blur Layer with smooth fade */}
+              {/* Lightweight Backdrop (no heavy GPU blur for instant Cmd+K) */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.14 }}
                 onClick={onClose}
-                className="fixed inset-0 bg-black/45 dark:bg-black/65 backdrop-blur-xs cursor-pointer"
+                className="fixed inset-0 bg-black/55 dark:bg-black/75 cursor-pointer"
               />
 
               {/* Command Palette Card (Dynamic Animated Container) */}

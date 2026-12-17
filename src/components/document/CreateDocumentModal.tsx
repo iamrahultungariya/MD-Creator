@@ -11,7 +11,8 @@ import {
   Cpu, 
   Layers,
   ChevronDown,
-  CloudOff
+  CloudOff,
+  Terminal
 } from 'lucide-react';
 import { saveDocument } from '../../db';
 import { useAllDocumentTags } from '../../hooks/useDocuments';
@@ -32,7 +33,9 @@ interface StarterBlueprint {
 }
 
 const BLUEPRINT_ICONS: Record<string, React.ElementType> = {
+  Academic: BookOpen,
   Engineering: Cpu,
+  Productivity: Terminal,
   Product: Layers,
   Skill: BookOpen,
 };
@@ -74,20 +77,31 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
   onClose,
   defaultFolderTag,
 }) => {
+  if (!isOpen) return null;
+  return <CreateDocumentModalInner onClose={onClose} defaultFolderTag={defaultFolderTag} />;
+});
+
+const CreateDocumentModalInner: React.FC<{
+  onClose: () => void;
+  defaultFolderTag?: string;
+}> = ({ onClose, defaultFolderTag }) => {
   const navigate = useNavigate();
   const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const customTagInputRef = useRef<HTMLInputElement>(null);
 
-  // Fetch all existing workspace tags to suggest in the modal (only active when modal is mounted)
+  // Fetch existing workspace tags only while modal is open
   const { data: dbTags = [] } = useAllDocumentTags();
 
-  const [title, setTitle] = useState('');
+  const initialTag = defaultFolderTag && defaultFolderTag !== 'All' ? defaultFolderTag : 'Drafts';
+  const [title, setTitle] = useState(() => `Note ${new Date().toISOString().slice(0, 10)}`);
   const [selectedTemplateId, setSelectedTemplateId] = useState('blank');
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [customTags, setCustomTags] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>(() => [initialTag]);
+  const [customTags, setCustomTags] = useState<string[]>(() =>
+    defaultFolderTag && !PRESET_TAGS.includes(defaultFolderTag) ? [defaultFolderTag] : []
+  );
   const [customTagInput, setCustomTagInput] = useState('');
-  const [isTagsExpanded, setIsTagsExpanded] = useState(false);
+  const [isTagsExpanded, setIsTagsExpanded] = useState(() => Boolean(defaultFolderTag && defaultFolderTag !== 'All'));
   const [isLocalOnly, setIsLocalOnly] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -97,39 +111,24 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
     return Array.from(new Set([...PRESET_TAGS, ...workspaceTags, ...customTags, ...selectedTags]));
   }, [dbTags, customTags, selectedTags]);
 
-  // Initialize defaults on open & prefetch editor chunk
+  // Prefetch editor chunk & focus title on mount
   useEffect(() => {
-    if (isOpen) {
-      import('../../pages/EditorPage').catch(() => {});
-      const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10);
-      setTitle(`Note ${dateStr}`);
-      setSelectedTemplateId('blank');
-      // Set initial tags
-      const initialTag = defaultFolderTag && defaultFolderTag !== 'All' ? defaultFolderTag : 'Drafts';
-      setSelectedTags([initialTag]);
-      setCustomTags(defaultFolderTag && !PRESET_TAGS.includes(defaultFolderTag) ? [defaultFolderTag] : []);
-      setCustomTagInput('');
-      setIsLocalOnly(false);
-      setIsTagsExpanded(Boolean(defaultFolderTag && defaultFolderTag !== 'All'));
-      setTimeout(() => inputRef.current?.select(), 60);
-    }
-  }, [isOpen, defaultFolderTag]);
+    import('../../pages/EditorPage').catch(() => {});
+    const raf = requestAnimationFrame(() => inputRef.current?.select());
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // Lock body scroll while modal is active to prevent page displacement
   useEffect(() => {
-    if (!isOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = originalOverflow;
     };
-  }, [isOpen]);
+  }, []);
 
   // Keyboard navigation & accessibility focus trap
   useEffect(() => {
-    if (!isOpen) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -158,9 +157,7 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
@@ -259,7 +256,7 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-sm select-none font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/55 select-none font-sans"
       onClick={onClose}
     >
       <div
@@ -267,7 +264,7 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="w-full max-w-lg bg-white dark:bg-neutral-900 rounded-md border border-neutral-200/90 dark:border-neutral-800 shadow-2xl flex flex-col max-h-[85vh] text-neutral-900 dark:text-neutral-100 overflow-hidden font-sans animate-in zoom-in-95 duration-150"
+        className="w-full max-w-lg bg-white dark:bg-neutral-900 rounded-md border border-neutral-200 dark:border-neutral-800 shadow-lg flex flex-col max-h-[85vh] text-neutral-900 dark:text-neutral-100 overflow-hidden font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header: Title & Close */}
@@ -504,6 +501,6 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = React.mem
     </div>,
     document.body
   );
-});
+};
 
 CreateDocumentModal.displayName = 'CreateDocumentModal';

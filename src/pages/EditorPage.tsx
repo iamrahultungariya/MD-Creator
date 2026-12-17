@@ -387,6 +387,17 @@ export const EditorPage: React.FC = () => {
         setFindMode('replace');
         setIsFindOpen(true);
       }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        e.stopPropagation();
+        const mimoStore = useMimoStore.getState();
+        if (mimoStore.isSettingsModalOpen) {
+          mimoStore.closeSettingsModal();
+        } else {
+          mimoStore.openSettingsModal('general');
+        }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
         if (e.shiftKey) {
@@ -415,8 +426,8 @@ export const EditorPage: React.FC = () => {
         });
       }
     };
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    window.addEventListener('keydown', handleGlobalKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown, { capture: true });
   }, [doc, slash.isSlashMenuOpen, modals, setViewMode]);
 
   // Telemetry computations offloaded to background Web Worker (Bug 1: 5500 LOC crash fix)
