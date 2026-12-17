@@ -57,11 +57,16 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const rawSuccessUrl = typeof body?.successUrl === 'string' ? body.successUrl : '';
+    const rawReturnUrl = typeof body?.returnUrl === 'string' ? body.returnUrl : '';
     const fallbackOrigin = req.headers.get('origin') || 'https://writermd.vercel.app';
     const successUrl =
       rawSuccessUrl && rawSuccessUrl.startsWith('http')
         ? rawSuccessUrl
-        : `${fallbackOrigin}/editor?checkout=success&checkout_id={CHECKOUT_ID}`;
+        : `${fallbackOrigin}/payment/status?checkout_id={CHECKOUT_ID}`;
+    const returnUrl =
+      rawReturnUrl && rawReturnUrl.startsWith('http')
+        ? rawReturnUrl
+        : `${fallbackOrigin}/payment/status?status=canceled`;
 
     const polarBaseUrl =
       polarServer === 'production'
@@ -79,6 +84,7 @@ Deno.serve(async (req: Request) => {
         external_customer_id: user.id,
         customer_email: user.email ?? undefined,
         success_url: successUrl,
+        return_url: returnUrl,
         metadata: {
           supabase_user_id: user.id,
           plan_id: 'lifetime',

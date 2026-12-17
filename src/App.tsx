@@ -24,6 +24,7 @@ const AdminPage = React.lazy(() => import('./pages/AdminPage').then((m) => ({ de
 const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })));
 const LegalPage = React.lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
 const PricingPage = React.lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const PaymentStatusPage = React.lazy(() => import('./pages/PaymentStatusPage').then((m) => ({ default: m.PaymentStatusPage })));
 const BlogPage = React.lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage })));
 
@@ -93,6 +94,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/privacy" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><LegalPage defaultTab="privacy" /></Suspense></PageTransition>} />
           <Route path="/terms" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><LegalPage defaultTab="terms" /></Suspense></PageTransition>} />
           <Route path="/pricing" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PricingPage /></Suspense></PageTransition>} />
+          <Route path="/payment/status" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PaymentStatusPage /></Suspense></PageTransition>} />
           <Route path="/blog" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><BlogPage /></Suspense></PageTransition>} />
           <Route path="/blog/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><BlogPostPage /></Suspense></PageTransition>} />
           <Route path="/about" element={<Navigate to="/" replace />} />

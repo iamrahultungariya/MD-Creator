@@ -388,11 +388,14 @@ export async function initiatePolarCheckout(
 
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const successUrl = origin
-      ? `${origin}/editor?checkout=success&checkout_id={CHECKOUT_ID}`
+      ? `${origin}/payment/status?checkout_id={CHECKOUT_ID}`
+      : undefined;
+    const returnUrl = origin
+      ? `${origin}/payment/status?status=canceled`
       : undefined;
 
     const { data, error } = await supabase.functions.invoke('create-polar-checkout', {
-      body: { planId, successUrl },
+      body: { planId, successUrl, returnUrl },
     });
 
     if (error) {
@@ -453,6 +456,105 @@ export async function initiatePolarCheckout(
       success: false,
       status: 'error',
       message: err instanceof Error ? err.message : 'Unexpected error starting checkout.',
+    };
+  }
+}
+
+export interface PolarReceipt {
+  checkoutId: string;
+  orderId: string | null;
+  receiptNumber: string | null;
+  invoiceNumber: string | null;
+  planId: string;
+  planName: string;
+  subtotalAmountMinor: number;
+  taxAmountMinor: number;
+  totalAmountMinor: number;
+  currency: string;
+  paidAt: string;
+  customerEmail: string;
+  customerName: string;
+  paymentMethod: string;
+  environment: string;
+}
+
+export interface VerifyPolarCheckoutResult {
+  verified: boolean;
+  status: string;
+  message?: string;
+  receipt?: PolarReceipt;
+}
+
+/**
+ * Verifies a Polar checkout session server-side via `verify-polar-checkout`,
+ * updates profile + payment_orders if succeeded, and returns the official receipt.
+ */
+export async function verifyPolarCheckout(checkoutId: string): Promise<VerifyPolarCheckoutResult> {
+  if (!isSupabaseConfigured() || !supabase) {
+    return {
+      verified: false,
+      status: 'error',
+      message: 'Cloud billing is not configured in this environment.',
+    };
+  }
+
+  try {
+    let {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      session = refreshed.session;
+    }
+
+    if (!session?.user || !session?.access_token) {
+      return {
+        verified: false,
+        status: 'unauthenticated',
+        message: 'Please sign in to verify your payment receipt.',
+      };
+    }
+
+    const { data, error } = await supabase.functions.invoke('verify-polar-checkout', {
+      body: { checkoutId },
+    });
+
+    if (error) {
+      let detailedMessage = error.message || 'Could not verify payment.';
+      const errorWithContext = error as { context?: Response };
+      if (errorWithContext.context && typeof errorWithContext.context.json === 'function') {
+        try {
+          const errorBody = (await errorWithContext.context.json()) as {
+            error?: unknown;
+            message?: unknown;
+          };
+          const rawMessage = errorBody?.error ?? errorBody?.message;
+          if (typeof rawMessage === 'string' && rawMessage.trim()) {
+            detailedMessage = rawMessage;
+          }
+        } catch {
+          // Keep original error message
+        }
+      }
+      return {
+        verified: false,
+        status: 'error',
+        message: detailedMessage,
+      };
+    }
+
+    return {
+      verified: Boolean(data?.verified),
+      status: typeof data?.status === 'string' ? data.status : 'unknown',
+      message: typeof data?.message === 'string' ? data.message : undefined,
+      receipt: data?.receipt as PolarReceipt | undefined,
+    };
+  } catch (err) {
+    return {
+      verified: false,
+      status: 'error',
+      message: err instanceof Error ? err.message : 'Unexpected error verifying checkout.',
     };
   }
 }
