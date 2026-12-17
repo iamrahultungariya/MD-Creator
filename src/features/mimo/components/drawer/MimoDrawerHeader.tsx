@@ -1,9 +1,8 @@
 import React from 'react';
-import { X, Trash2, ShieldCheck, FileText, SlidersHorizontal } from 'lucide-react';
+import { X, Trash2, ShieldCheck, FileText } from 'lucide-react';
 import { MimoAvatar } from '../MimoAvatar';
 import { MimoQuotaRing } from '../MimoQuotaRing';
 import { MascotState } from '../../types/mimoTypes';
-import { useMimoStore } from '../../stores/useMimoStore';
 
 export interface MimoDrawerHeaderProps {
   title: string;
@@ -53,16 +52,6 @@ export const MimoDrawerHeader: React.FC<MimoDrawerHeaderProps> = ({
 
       <div className="flex items-center gap-1 shrink-0">
         <MimoQuotaRing />
-
-        <button
-          type="button"
-          onClick={() => useMimoStore.getState().openSettingsModal('general')}
-          className="p-1.5 rounded-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-200/80 dark:hover:bg-neutral-800 transition-colors duration-150 cursor-pointer"
-          title="Mimo Settings (Ctrl+Shift+G)"
-          aria-label="Mimo Settings"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-        </button>
 
         <button
           onClick={onClearMessages}

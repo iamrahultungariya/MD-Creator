@@ -9,6 +9,12 @@ import { resolveThinkingLevel, classifyUserIntent, resolveAdaptiveDepth } from '
 import { PreparedContext } from './contextEngine';
 import { sanitizeTextForAi } from './privacySanitizer';
 import { useStyleDnaStore, buildStyleDnaPromptLayer } from '../stores/useStyleDnaStore';
+import {
+  buildPersonalizationPacket,
+  formatPersonalizationPacketPromptLayer,
+} from './preferenceMemoryService';
+import { classifyPromptIntent } from './mimoScoreboardService';
+import { profileDocument } from './astContextEngine';
 import { useMimoStore } from '../stores/useMimoStore';
 import { buildTokenOptimizedHistory } from './episodicMemoryEngine';
 import { CHAOS_TO_CLARITY_SYSTEM_DIRECTIVE, transformChaosLocally } from './chaosToClarityTransformer';
@@ -880,9 +886,22 @@ export async function streamMimoResponse(options: {
         thinkingConfig = undefined;
       }
 
-      // Inject persistent StyleDNA (Tone, formatting, banned clichés)
+      // Inject persistent StyleDNA (Tone, formatting, banned clichés) + compact Personalization Packet
       const styleDnaState = useStyleDnaStore.getState();
       const styleDnaLayer = buildStyleDnaPromptLayer(styleDnaState);
+      const isSimpleQuery =
+        intent === 'CHAT_BANTER' ||
+        (intent === 'GENERAL_QA' && prompt.trim().split(/\s+/).length <= 12);
+      const docProfile = profileDocument(context.docId, context.docTitle, context.rawContent);
+      const personalizationPacket = buildPersonalizationPacket({
+        prompt,
+        docId: context.docId,
+        documentType: docProfile.category,
+        task: classifyPromptIntent(prompt),
+        isSimpleQuery,
+        styleDna: styleDnaState,
+      });
+      const personalizationLayer = formatPersonalizationPacketPromptLayer(personalizationPacket);
       const isChaosToClarity =
         prompt.toLowerCase().includes('chaos-to-clarity') ||
         prompt.toLowerCase().includes('brain-dump') ||
@@ -916,7 +935,7 @@ export async function streamMimoResponse(options: {
 
       const compositeSystemInstruction = `${baseSystemPrompt}${
         isChaosToClarity ? `\n\n${CHAOS_TO_CLARITY_SYSTEM_DIRECTIVE}` : ''
-      }\n\n${styleDnaLayer}${thinkingPromptGuidance}`;
+      }\n\n${styleDnaLayer}\n\n${personalizationLayer}${thinkingPromptGuidance}`;
 
       const config: Record<string, unknown> = {
         systemInstruction: compositeSystemInstruction,

@@ -5,7 +5,6 @@ import {
   StopCircle,
   Brain,
   Zap,
-  SlidersHorizontal,
   Pin,
   ChevronUp,
   Check,
@@ -14,7 +13,6 @@ import { ThinkingLevel, MimoModelChoice } from '../../types/mimoTypes';
 import { useMimoStore } from '../../stores/useMimoStore';
 import { MimoDocPinSelector } from './MimoDocPinSelector';
 import { db } from '../../../../db';
-import { getActiveChatFollowUpSuggestions } from '../../services/mimoScoreboardService';
 
 const MIMO_SLASH_COMMANDS = [
   {
@@ -95,7 +93,7 @@ const EMPTY_PINNED_ARRAY: string[] = [];
 
 export const MimoInputDock: React.FC<MimoInputDockProps> = ({
   docId,
-  docContent,
+  docContent: _docContent,
   inputPrompt,
   setInputPrompt,
   activeSelection,
@@ -114,12 +112,9 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
   const [isThinkingMenuOpen, setIsThinkingMenuOpen] = useState(false);
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false);
   const [pinnedDocsMeta, setPinnedDocsMeta] = useState<Array<{ id: string; title: string }>>([]);
-  const [followUps, setFollowUps] = useState<Array<{ id: string; label: string; prompt: string }>>([]);
   const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
   const thinkingMenuRef = useRef<HTMLDivElement>(null);
   const modelMenuRef = useRef<HTMLDivElement>(null);
-
-  const messages = useMimoStore((s) => s.messages);
 
   const isSlashActive = inputPrompt.startsWith('/');
   const slashQuery = isSlashActive ? inputPrompt.slice(1).toLowerCase().trim() : '';
@@ -133,20 +128,6 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
   useEffect(() => {
     setSlashSelectedIndex(0);
   }, [inputPrompt]);
-
-  useEffect(() => {
-    if (!messages || messages.length === 0) {
-      setFollowUps([]);
-      return;
-    }
-    let cancelled = false;
-    getActiveChatFollowUpSuggestions(messages, docContent || '').then((suggs) => {
-      if (!cancelled) setFollowUps(suggs);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [messages, docContent]);
 
   // Close menus on outside click
   useEffect(() => {
@@ -164,8 +145,6 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isThinkingMenuOpen, isModelMenuOpen]);
 
-  const showThinking = useMimoStore((s) => s.showThinking);
-  const userApiKey = useMimoStore((s) => s.quota.userApiKey);
   const touchMimoActivity = useMimoStore((s) => s.touchMimoActivity);
 
   const pinnedDocIds = useMimoStore((s) =>
@@ -415,7 +394,7 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
           )}
         </div>
 
-        {/* Generation Settings & Vault Doc Pinning */}
+        {/* Vault Doc Pinning */}
         <div className="flex items-center gap-1.5 ml-auto shrink-0">
           {/* Pinned Docs (@doc) Anchor */}
           <button
@@ -439,30 +418,6 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
               </span>
             )}
           </button>
-
-          {/* Settings Modal Anchor */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                touchMimoActivity();
-                useMimoStore.getState().openSettingsModal('general');
-              }}
-              className={`h-7 px-2.5 rounded-sm border text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150 ${
-                showThinking
-                  ? 'mimo-active-pill text-neutral-950 dark:text-white'
-                  : 'mimo-pill-surface text-neutral-700 dark:text-neutral-200'
-              }`}
-              title="Mimo Settings (Ctrl+Shift+G)"
-              aria-label="Generation settings"
-            >
-              <SlidersHorizontal className="w-3 h-3 text-neutral-500 dark:text-neutral-400" />
-              <span>Settings</span>
-              {(showThinking || userApiKey) && (
-                <span className={`w-1.5 h-1.5 rounded-full ${userApiKey ? 'bg-emerald-500' : 'bg-blue-500 dark:bg-blue-400'}`} />
-              )}
-            </button>
-          </div>
         </div>
       </div>
 
@@ -498,23 +453,6 @@ export const MimoInputDock: React.FC<MimoInputDockProps> = ({
               + Add Ref
             </button>
           )}
-        </div>
-      )}
-
-      {/* 2 Contextual Follow-Up Suggestions (Active Chat) */}
-      {messages.length > 0 && followUps.length > 0 && !isGenerating && !isAiExcluded && (
-        <div className="flex items-center gap-1.5 flex-wrap px-0.5 pb-0.5">
-          {followUps.slice(0, 2).map((sug) => (
-            <button
-              key={sug.id}
-              type="button"
-              onClick={() => onSend(sug.prompt)}
-              className="text-[11px] px-2.5 py-1 rounded-md mimo-pill-surface text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer text-left truncate max-w-[210px]"
-              title={sug.prompt}
-            >
-              {sug.label}
-            </button>
-          ))}
         </div>
       )}
 

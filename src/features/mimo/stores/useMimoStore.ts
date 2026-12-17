@@ -237,12 +237,26 @@ export const useMimoStore = create<MimoStoreState>()(
 
       setSelectedModel: (selectedModel) => {
         const validModel: MimoModelChoice =
+          selectedModel === 'gemini-4-hydrogen' ||
           selectedModel === 'gemini-3.8-flash' ||
           selectedModel === 'gemini-3.5-flash' ||
           selectedModel === 'gemini-3.5-flash-lite'
             ? selectedModel
             : 'gemini-3.5-flash-lite';
-        set({ selectedModel: validModel });
+        const currentThinking = get().thinkingLevel;
+        let nextThinking = currentThinking;
+        if (validModel === 'gemini-4-hydrogen') {
+          if (currentThinking === 'AUTO' || currentThinking === 'MINIMAL') {
+            nextThinking = 'MEDIUM';
+          }
+        } else if (validModel === 'gemini-3.5-flash-lite') {
+          if (currentThinking !== 'MINIMAL' && currentThinking !== 'LOW') {
+            nextThinking = 'MINIMAL';
+          }
+        } else if (currentThinking === 'XHIGH' || currentThinking === 'MINIMAL') {
+          nextThinking = 'MEDIUM';
+        }
+        set({ selectedModel: validModel, thinkingLevel: nextThinking });
       },
 
       setShowThinking: (showThinking) => set({ showThinking }),
@@ -413,15 +427,6 @@ export const useMimoStore = create<MimoStoreState>()(
         );
         if (freshApiKey || hasProjectKey) {
           return { allowed: true };
-        }
-
-        // Check monthly full doc generation limit (max 3/month on free tier)
-        if (isDocGen && monthlyDocGen >= 3) {
-          return {
-            allowed: false,
-            reason:
-              'Monthly AI Document Generation limit (3 docs/month) reached. Connect your Gemini API key in settings to continue.',
-          };
         }
 
         // Check daily capacity limit (100%).

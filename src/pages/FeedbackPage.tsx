@@ -372,7 +372,7 @@ export const FeedbackPage: React.FC = () => {
                   <label className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                     4. Lifetime Plan &amp; Feature Priorities (Optional)
                   </label>
-                  <span className="text-[10px] text-brand-600 dark:text-brand-400 font-mono font-semibold">v3.4.2 Feedback</span>
+                  <span className="text-[10px] text-brand-600 dark:text-brand-400 font-mono font-semibold">v3.5.0 Feedback</span>
                 </div>
 
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-normal">

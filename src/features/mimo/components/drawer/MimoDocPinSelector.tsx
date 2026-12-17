@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, X, Pin, FileText, Check, AlertCircle } from 'lucide-react';
 import { DocumentMetadata } from '../../../../db';
 import { searchAvailableReferenceDocs } from '../../services/docPinningService';
 import { useMimoStore } from '../../stores/useMimoStore';
-import { MimoCornerFrostAccents } from './MimoWinterOverlay';
 
 export interface MimoDocPinSelectorProps {
   isOpen: boolean;
@@ -49,6 +49,18 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
     };
   }, [isOpen, currentDocId, searchQuery]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleTogglePin = (docId: string) => {
@@ -56,61 +68,65 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
     if (pinnedDocIds.includes(docId)) {
       unpinDocument(docId);
     } else {
-      if (pinnedDocIds.length >= 3) {
-        // Automatically drop oldest to keep max 3
-        pinDocument(docId);
-      } else {
-        pinDocument(docId);
-      }
+      pinDocument(docId);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 dark:bg-black/75">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 font-sans"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Pin Reference Notes"
+    >
       <div
-        className="relative w-full max-w-md mimo-frost-popover rounded-md overflow-hidden flex flex-col max-h-[80vh] text-left"
+        className="relative w-full max-w-md bg-[var(--surface)] border border-[var(--border-strong)] rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[82vh] text-left"
         onClick={(e) => e.stopPropagation()}
       >
-        <MimoCornerFrostAccents />
         {/* Header */}
-        <div className="relative z-10 p-4 mimo-frost-header flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-sm bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Pin className="w-4 h-4 rotate-45" />
+        <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--elevated)] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-sm bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Pin className="w-3.5 h-3.5 rotate-45" />
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-[var(--text)] tracking-tight">
                 Pin Reference Notes
               </h3>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Mimo will silently read facts and outlines from pinned notes (Max 3).
+              <p className="text-[11px] text-[var(--muted)] truncate">
+                Mimo reads facts from pinned notes (Max 3).
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-sm text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
+            className="p-1.5 rounded-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--subtle)] cursor-pointer transition-colors shrink-0"
+            aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Search Input Bar */}
-        <div className="p-3 border-b border-sky-200/40 dark:border-sky-300/15 bg-white/40 dark:bg-slate-950/40">
+        <div className="p-3 border-b border-[var(--border)] bg-[var(--surface)] shrink-0">
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[var(--muted)] absolute left-3 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search documents by title, tags, or content..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-transparent focus:border-emerald-500/50 focus:bg-white dark:focus:bg-neutral-800 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none transition-colors duration-150"
+              className="w-full pl-9 pr-8 py-2 text-xs rounded-sm bg-[var(--elevated)] border border-[var(--border)] focus:border-brand-600 text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none transition-colors"
               autoFocus
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 p-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+                className="absolute right-2 p-1 text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+                aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -118,11 +134,11 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
           </div>
         </div>
 
-        {/* Pinned Status Pill Count */}
-        <div className="px-4 py-2 bg-neutral-50 dark:bg-neutral-950/30 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-[11px]">
-          <span className="text-neutral-500 dark:text-neutral-400">
+        {/* Pinned Status Bar */}
+        <div className="px-4 py-2 bg-[var(--elevated)] border-b border-[var(--border)] flex items-center justify-between text-[11px] shrink-0">
+          <span className="text-[var(--muted)]">
             Currently Pinned:{' '}
-            <strong className="text-emerald-600 dark:text-emerald-400 font-semibold">
+            <strong className="text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
               {pinnedDocIds.length} / 3
             </strong>
           </span>
@@ -135,14 +151,14 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
         </div>
 
         {/* Documents List */}
-        <div className="p-2 overflow-y-auto space-y-1.5 flex-1 min-h-[160px] max-h-[360px]">
+        <div className="p-2.5 overflow-y-auto space-y-1.5 flex-1 min-h-[180px] max-h-[360px] bg-[var(--surface)]">
           {loading ? (
-            <div className="py-8 text-center text-xs text-neutral-400">
+            <div className="py-8 text-center text-xs text-[var(--muted)]">
               Scanning local notes...
             </div>
           ) : availableDocs.length === 0 ? (
-            <div className="py-8 text-center text-xs text-neutral-400 space-y-1">
-              <FileText className="w-6 h-6 mx-auto opacity-40 text-neutral-400 mb-1" />
+            <div className="py-8 text-center text-xs text-[var(--muted)] space-y-1">
+              <FileText className="w-6 h-6 mx-auto opacity-40 mb-1" />
               <p>No matching notes found.</p>
               <p className="text-[10px]">Create or edit documents in your workspace first.</p>
             </div>
@@ -153,10 +169,10 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
                 <div
                   key={doc.id}
                   onClick={() => handleTogglePin(doc.id)}
-                  className={`p-2.5 rounded-md border flex items-center justify-between gap-3 cursor-pointer transition-all duration-150 ${
+                  className={`p-2.5 rounded-sm border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                     isPinned
-                      ? 'border-emerald-500/45 bg-emerald-50/60 dark:bg-emerald-950/25 text-slate-900 dark:text-sky-50 shadow-2xs'
-                      : 'mimo-frost-card hover:border-sky-400/70 dark:hover:border-sky-300/40'
+                      ? 'border-emerald-500/50 bg-emerald-50/50 dark:bg-emerald-950/25 text-[var(--text)]'
+                      : 'border-[var(--border)] bg-[var(--elevated)] hover:border-[var(--border-strong)] text-[var(--text)]'
                   }`}
                 >
                   <div className="min-w-0 flex-1 space-y-1">
@@ -219,15 +235,17 @@ export const MimoDocPinSelector: React.FC<MimoDocPinSelectorProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-sky-200/40 dark:border-sky-300/15 bg-sky-50/45 dark:bg-slate-950/50 flex items-center justify-end">
+        <div className="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--elevated)] flex items-center justify-end shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity"
+            className="px-4 py-1.5 rounded-sm bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity"
           >
             Done
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

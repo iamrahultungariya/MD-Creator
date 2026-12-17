@@ -9,16 +9,16 @@ interface CloudSyncNudgeToastProps {
 
 const DISMISS_KEY = 'md_writer_cloud_nudge_dismissed_until';
 
-export const CloudSyncNudgeToast: React.FC<CloudSyncNudgeToastProps> = ({
+export const CloudSyncNudgeToast: React.FC<CloudSyncNudgeToastProps> = React.memo(({
   wordCount,
   onOpenAuth,
 }) => {
-  const { user } = useAuthStore();
+  const userId = useAuthStore((s) => s.user?.id);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     // If user is already logged in, never show
-    if (user?.id) {
+    if (userId) {
       setIsVisible(false);
       return;
     }
@@ -38,9 +38,9 @@ export const CloudSyncNudgeToast: React.FC<CloudSyncNudgeToastProps> = ({
       }, 1500);
       return () => clearTimeout(timer);
     }
-  }, [wordCount, user?.id, isVisible]);
+  }, [wordCount, userId, isVisible]);
 
-  if (!isVisible || user?.id) return null;
+  if (!isVisible || userId) return null;
 
   const handleDismiss = () => {
     setIsVisible(false);
@@ -97,4 +97,4 @@ export const CloudSyncNudgeToast: React.FC<CloudSyncNudgeToastProps> = ({
       </div>
     </div>
   );
-};
+});

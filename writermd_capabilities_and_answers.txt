@@ -1,0 +1,301 @@
+================================================================================
+WRITERMD — COMPLETE CAPABILITIES, FEATURE AUDIT & ROADMAP ANSWERS
+================================================================================
+
+This document answers the P1, P2, Mimo AI, and Privacy/Security review items
+by mapping every point against what is ALREADY BUILT in WriterMD today, what is
+PARTIALLY BUILT, and what belongs on the FUTURE ROADMAP.
+
+Legend:
+  [ALREADY BUILT]     = Implemented and active in the codebase today.
+  [PARTIALLY BUILT]   = Core engine/UI exists; can be extended for the full ask.
+  [ROADMAP / FUTURE]  = Not yet built; good candidate for upcoming releases.
+
+
+================================================================================
+SECTION 1: P1 — DOCUMENT EXPERIENCE (7 ITEMS)
+================================================================================
+
+1. Document Comparison (Exact changes between two versions)
+   Status: [ALREADY BUILT for Revisions] / [ROADMAP for 2 separate docs]
+   What WriterMD has:
+   - Revision History & Checkpoints (`RevisionHistoryModal.tsx` + `DiffViewer.tsx`):
+     * Users can create manual checkpoints or rely on saved document revisions.
+     * Built-in `DiffViewer` compares the current document against any saved
+       revision line-by-line (toggleable between `diff` view and `raw` view).
+     * Safe Rollback: Restoring an older revision automatically creates a
+       "Pre-Rollback Backup" checkpoint of the current content first.
+   What can be added later:
+   - Side-by-side comparison between two completely different documents.
+
+2. Document Templates (Reusable professional document structures)
+   Status: [ALREADY BUILT]
+   What WriterMD has:
+   - Built-in template library (`src/data/templates.ts`, `TemplatesModal.tsx`,
+     and `CreateDocumentModal.tsx`).
+   - Accessible when creating new documents and via editor `/` slash commands.
+   What can be added later:
+   - User-authored custom template saving directly from any existing document.
+
+3. Advanced Document Metadata (Author, dates, description, tags)
+   Status: [ALREADY BUILT]
+   What WriterMD has:
+   - Full YAML Frontmatter support (`--- ... ---` at top of document).
+   - `FrontmatterCard.tsx` parses and renders structured metadata cleanly in
+     preview mode (Author, Title, Dates, Tags, custom key-value fields) with
+     expand/collapse controls.
+   - `/` Slash commands support inserting and managing metadata blocks.
+   - Document database (`src/db/index.ts`) tracks created/modified timestamps.
+
+4. Broken Internal-Link Detection
+   Status: [ALREADY BUILT]
+   What WriterMD has:
+   - Internal link detection and hover preview (`LinkHoverCard.tsx`) along with
+     vault-wide link analysis in `crossNoteLinkerService.ts` (detects unlinked
+     document title mentions and `[[wiki-link]]` / markdown document links).
+
+5. Orphaned Image Detection
+   Status: [ROADMAP / FUTURE]
+   What WriterMD has today:
+   - Client-side image compression and local/cloud image storage
+     (`imageCompressor.ts`, `imageStorageService.ts`, `ImageEmbedModal.tsx`,
+     `MarkdownImage.tsx`).
+   What is missing:
+   - A vault-wide scanner that finds uploaded/stored images no longer
+     referenced in any active Markdown document and offers one-click cleanup.
+
+6. Document-Level Export Settings
+   Status: [PARTIALLY BUILT]
+   What WriterMD has:
+   - Unified Export Modal (`ExportModal.tsx`) with keyboard shortcuts (1–5):
+     1. PDF Studio (print preview & layout controls)
+     2. Export Markdown (`.md`)
+     3. Export Word (`.docx` via `docxExportService.ts`)
+     4. Copy Markdown
+     5. Copy HTML
+   - Live PDF configuration state (`PdfConfigState` in `features/pdf-export/`).
+   What can be added later:
+   - Persisting per-document export preferences inside YAML frontmatter or
+     IndexedDB so each document remembers its own PDF theme/margins/cover setup.
+
+7. Print Preview with Page Layout Controls
+   Status: [ALREADY BUILT — PRODUCTION GRADE]
+   What WriterMD has in PDF Export Studio (`src/features/pdf-export/`):
+   - Live interactive print preview (`PdfExportPreview.tsx` + `pdfPrintService.ts`).
+   - Paper Themes: Light & Dark (`PdfTheme`: `light` | `dark`).
+   - 5 Design Presets: `editorial`, `technical` (RFC-style), `academic`,
+     `corporate`, `minimalist`.
+   - Typography / Fonts: `sans`, `serif`, `mono` (plus preset-matched pairings).
+   - 7 Brand Accent Colors: Brand Violet, Indigo Blue, Emerald Green, Crimson
+     Rose, Royal Violet, Amber Gold, Graphite Slate.
+   - Page Layout & Margins: `A4` and `Letter` (US Letter), with `compact`,
+     `normal`, and `wide` margin presets.
+   - Structure & Branding:
+     * Standalone Cover Page (with custom Subtitle, Author, Organization).
+     * Auto-generated Table of Contents (TOC) from H1/H2/H3 headings.
+     * Page Numbers & Running Header/Footer (Document title + running footer).
+     * Document Watermark (customizable watermark text).
+   - 4+ Export Modes across the app:
+     * PDF Export Studio, Markdown (`.md`), Word (`.docx`), HTML/Clipboard, plus
+       Presentation / Slide Deck mode (`features/presentation/`, `slideParser.ts`).
+
+
+================================================================================
+SECTION 2: P2 — ADVANCED WRITING CAPABILITIES (8 ITEMS)
+================================================================================
+
+1. Custom Markdown Extensions
+   Status: [ALREADY BUILT (Rich Core Set)] / [ROADMAP for user plugins]
+   What WriterMD has (`MarkdownPreview.tsx`):
+   - GitHub Flavored Markdown (`remark-gfm`): tables, task lists, strikethrough,
+     autolinks, footnotes.
+   - Math & Equations (`remark-math` + `rehype-katex` + `KatexFormulaModal.tsx`).
+   - Diagrams (`MermaidBlock.tsx`, lazy-loaded on demand for performance).
+   - GitHub-style Callout Alerts (`markdownAlerts.ts`: NOTE, TIP, IMPORTANT,
+     WARNING, CAUTION).
+   - Syntax-highlighted code blocks (`rehype-highlight`).
+   - Interactive Table Builder & Overlay (`TableBuilderModal.tsx`,
+     `InteractiveTableOverlay.tsx`).
+   - YAML Frontmatter Cards (`FrontmatterCard.tsx`).
+   - Presentation Slide Parsing (`slideParser.ts`).
+
+2. Custom CSS for Exported Documents
+   Status: [PARTIALLY BUILT]
+   What WriterMD has:
+   - Structured styling via 5 PDF presets, 3 font families, 7 brand accent
+     colors, and Light/Dark paper themes.
+   What is missing:
+   - A raw "Custom CSS" editor/textarea for power users to inject custom `@page`
+     or typography CSS rules into PDF/HTML exports.
+
+3. Footnotes and Cross-References
+   Status: [PARTIALLY BUILT]
+   What WriterMD has:
+   - Standard Markdown/GFM footnotes (`[^1]`) work out-of-the-box via
+     `remark-gfm` in `MarkdownPreview.tsx`.
+   - Cross-note linking (`[[Title]]`) is supported via `crossNoteLinkerService.ts`.
+   What is missing:
+   - Automatic figure/table/section numbering and `@ref` cross-references.
+
+4. Advanced Citation / Reference Management
+   Status: [ROADMAP / FUTURE]
+   What is missing:
+   - BibTeX / RIS import, CSL citation styles (APA, IEEE, MLA), and
+     auto-generated Bibliography sections.
+
+5. Markdown Document Comparison
+   Status: [ALREADY BUILT for Revisions] / [ROADMAP for 2 arbitrary files]
+   - Covered in P1 #1 (`RevisionHistoryModal.tsx` + `DiffViewer.tsx`).
+
+6. Batch Export of Multiple Documents
+   Status: [ALREADY BUILT for Markdown] / [ROADMAP for Batch PDF/DOCX ZIP]
+   What WriterMD has (`BatchActionsBar.tsx` + `BulkShareModal.tsx`):
+   - Multi-select mode on the Documents page with `Select All`, `Export .md`
+     (batch export selected documents), `Bulk Share` (share as a bundle), and
+     batch delete.
+   What can be added later:
+   - Exporting multiple selected documents as a single `.zip` of PDFs or DOCX.
+
+7. Custom Snippets and Reusable Text Blocks
+   Status: [PARTIALLY BUILT]
+   What WriterMD has:
+   - `/` Slash Command Menu (`SlashCommandMenu.tsx` + `useSlashCommands.ts`)
+     for fast insertion of blocks, templates, formulas, tables, and alerts.
+   What is missing:
+   - User-defined custom snippet library (save & reuse personal boilerplate
+     blocks via `/snippet-name`).
+
+8. Accessibility Improvements for Editor and Preview
+   Status: [PARTIALLY BUILT]
+   What WriterMD has:
+   - Accessible modal dialogs (`ModalPortal`, `role="dialog"`, `aria-modal="true"`).
+   - Keyboard navigation & shortcuts (Command Palette, `Esc` / `1-5` shortcuts
+     in `ExportModal`, mobile touch-target compliance tests).
+   What can be improved:
+   - Full WCAG 2.1 AA audit on CodeMirror editor + live preview, ARIA live
+     announcements for AI diff actions, and high-contrast focus indicators.
+
+
+================================================================================
+SECTION 3: MIMO AI — WHAT EXISTS & ACTUAL FUTURE OPPORTUNITIES
+================================================================================
+
+Mimo's Core Strength (Already Built):
+Mimo is NOT a generic chatbot. It is built around minimal, targeted AST/line
+modifications (`astContextEngine.ts`, `diffService.ts`, `MimoDiffCard.tsx`,
+`MimoEditorDiffBanner.tsx`), zero-API-cost local TF-IDF/AST context indexing
+(`contextEngine.ts`), episodic memory (`episodicMemoryEngine.ts`), adaptive
+task scoring (`mimoScoreboardService.ts`), Bring-Your-Own-Key (`apiKeyVault.ts`),
+and client-side Privacy Sanitization (`privacySanitizer.ts`).
+
+Status of Each Suggested Opportunity:
+
+1. AI Change History
+   Status: [PARTIALLY BUILT]
+   - Today: `MimoDiffCard` shows exact proposed edits; `MimoExecutionTimeline`
+     shows execution steps; `RevisionHistoryModal` stores document snapshots.
+   - Next step: Tag checkpoints created by Mimo specifically as `AI Edit` so
+     users can filter and browse an "AI-Only Change History" timeline.
+
+2. Multi-Step Undo
+   Status: [PARTIALLY BUILT]
+   - Today: Editor undo + `RevisionHistoryModal` rollback (with automatic
+     Pre-Rollback Backup).
+   - Next step: A dedicated "Undo Last N Accepted AI Edits" stack inside Mimo.
+
+3. Cross-Section References & 4. Document-Wide Consistency Audit
+   Status: [PARTIALLY BUILT]
+   - Today: `crossNoteLinkerService.ts` already scans the local IndexedDB vault
+     for unlinked note mentions (`link_suggestion`) and numerical/parameter
+     contradictions (`fact_check`), plus `docPinningService.ts` lets users pin
+     reference docs into Mimo's context.
+   - Next step: Add a single-click "Consistency Audit" command inside Mimo to
+     check terminology, casing, formatting, and numbers across all sections of
+     the active document.
+
+5. Citation Verification
+   Status: [ROADMAP / FUTURE]
+   - Validate URLs, DOIs, and claim-to-source alignment before export.
+
+6. AI Context Transparency & "AI Context Inspector"
+   Status: [PARTIALLY BUILT -> HIGHEST-VALUE NEXT FEATURE]
+   - Today: `contextEngine.ts` already tracks `contextMode` (`summary`,
+     `full_safe`, `chunked_loc_guarded`, `selection_focused`), `linesAnalyzed`,
+     `activeHeadingPath`, and `selectedText`. `privacySanitizer.ts` already
+     tracks `redactedCount` and `redactionTypes`. `useStyleDnaStore.ts` holds
+     active AI instructions.
+   - Next step (AI Context Inspector): Surface these existing internal signals
+     in a transparent drawer/popover before sending to Gemini so the user sees:
+     * Current selected text & active heading path
+     * Relevant document sections / pinned docs
+     * Recent document-specific conversation turns
+     * Excluded/redacted private content count & types
+     * Active StyleDNA / custom AI instructions
+     * Exact sanitized payload preview sent to the provider
+
+7. Custom AI Instructions
+   Status: [ALREADY BUILT (Global StyleDNA)] / [ROADMAP (Per-Document)]
+   - Today: `useStyleDnaStore.ts` (`StyleDNA`) already persists:
+     * Tone (`crisp-technical`, `conversational`, `academic`, `executive`, `concise`)
+     * Formatting (`bullet-heavy`, `prose-focused`, `balanced`)
+     * Voice Bias (`active-strict`)
+     * Banned AI Clichés list
+     * Custom Rules & Custom Prompt Instruction
+   - Next step: Allow per-document StyleDNA overrides via YAML frontmatter
+     (e.g., `mimo_tone: academic`).
+
+8. Model Usage Analytics
+   Status: [PARTIALLY BUILT]
+   - Today: `MimoQuotaRing.tsx` displays `requestsToday`, `dailyUsagePercent`,
+     `liveLatencyMs`, and `THROTTLED` status. `MimoActivityCard.tsx` displays
+     active model name, thinking level, and elapsed stopwatch time.
+   - Next step: Add an analytics breakdown (input/output token counts per
+     session/document and estimated API usage over time).
+
+
+================================================================================
+SECTION 4: SECURITY & PRIVACY SANITIZATION TEST SUITE
+================================================================================
+
+What WriterMD Already Has (`src/features/mimo/services/privacySanitizer.ts`):
+- 6 Explicit Privacy Syntaxes (excluded before any AI call):
+  1. `<private>...</private>`       -> `[REDACTED_PRIVATE_BLOCK_N]`
+  2. `<secret>...</secret>`         -> `[REDACTED_SECRET_BLOCK_N]`
+  3. `||...||`                      -> `[REDACTED_CONFIDENTIAL_N]`
+  4. `<privateDetail>...</privateDetail>` -> `[REDACTED_PRIVATE_DETAIL_N]`
+  5. `:::private-detail ... :::`    -> `[REDACTED_PRIVATE_DETAIL_N]`
+  6. `/privateDetail ... /endprivate` -> `[REDACTED_PRIVATE_DETAIL_N]`
+- Automatic Pattern Detection:
+  * Key-value secrets (`password`, `passwd`, `pin`, `secret`, `api_key`,
+    `token`, `access_key`, `private_key`)
+  * API Keys (`sk-...`, `AQ...`, `AIza...`, `ghp_...`)
+  * Credit card numbers, Email addresses, Phone numbers
+- Local Placeholder Restoration (`restore()`):
+  * Replaces `[REDACTED_*]` placeholders back with original values locally
+    after the AI responds, so raw secrets never leave the browser.
+- Document-Level Exclusion:
+  * `isAiExcluded` flag prevents excluded documents from being scanned by
+    `crossNoteLinkerService.ts` or context engines.
+
+Recommended Privacy Sanitization Test Suite (QA Hardening Checklist):
+Existing tests live in `tests/mimo/` (e.g., `apiKeySecurity.test.ts`,
+`contextEngine.test.ts`). Adding the following 8 edge-case tests will harden
+`privacySanitizer.ts` and `useMimoChatStream.ts`:
+
+  1. Nested private blocks     -> Inner & outer blocks fully redacted; no leak.
+  2. Unclosed private tags     -> Fail-safe behavior (treat to EOF or warn,
+                                  never leak unclosed secret text).
+  3. Malformed delimiters      -> Graceful fallback; no partial secret exposure.
+  4. Mixed privacy syntax      -> All 6 syntaxes + regex secrets redacted in
+                                  the same document pass.
+  5. AI conversation history   -> Only sanitized text stored/re-sent in chat
+                                  history; raw secrets never persisted to AI log.
+  6. Summarization             -> Local/AI summaries strip private blocks first.
+  7. Error logs                -> Console/telemetry error handlers never log
+                                  unsanitized document snippets.
+  8. Retry requests            -> Retrying a failed AI call re-uses sanitized
+                                  payload; original private text never reintroduced.
+
+================================================================================
+END OF REPORT
+================================================================================

@@ -58,13 +58,69 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.5.0',
+    versionLabel: 'v3.5.0',
+    date: 'December 2026',
+    title: 'Mimo Intelligence 2.0, Gemini 4 Hydrogen & Speed Boost',
+    summary:
+      'v3.5.0 makes Mimo smarter and more personal right on your device, adds support for the new Gemini 4 Hydrogen model, upgrades Mimo Settings with a faster Ctrl+Shift+L shortcut, and delivers smoother performance across the editor and command palette.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Version', value: 'v3.5.0' },
+      { label: 'AI Engine', value: 'Mimo 2.0' },
+      { label: 'Updates', value: '5 Highlights' },
+    ],
+    items: [
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Mimo Intelligence 2.0',
+        description:
+          'Mimo now understands your intent, writing style, and active goals instead of just counting words. It adapts suggestions to the document you are working on, learns your preferred language and next steps locally on your device, and keeps everything under your control.',
+        badge: 'Mimo 2.0',
+      },
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'New Model Support: Gemini 4 Hydrogen',
+        description:
+          'Added full support for Gemini 4 Hydrogen with Extra-High reasoning mode. Mimo Settings also gets a dedicated Intelligence & Privacy tab to pause, export, or reset learned preferences, plus a faster Ctrl+Shift+L shortcut.',
+        badge: 'New Model',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Command Palette & Chat Performance Boost',
+        description:
+          'Reduced unnecessary screen refreshes while typing or chatting with Mimo, added compact 3-line previews with a Load More button for long AI edits, and sped up document list and preview loading.',
+        badge: 'Speed',
+      },
+      {
+        section: 'ui',
+        type: 'changed',
+        title: 'Cleaner Mimo Drawer & Editor Toolbar',
+        description:
+          'Simplified Mimo suggestions to show cleanly on the main screen without extra icons or clutter, fixed the Pin Reference Notes (@doc) menu, removed seasonal winter accents, and streamlined the mobile bottom toolbar.',
+        badge: 'UI Polish',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Copy Button, Suggestions & Loading Fixes',
+        description:
+          'Fixed one-click copy on Mimo responses and edit cards, resolved errors when sending prompts or updating suggestion feedback, and fixed PDF preview loading issues.',
+        badge: 'Bug Fixes',
+      },
+    ],
+  },
+  {
     version: '3.4.2',
     versionLabel: 'v3.4.2',
     date: 'December 2026',
     title: 'Payment Integration, Lifetime Model, New Templates & Mimo Blocks',
     summary:
       'v3.4.2 activates live payment integration in WriterMD with a one-time Lifetime plan (replacing subscriptions), introduces 3 interactive starter templates for students and developers, adds full interactive block support to Mimo AI, and fixes PWA updates.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Version', value: 'v3.4.2' },
       { label: 'Licensing', value: 'Lifetime Plan' },

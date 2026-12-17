@@ -9,6 +9,9 @@ import {
   ExternalLink,
   Loader2,
   AlertCircle,
+  Lock,
+  Unlock,
+  Download,
 } from 'lucide-react';
 import { useMimoStore } from '../stores/useMimoStore';
 import { useStyleDnaStore } from '../stores/useStyleDnaStore';
@@ -23,11 +26,25 @@ import {
   validateGeminiApiKey,
   fetchLiveGeminiHealthAndQuota,
 } from '../services/mimoGeminiService';
+import {
+  loadIntelligenceSettings,
+  saveIntelligenceSettings,
+  exportIntelligenceProfile,
+  resetAllIntelligenceData,
+  IntelligenceSettings,
+} from '../services/intelligenceStorageService';
+import {
+  loadLearnedPreferences,
+  togglePreferenceLock,
+  deleteLearnedPreference,
+  LearnedPreference,
+} from '../services/preferenceMemoryService';
 
 const TABS: { id: MimoSettingsTab; label: string }[] = [
   { id: 'general', label: 'General' },
   { id: 'byok', label: 'Gemini Key' },
   { id: 'style', label: 'Style DNA' },
+  { id: 'intelligence', label: 'Intelligence' },
   { id: 'usage', label: 'Usage' },
 ];
 
@@ -38,13 +55,21 @@ const MODEL_OPTIONS: { id: MimoModelChoice; label: string; desc: string }[] = [
   { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', desc: 'Advanced reasoning, review & cross-doc' },
 ];
 
-const THINKING_OPTIONS: { id: ThinkingLevel; label: string }[] = [
-  { id: 'AUTO', label: 'Auto' },
-  { id: 'LOW', label: 'Low' },
-  { id: 'MEDIUM', label: 'Medium' },
-  { id: 'HIGH', label: 'High' },
-  { id: 'XHIGH', label: 'XHigh' },
-];
+const THINKING_OPTIONS_BY_MODEL: Record<string, { id: ThinkingLevel; label: string }[]> = {
+  'gemini-4-hydrogen': [
+    { id: 'LOW', label: 'Low' },
+    { id: 'MEDIUM', label: 'Medium' },
+    { id: 'HIGH', label: 'High' },
+    { id: 'XHIGH', label: 'XHigh' },
+  ],
+  'gemini-3.5-flash-lite': [],
+  default: [
+    { id: 'AUTO', label: 'Auto' },
+    { id: 'LOW', label: 'Low' },
+    { id: 'MEDIUM', label: 'Medium' },
+    { id: 'HIGH', label: 'High' },
+  ],
+};
 
 const CONTEXT_MODES: { id: MimoContextBudgetMode; label: string; budget: string; desc: string }[] = [
   { id: 'selection', label: 'Selection', budget: '4K', desc: 'Selected text only' },
@@ -84,8 +109,6 @@ const MimoSettingsModalInner: React.FC = () => {
   const setThinkingLevel = useMimoStore((s) => s.setThinkingLevel);
   const showThinking = useMimoStore((s) => s.showThinking);
   const setShowThinking = useMimoStore((s) => s.setShowThinking);
-  const webSearchEnabled = useMimoStore((s) => s.webSearchEnabled);
-  const setWebSearchEnabled = useMimoStore((s) => s.setWebSearchEnabled);
   const autoRouteCommands = useMimoStore((s) => s.autoRouteCommands);
   const setAutoRouteCommands = useMimoStore((s) => s.setAutoRouteCommands);
   const allowModelFallback = useMimoStore((s) => s.allowModelFallback);
@@ -130,6 +153,24 @@ const MimoSettingsModalInner: React.FC = () => {
   const customPromptInstruction = useStyleDnaStore((s) => s.customPromptInstruction || '');
   const setCustomPromptInstruction = useStyleDnaStore((s) => s.setCustomPromptInstruction);
   const resetToDefaults = useStyleDnaStore((s) => s.resetToDefaults);
+
+  // Intelligence 2.0 controls
+  const [intelSettings, setIntelSettings] = useState<IntelligenceSettings>(() =>
+    loadIntelligenceSettings()
+  );
+  const [learnedPrefs, setLearnedPrefs] = useState<LearnedPreference[]>(() =>
+    loadLearnedPreferences()
+  );
+  const [intelResetToast, setIntelResetToast] = useState(false);
+
+  const updateIntelSetting = (partial: Partial<IntelligenceSettings>) => {
+    const next = saveIntelligenceSettings(partial);
+    setIntelSettings(next);
+  };
+
+  const refreshLearnedPrefs = () => {
+    setLearnedPrefs(loadLearnedPreferences());
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -208,8 +249,6 @@ const MimoSettingsModalInner: React.FC = () => {
       : 'Unknown';
   const liveStatus = quota.liveApiStatus || (isByokActive ? 'HEALTHY' : 'UNCONFIGURED');
   const modelUsageToday = quota.modelUsageToday || {};
-  const monthlyDocGenCount = quota.monthlyDocGenCount ?? 0;
-  const dailyUsagePercent = quota.dailyUsagePercent ?? 0;
 
   return createPortal(
     <div
@@ -236,7 +275,7 @@ const MimoSettingsModalInner: React.FC = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-[var(--muted)] bg-[var(--surface)] border border-[var(--border)] rounded-sm">
-              Ctrl+Shift+G
+              Ctrl+Shift+L
             </kbd>
             <button
               type="button"
@@ -311,30 +350,32 @@ const MimoSettingsModalInner: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                      Default Thinking Effort
-                    </label>
-                    <div className="grid grid-cols-5 gap-1">
-                      {THINKING_OPTIONS.map((opt) => {
-                        const active = thinkingLevel === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setThinkingLevel(opt.id)}
-                            className={`py-1.5 px-2 rounded-sm border text-[11px] font-medium transition-colors cursor-pointer ${
-                              active
-                                ? 'border-brand-600 bg-brand-600 text-white'
-                                : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
+                  {(THINKING_OPTIONS_BY_MODEL[selectedModel] || THINKING_OPTIONS_BY_MODEL.default).length > 0 && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                        Default Thinking Effort
+                      </label>
+                      <div className="grid grid-cols-4 gap-1">
+                        {(THINKING_OPTIONS_BY_MODEL[selectedModel] || THINKING_OPTIONS_BY_MODEL.default).map((opt) => {
+                          const active = thinkingLevel === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setThinkingLevel(opt.id)}
+                              className={`py-1.5 px-2 rounded-sm border text-[11px] font-medium transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-brand-600 bg-brand-600 text-white'
+                                  : 'border-[var(--border)] bg-[var(--elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="space-y-1.5">
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
@@ -374,12 +415,6 @@ const MimoSettingsModalInner: React.FC = () => {
                   description="Display Mimo's reasoning timeline steps while generating responses."
                   checked={showThinking}
                   onChange={setShowThinking}
-                />
-                <ToggleRow
-                  label="Web Search Grounding"
-                  description="Allow Mimo to ground factual answers with live web search."
-                  checked={webSearchEnabled}
-                  onChange={setWebSearchEnabled}
                 />
                 <ToggleRow
                   label="Auto-Route Slash Commands"
@@ -671,7 +706,143 @@ const MimoSettingsModalInner: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 4: USAGE & TELEMETRY */}
+          {/* TAB 4: MIMO INTELLIGENCE 2.0 */}
+          {activeTab === 'intelligence' && (
+            <div className="space-y-4">
+              <div className="border border-[var(--border)] rounded-sm divide-y divide-[var(--border)] bg-[var(--elevated)]">
+                <ToggleRow
+                  label="Learn from my interactions"
+                  description="Store behavioral patterns, workflow sequences, and style preferences locally."
+                  checked={intelSettings.learnFromInteractions}
+                  onChange={(v) => updateIntelSetting({ learnFromInteractions: v })}
+                />
+                <ToggleRow
+                  label="Proactive suggestions"
+                  description="Recommend contextual next actions based on document structure and history."
+                  checked={intelSettings.proactiveSuggestions}
+                  onChange={(v) => updateIntelSetting({ proactiveSuggestions: v })}
+                />
+                <ToggleRow
+                  label="Document awareness"
+                  description="Adapt suggestions and profiles to the active document category."
+                  checked={intelSettings.documentAwareness}
+                  onChange={(v) => updateIntelSetting({ documentAwareness: v })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                    Learned Preferences
+                  </label>
+                  <span className="text-[10.5px] font-mono text-[var(--muted)] tabular-nums">
+                    {learnedPrefs.length} stored locally
+                  </span>
+                </div>
+
+                {learnedPrefs.length === 0 ? (
+                  <div className="p-3.5 rounded-sm border border-[var(--border)] bg-[var(--elevated)] text-[11px] text-[var(--muted)]">
+                    No learned preferences recorded yet. Mimo learns preferences locally as you chat and edit.
+                  </div>
+                ) : (
+                  <div className="border border-[var(--border)] rounded-sm divide-y divide-[var(--border)] bg-[var(--elevated)]">
+                    {learnedPrefs.map((pref) => (
+                      <div
+                        key={`${pref.scope}:${pref.scopeId || 'default'}:${pref.key}`}
+                        className="px-3.5 py-2 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-xs text-[var(--text)]">
+                              {pref.key}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded-sm bg-[var(--subtle)] border border-[var(--border)] text-[10px] font-mono text-[var(--text)]">
+                              {String(pref.value)}
+                            </span>
+                            <span className="text-[10px] font-mono text-[var(--muted)] tabular-nums">
+                              {Math.round(pref.confidence * 100)}%
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-[var(--muted)]">
+                            {pref.source} · {pref.scope}
+                            {pref.locked ? ' · Locked' : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              togglePreferenceLock(pref.key, pref.scope, pref.scopeId);
+                              refreshLearnedPrefs();
+                            }}
+                            className="p-1.5 rounded-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--subtle)] transition-colors cursor-pointer"
+                            title={pref.locked ? 'Unlock preference' : 'Lock preference'}
+                            aria-label={pref.locked ? 'Unlock preference' : 'Lock preference'}
+                          >
+                            {pref.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteLearnedPreference(pref.key, pref.scope, pref.scopeId);
+                              refreshLearnedPrefs();
+                            }}
+                            className="p-1.5 rounded-sm text-[var(--muted)] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                            title="Delete preference"
+                            aria-label="Delete preference"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3.5 rounded-sm border border-[var(--border)] bg-[var(--elevated)] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--text-secondary)]">
+                  Personalization stored locally (30-day event retention · 5MB cap).
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const profile = exportIntelligenceProfile();
+                      const blob = new Blob([JSON.stringify(profile, null, 2)], {
+                        type: 'application/json',
+                      });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'mimo-intelligence-profile.json';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                    className="px-2.5 py-1.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-[11px] font-medium text-[var(--text)] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Export Profile</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetAllIntelligenceData();
+                      refreshLearnedPrefs();
+                      setIntelResetToast(true);
+                      setTimeout(() => setIntelResetToast(false), 2500);
+                    }}
+                    className="px-2.5 py-1.5 rounded-sm border border-rose-300 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>{intelResetToast ? 'Cleared' : 'Clear Learned Data'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: USAGE & TELEMETRY */}
           {activeTab === 'usage' && (
             <div className="space-y-4 tabular-nums">
               {/* Connection Bar */}
@@ -831,21 +1002,6 @@ const MimoSettingsModalInner: React.FC = () => {
                     );
                   })}
                 </div>
-              </div>
-
-              {/* Monthly Doc Generator */}
-              <div className="p-3.5 rounded-sm border border-[var(--border)] bg-[var(--elevated)] flex items-center justify-between gap-3">
-                <div>
-                  <div className="font-medium text-xs text-[var(--text)]">Monthly AI Doc Generator</div>
-                  <div className="text-[10.5px] text-[var(--muted)]">
-                    {isByokActive
-                      ? 'Unconstrained multi-chapter generation with your connected key.'
-                      : `${Math.max(0, 3 - monthlyDocGenCount)} generation(s) remaining this month (${Math.round(dailyUsagePercent)}% daily capacity used).`}
-                  </div>
-                </div>
-                <span className="font-mono text-[11px] text-[var(--text-secondary)] shrink-0">
-                  {isByokActive ? 'Direct BYOK' : `${monthlyDocGenCount} / 3`}
-                </span>
               </div>
             </div>
           )}

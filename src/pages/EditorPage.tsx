@@ -350,7 +350,7 @@ export const EditorPage: React.FC = () => {
     []
   );
 
-  // Global Keyboard Shortcuts (Ctrl+O, Ctrl+E, Ctrl+S, Ctrl+F, Esc)
+  // Global Keyboard Shortcuts (Ctrl+O, Ctrl+E, Ctrl+S, Ctrl+F, Ctrl+Shift+L, Esc)
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
@@ -387,7 +387,9 @@ export const EditorPage: React.FC = () => {
         setFindMode('replace');
         setIsFindOpen(true);
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'g') {
+
+      // Ctrl+Shift+L -> Toggle Mimo Settings Modal
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'l') {
         e.preventDefault();
         e.stopPropagation();
         const mimoStore = useMimoStore.getState();
@@ -396,7 +398,6 @@ export const EditorPage: React.FC = () => {
         } else {
           mimoStore.openSettingsModal('general');
         }
-        return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
@@ -427,7 +428,9 @@ export const EditorPage: React.FC = () => {
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown, { capture: true });
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown, { capture: true });
+    return () => {
+      window.removeEventListener('keydown', handleGlobalKeyDown, { capture: true });
+    };
   }, [doc, slash.isSlashMenuOpen, modals, setViewMode]);
 
   // Telemetry computations offloaded to background Web Worker (Bug 1: 5500 LOC crash fix)

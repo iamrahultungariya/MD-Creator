@@ -166,3 +166,160 @@ export function extractASTSlidingContext(
     isSlidingApplied: true,
   };
 }
+
+export type DocumentCategory =
+  | 'study'
+  | 'technical'
+  | 'research'
+  | 'journal'
+  | 'business'
+  | 'general';
+
+export interface DocumentProfile {
+  documentId: string;
+  revision: number;
+  category: DocumentCategory;
+  categoryConfidence: number;
+  language: 'english' | 'hinglish' | 'mixed';
+  wordCount: number;
+  headingCount: number;
+  codeBlockCount: number;
+  tableCount: number;
+  formulaCount: number;
+  topics: string[];
+  incompleteSections: string[];
+  lastModifiedAt: number;
+}
+
+const profileCache = new Map<string, { fingerprint: string; profile: DocumentProfile }>();
+
+function quickFingerprint(title: string, content: string): string {
+  const len = content.length;
+  const head = content.slice(0, 64);
+  const tail = content.slice(Math.max(0, len - 64));
+  return `${title.length}:${len}:${head}:${tail}`;
+}
+
+/**
+ * Extracts a cached DocumentProfile from Markdown without re-parsing on unchanged content.
+ */
+export function profileDocument(
+  documentId: string,
+  docTitle: string,
+  content: string,
+  revision: number = 1
+): DocumentProfile {
+  const fingerprint = quickFingerprint(docTitle || '', content || '');
+  const cached = profileCache.get(documentId);
+  if (cached && cached.fingerprint === fingerprint) {
+    return cached.profile;
+  }
+
+  const text = content || '';
+  const lower = `${docTitle || ''} ${text}`.toLowerCase();
+  const lines = text.split('\n');
+
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const codeBlockCount = Math.floor((text.match(/```/g) || []).length / 2);
+  const tableCount = (text.match(/^\|.+\|\s*\r?\n\|[\s:-]+\|/gm) || []).length;
+  const formulaCount =
+    (text.match(/\$\$[\s\S]*?\$\$/g) || []).length +
+    (text.match(/(?<!\$)\$[^$\n]+\$(?!\$)/g) || []).length;
+
+  const headings: Array<{ level: number; title: string; lineIdx: number }> = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(#{1,4})\s+(.+)$/);
+    if (m) headings.push({ level: m[1].length, title: m[2].trim(), lineIdx: i });
+  }
+
+  // Detect incomplete sections (leaf headings with empty body or any heading with TODO/TBD/WIP)
+  const incompleteSections: string[] = [];
+  for (let i = 0; i < headings.length; i++) {
+    const start = headings[i].lineIdx + 1;
+    const nextHeading = i + 1 < headings.length ? headings[i + 1] : null;
+    const end = nextHeading ? nextHeading.lineIdx : lines.length;
+    const body = lines.slice(start, end).join(' ').trim();
+    const hasSubheading = nextHeading !== null && nextHeading.level > headings[i].level;
+    if ((!hasSubheading && body.length === 0) || /\b(todo|tbd|wip|placeholder)\b/i.test(body)) {
+      incompleteSections.push(headings[i].title);
+    }
+  }
+
+  // Classify document category
+  const scores: Record<DocumentCategory, number> = {
+    study: 0,
+    technical: 0,
+    research: 0,
+    journal: 0,
+    business: 0,
+    general: 0.5,
+  };
+
+  if (/\b(unit\s*\d+|exam|syllabus|notes|lecture|chapter|definition|theorem|quiz|revision)\b/.test(lower)) {
+    scores.study += 2.5;
+  }
+  if (formulaCount > 0) scores.study += 1;
+
+  if (codeBlockCount > 0 || /\b(api|architecture|typescript|react|database|schema|endpoint|bug|deploy|docker|sql)\b/.test(lower)) {
+    scores.technical += 2.5 + Math.min(2, codeBlockCount * 0.5);
+  }
+
+  if (/\b(abstract|methodology|hypothesis|citation|references|experiment|dataset|findings|et al)\b/.test(lower)) {
+    scores.research += 2.5;
+  }
+
+  if (/\b(today|feeling|grateful|reflection|diary|morning|journal|mood|thoughts)\b/.test(lower)) {
+    scores.journal += 2.5;
+  }
+
+  if (/\b(roadmap|okr|kpi|revenue|quarter|stakeholder|milestone|pricing|prd|strategy)\b/.test(lower)) {
+    scores.business += 2.5;
+  }
+
+  let bestCategory: DocumentCategory = 'general';
+  let bestScore = scores.general;
+  let secondScore = 0;
+  for (const [cat, sc] of Object.entries(scores) as Array<[DocumentCategory, number]>) {
+    if (sc > bestScore) {
+      secondScore = bestScore;
+      bestScore = sc;
+      bestCategory = cat;
+    } else if (sc > secondScore && cat !== bestCategory) {
+      secondScore = sc;
+    }
+  }
+
+  const categoryConfidence =
+    bestCategory === 'general'
+      ? 0.5
+      : Number(Math.min(0.98, 0.55 + (bestScore - secondScore) * 0.15).toFixed(2));
+
+  const hasHinglish = /\b(hai|hain|karo|karni|kaise|kyu|samjha|batao|aur|mein|isko)\b/.test(lower);
+  const language: DocumentProfile['language'] = hasHinglish ? 'hinglish' : 'english';
+
+  const topics = headings.slice(0, 6).map((h) => h.title);
+
+  const profile: DocumentProfile = {
+    documentId,
+    revision,
+    category: bestCategory,
+    categoryConfidence,
+    language,
+    wordCount: words,
+    headingCount: headings.length,
+    codeBlockCount,
+    tableCount,
+    formulaCount,
+    topics,
+    incompleteSections: incompleteSections.slice(0, 5),
+    lastModifiedAt: Date.now(),
+  };
+
+  if (profileCache.size > 50) {
+    const firstKey = profileCache.keys().next().value;
+    if (firstKey) profileCache.delete(firstKey);
+  }
+  profileCache.set(documentId, { fingerprint, profile });
+
+  return profile;
+}

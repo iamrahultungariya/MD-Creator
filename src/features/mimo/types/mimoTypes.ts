@@ -130,7 +130,7 @@ export interface MimoMessage {
   suggestedActions?: string[];
 }
 
-export type MimoSettingsTab = 'general' | 'byok' | 'style' | 'usage';
+export type MimoSettingsTab = 'general' | 'byok' | 'style' | 'intelligence' | 'usage';
 
 export type MimoContextBudgetMode = 'selection' | 'section' | 'smart' | 'full';
 

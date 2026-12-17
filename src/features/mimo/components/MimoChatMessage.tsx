@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css';
 import { autoBalanceDelimitersAndSanitize } from '../../../utils/markdownSanitizer';
 import { extractTextFromReactNode } from '../../../components/editor/markdownAlerts';
 import { formatAndDetectCodeBlock } from '../../../utils/codeBlockFormatter';
+import { copyToClipboard } from '../../../utils/clipboard';
 import { Copy, Check, ArrowDownToLine } from 'lucide-react';
 import { MimoMessage, MimoToolCall } from '../types/mimoTypes';
 import { useMimoStore } from '../stores/useMimoStore';
@@ -39,7 +40,7 @@ const STATIC_CHAT_REHYPE_PLUGINS: any[] = [
   [rehypeKatex, { output: 'htmlAndMathml', strict: false, throwOnError: false }],
 ];
 
-export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
+export const MimoChatMessage: React.FC<MimoChatMessageProps> = React.memo(({
   message,
   onApplyDiff,
   onDiscardDiff,
@@ -54,9 +55,10 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
   const [copiedCodeIndex, setCopiedCodeIndex] = useState<number | null>(null);
   const [insertedCodeIndex, setInsertedCodeIndex] = useState<number | null>(null);
   const showThinking = useMimoStore((s) => s.showThinking);
-  const currentStoreMascot = useMimoStore((s) => s.mascotState);
-
   const isStreamingThis = !message.text || (message.activity && !message.activity.isDone);
+  const currentStoreMascot = useMimoStore((s) =>
+    !message.mascotState && isStreamingThis ? s.mascotState : undefined
+  );
   const avatarState =
     message.mascotState ||
     (isStreamingThis
@@ -69,17 +71,21 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
     return autoBalanceDelimitersAndSanitize(message.text || '');
   }, [message.text]);
 
-  const handleCopyFullText = () => {
+  const handleCopyFullText = async () => {
     if (!message.text) return;
-    navigator.clipboard.writeText(message.text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    const ok = await copyToClipboard(message.text);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
   };
 
-  const handleCopyCode = (code: string, idx: number) => {
-    navigator.clipboard.writeText(code);
-    setCopiedCodeIndex(idx);
-    setTimeout(() => setCopiedCodeIndex(null), 1800);
+  const handleCopyCode = async (code: string, idx: number) => {
+    const ok = await copyToClipboard(code);
+    if (ok) {
+      setCopiedCodeIndex(idx);
+      setTimeout(() => setCopiedCodeIndex(null), 1800);
+    }
   };
 
   const handleInsertCode = (code: string, idx: number) => {
@@ -413,7 +419,6 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
                 }}
                 className="group inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full mimo-pill-surface text-neutral-700 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer font-medium"
               >
-                <span className="text-brand-500 dark:text-brand-400">✦</span>
                 <span>{action}</span>
               </button>
             ))}
@@ -421,4 +426,4 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = ({
         )}
     </div>
   );
-};
+});

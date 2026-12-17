@@ -66,7 +66,11 @@ import { routeSlashCommandTask } from '../core/model-registry';
 import { telemetryService } from '../../../services/telemetryService';
 import { fetchPinnedDocReferences, formatPinnedDocsPromptLayer } from '../services/docPinningService';
 import { extractEpisodicBulletsLocally, shouldCompressEpisodicTurns } from '../services/episodicMemoryEngine';
-import { recordTaskExecution } from '../services/mimoScoreboardService';
+import { recordTaskExecution, classifyPromptIntent } from '../services/mimoScoreboardService';
+import { observePreferenceSignalsFromPrompt } from '../services/preferenceMemoryService';
+import { profileDocument } from '../services/astContextEngine';
+import { recordWorkflowAction, detectAndRecordGoalFromPrompt } from '../services/workflowPredictorService';
+import { queueIntelligenceEvent } from '../services/intelligenceStorageService';
 import {
   parseSlashCommand,
   executeCompactCommand,
@@ -628,6 +632,22 @@ export function useMimoChatStream({
       // Update task scoreboard in IndexedDB & trigger debounced cloud sync
       recordTaskExecution(raw).catch((err) => {
         console.warn('[MimoScoreboard] Failed to record task execution:', err);
+      });
+      observePreferenceSignalsFromPrompt(raw, docId);
+      const docProfile = profileDocument(docId, title, content);
+      const classifiedIntent = classifyPromptIntent(raw);
+      recordWorkflowAction(classifiedIntent, docId, docProfile.category);
+      detectAndRecordGoalFromPrompt(raw, docId);
+      queueIntelligenceEvent({
+        type: 'query_submitted',
+        sessionId: docId || 'session',
+        intent: classifiedIntent,
+        documentType: docProfile.category,
+        documentId: docId,
+        metadata: {
+          modelId: selectedModel,
+          thinkingLevel,
+        },
       });
 
       // Refresh rolling episodic memory after successful turn

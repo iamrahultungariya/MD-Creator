@@ -62,17 +62,15 @@ const CloudSyncModal = React.lazy(() =>
 );
 
 export const DocumentsPage: React.FC = () => {
-  const {
-    currentTab,
-    setCurrentTab,
-    searchQuery: search,
-    setSearchQuery: setSearch,
-    activeTag,
-    setActiveTag,
-    viewMode,
-    setViewMode,
-    resetFilters,
-  } = useDocumentFilterStore();
+  const currentTab = useDocumentFilterStore((s) => s.currentTab);
+  const setCurrentTab = useDocumentFilterStore((s) => s.setCurrentTab);
+  const search = useDocumentFilterStore((s) => s.searchQuery);
+  const setSearch = useDocumentFilterStore((s) => s.setSearchQuery);
+  const activeTag = useDocumentFilterStore((s) => s.activeTag);
+  const setActiveTag = useDocumentFilterStore((s) => s.setActiveTag);
+  const viewMode = useDocumentFilterStore((s) => s.viewMode);
+  const setViewMode = useDocumentFilterStore((s) => s.setViewMode);
+  const resetFilters = useDocumentFilterStore((s) => s.resetFilters);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [isLocalFolderOpen, setIsLocalFolderOpen] = useState(false);
   const [cloneToast, setCloneToast] = useState<{ title: string; id: string } | null>(null);
@@ -103,7 +101,7 @@ export const DocumentsPage: React.FC = () => {
 
   const effectivePageSize = isMobileViewport ? 6 : pageSize;
 
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const confirm = useConfirm();

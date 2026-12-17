@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useMimoStore } from '../stores/useMimoStore';
 import { MimoToolCall } from '../types/mimoTypes';
+import { recordSuggestionFeedback } from '../services/mimoScoreboardService';
 
 export interface UseMimoDocumentActionsProps {
   content: string;
@@ -33,6 +34,7 @@ export function useMimoDocumentActions({
         setContent(res.nextContent);
         executeSave(res.nextContent, title);
         onToast('✨ Applied Mimo changes to document!');
+        recordSuggestionFeedback('grammar_polish', 'edit_accepted').catch(() => {});
         if (hunkId) {
           updateLastMessage((m) => {
             if (m.diffHunk && m.diffHunk.id === hunkId) {
@@ -52,6 +54,7 @@ export function useMimoDocumentActions({
     (hunkId?: string) => {
       discardActiveDiff();
       onToast('Discarded proposed changes.');
+      recordSuggestionFeedback('grammar_polish', 'edit_rejected').catch(() => {});
       if (hunkId) {
         updateLastMessage((m) => {
           if (m.diffHunk && m.diffHunk.id === hunkId) {
@@ -127,6 +130,7 @@ export function useMimoDocumentActions({
         return m;
       });
       setMascotState('happy');
+      recordSuggestionFeedback(name, 'operation_completed', args.description).catch(() => {});
     },
     [content, setContent, executeSave, title, onToast, onInsertSnippet, handleInsertSnippet, updateLastMessage, setMascotState]
   );
@@ -140,6 +144,7 @@ export function useMimoDocumentActions({
         return m;
       });
       onToast('Action discarded.');
+      recordSuggestionFeedback('tool_call', 'suggestion_dismissed').catch(() => {});
     },
     [updateLastMessage, onToast]
   );
@@ -150,6 +155,7 @@ export function useMimoDocumentActions({
         setContent(previousContentBeforeToolRef.current);
         executeSave(previousContentBeforeToolRef.current, title);
         onToast('↺ Undid applied Mimo action.');
+        recordSuggestionFeedback(toolCall.name, 'edit_undone', toolCall.arguments?.description).catch(() => {});
         updateLastMessage((m) => {
           if (m.toolCall && m.toolCall.id === toolCall.id) {
             return { ...m, toolCall: { ...m.toolCall, isApplied: false } };

@@ -44,6 +44,9 @@ export default defineConfig({
     port: 5173,
     host: true
   },
+  optimizeDeps: {
+    exclude: ['pdfjs-dist'],
+  },
   define: {
     __APP_BUILD_ID__: JSON.stringify(BUILD_ID),
   },

@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
-import { Check, X, GitPullRequest, ArrowRight, Copy, CheckCheck } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Check, X, GitPullRequest, ArrowRight, Copy, CheckCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { MimoDiffHunk } from '../types/mimoTypes';
 import { computeLineDiff } from '../services/diffService';
+import { copyToClipboard } from '../../../utils/clipboard';
+
+const INITIAL_VISIBLE_LINES = 3;
+const LOAD_MORE_STEP = 25;
 
 interface MimoDiffCardProps {
   hunk: MimoDiffHunk;
@@ -11,15 +15,26 @@ interface MimoDiffCardProps {
 
 export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDiscard }) => {
   const [copied, setCopied] = useState(false);
-  const { lines, additions, deletions } = computeLineDiff(
-    hunk.originalLines,
-    hunk.proposedLines
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_LINES);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_LINES);
+  }, [hunk.id]);
+
+  const { lines, additions, deletions } = useMemo(
+    () => computeLineDiff(hunk.originalLines, hunk.proposedLines),
+    [hunk.originalLines, hunk.proposedLines]
   );
 
-  const handleCopyProposed = () => {
-    navigator.clipboard.writeText(hunk.proposedLines);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+  const visibleLines = lines.slice(0, visibleCount);
+  const remainingCount = Math.max(0, lines.length - visibleCount);
+
+  const handleCopyProposed = async () => {
+    const ok = await copyToClipboard(hunk.proposedLines);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
   };
 
   return (
@@ -84,9 +99,9 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
         </div>
       )}
 
-      {/* Modern Line-Numbered Diff Gutter */}
-      <div className="font-mono text-[11px] leading-relaxed max-h-56 overflow-y-auto bg-white/60 dark:bg-slate-950/85 text-slate-800 dark:text-slate-200 select-text divide-y divide-sky-100/60 dark:divide-slate-900/60">
-        {lines.map((l, idx) => {
+      {/* Windowed / Virtualized Line-Numbered Diff Gutter */}
+      <div className="font-mono text-[11px] leading-relaxed max-h-64 overflow-y-auto bg-white/60 dark:bg-slate-950/85 text-slate-800 dark:text-slate-200 select-text divide-y divide-sky-100/60 dark:divide-slate-900/60">
+        {visibleLines.map((l, idx) => {
           if (l.type === 'added') {
             return (
               <div
@@ -130,6 +145,48 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
             </div>
           );
         })}
+
+        {(remainingCount > 0 || visibleCount > INITIAL_VISIBLE_LINES) && (
+          <div className="px-3 py-1.5 bg-neutral-50/90 dark:bg-slate-900/90 flex items-center justify-between gap-2 text-[11px] font-sans">
+            {remainingCount > 0 ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
+                  className="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 hover:underline font-medium cursor-pointer"
+                >
+                  <ChevronDown className="w-3 h-3" />
+                  <span>
+                    Load more ({Math.min(LOAD_MORE_STEP, remainingCount)} of {remainingCount} remaining)
+                  </span>
+                </button>
+                {remainingCount > LOAD_MORE_STEP && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(lines.length)}
+                    className="text-[10px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 underline cursor-pointer"
+                  >
+                    Show all ({lines.length})
+                  </button>
+                )}
+              </div>
+            ) : (
+              <span className="text-[10px] text-neutral-400 font-mono">
+                Showing all {lines.length} lines
+              </span>
+            )}
+            {visibleCount > INITIAL_VISIBLE_LINES && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount(INITIAL_VISIBLE_LINES)}
+                className="inline-flex items-center gap-1 text-[10px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 cursor-pointer ml-auto"
+              >
+                <ChevronUp className="w-3 h-3" />
+                <span>Collapse</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Action Footer */}
