@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   X, 
   Share2, 
@@ -15,7 +16,6 @@ import {
 import { publishBundle, PublishOptions } from '../../services/publishService';
 import { DocumentMetadata } from '../../db';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { QuickAuthModal } from '../auth/QuickAuthModal';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { ModalPortal } from '../common/ModalPortal';
 
@@ -45,7 +45,7 @@ export const BulkShareModal: React.FC<BulkShareModalProps> = ({
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const navigate = useNavigate();
 
   if (!isOpen) return null;
 
@@ -58,7 +58,8 @@ export const BulkShareModal: React.FC<BulkShareModalProps> = ({
 
   const handlePublish = async () => {
     if (!user?.id) {
-      setIsAuthOpen(true);
+      onClose();
+      navigate('/auth');
       return;
     }
 
@@ -87,7 +88,6 @@ export const BulkShareModal: React.FC<BulkShareModalProps> = ({
   };
 
   return (
-    <>
       <ModalPortal isOpen={isOpen} onClose={onClose}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm font-sans select-none animate-in fade-in duration-150">
           <div
@@ -349,16 +349,5 @@ export const BulkShareModal: React.FC<BulkShareModalProps> = ({
         </div>
       </div>
     </ModalPortal>
-
-      {/* Quick Auth Modal if not signed in */}
-      <QuickAuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        onSuccess={() => {
-          setIsAuthOpen(false);
-          handlePublish();
-        }}
-      />
-    </>
   );
 };

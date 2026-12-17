@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useCheckoutModalStore } from '../../stores/useCheckoutModalStore';
 import { useAuthStore, isUserPro } from '../../stores/useAuthStore';
@@ -13,10 +14,10 @@ import {
   EarlyBirdReservation,
 } from '../../services/paymentService';
 import { redeemProCoupon, VALID_COUPON_CODES } from '../../services/couponService';
-import { QuickAuthModal } from '../auth/QuickAuthModal';
 import { sanitizeCouponCode } from '../../utils/disposableEmailBlocklist';
 
 export const CheckoutModal: React.FC = () => {
+  const navigate = useNavigate();
   const { isOpen, closeCheckout, selectedPlanId } = useCheckoutModalStore();
   const { user } = useAuthStore();
   const [saleStatus, setSaleStatus] = useState(() => getWinterSaleStatus());
@@ -25,7 +26,6 @@ export const CheckoutModal: React.FC = () => {
   const [showPromoInput, setShowPromoInput] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [savedReservation, setSavedReservation] = useState<EarlyBirdReservation | null>(null);
   const [reservationSuccess, setReservationSuccess] = useState<string | null>(null);
   const [promoSuccess, setPromoSuccess] = useState<string | null>(null);
@@ -116,7 +116,8 @@ export const CheckoutModal: React.FC = () => {
   const handlePolarCheckout = async () => {
     setErrorMessage(null);
     if (!user) {
-      setIsAuthModalOpen(true);
+      closeCheckout();
+      navigate('/auth');
       return;
     }
 
@@ -177,7 +178,6 @@ export const CheckoutModal: React.FC = () => {
   };
 
   return (
-    <>
       <dialog
         ref={dialogRef}
         {...({ closedby: 'any' } as any)}
@@ -368,7 +368,10 @@ export const CheckoutModal: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setIsAuthModalOpen(true)}
+                    onClick={() => {
+                      closeCheckout();
+                      navigate('/auth');
+                    }}
                     className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
                   >
                     Sign In / Create Account
@@ -444,15 +447,5 @@ export const CheckoutModal: React.FC = () => {
           </p>
         </div>
       </dialog>
-
-      {/* Embedded Quick Auth Modal for seamless sign-in */}
-      <QuickAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={() => {
-          setIsAuthModalOpen(false);
-        }}
-      />
-    </>
   );
 };

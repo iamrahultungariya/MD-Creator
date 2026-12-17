@@ -368,15 +368,21 @@ export async function initiatePolarCheckout(
   }
 
   try {
-    const {
+    let {
       data: { session },
     } = await supabase.auth.getSession();
 
-    if (!session?.user) {
+    if (!session?.access_token) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      session = refreshed.session;
+    }
+
+    if (!session?.user || !session?.access_token) {
       return {
         success: false,
         status: 'error',
-        message: 'Please sign in first to continue to checkout.',
+        message:
+          'No active session found. If you just signed up, please confirm your email first (or sign out and sign back in).',
       };
     }
 

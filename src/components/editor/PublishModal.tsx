@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Eye, 
   Edit3, 
@@ -21,7 +22,6 @@ import {
 } from '../../services/publishService';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuthStore } from '../../stores/useAuthStore';
-import { QuickAuthModal } from '../auth/QuickAuthModal';
 import { ModalPortal } from '../common/ModalPortal';
 import { telemetryService } from '../../services/telemetryService';
 
@@ -49,7 +49,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const navigate = useNavigate();
 
   const { user } = useAuthStore();
   const hasCloud = isSupabaseConfigured();
@@ -95,7 +95,8 @@ export const PublishModal: React.FC<PublishModalProps> = ({
 
   const handlePublish = async () => {
     if (!user?.id) {
-      setIsAuthOpen(true);
+      onClose();
+      navigate('/auth');
       return;
     }
 
@@ -393,13 +394,6 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             </div>
           )}
         </div>
-
-        {/* Floating Quick Auth Modal */}
-        <QuickAuthModal
-          isOpen={isAuthOpen}
-          onClose={() => setIsAuthOpen(false)}
-          onSuccess={() => handlePublish()}
-        />
       </div>
     </ModalPortal>
   );

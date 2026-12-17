@@ -8,7 +8,7 @@ export interface UserProfile {
   email: string;
   displayName: string;
   avatarUrl: string;
-  subscriptionTier?: 'free' | 'pro' | 'team';
+  subscriptionTier?: 'free' | 'pro' | 'team' | 'lifetime';
   proExpiresAt?: string | null;
 }
 
@@ -73,7 +73,11 @@ export const setLocalProUnlocked = (unlocked: boolean): void => {
 export const isUserPro = (user?: UserProfile | null): boolean => {
   if (isHolidayFreeProActive() || isLocalProUnlocked()) return true;
   if (!user) return false;
-  return user.subscriptionTier === 'pro' || user.subscriptionTier === 'team';
+  return (
+    user.subscriptionTier === 'pro' ||
+    user.subscriptionTier === 'team' ||
+    user.subscriptionTier === 'lifetime'
+  );
 };
 
 // ─── Avatar helper ────────────────────────────────────────────────────────────
@@ -104,7 +108,7 @@ let authSubscription: { unsubscribe: () => void } | null = null;
 
 async function buildUserProfile(u: any): Promise<UserProfile> {
   const isPromo = isHolidayFreeProActive() || isLocalProUnlocked();
-  let tier: 'free' | 'pro' | 'team' = isPromo ? 'pro' : 'free';
+  let tier: 'free' | 'pro' | 'team' | 'lifetime' = isPromo ? 'pro' : 'free';
   let proExpiresAt: string | null = isHolidayFreeProActive() ? PROMO_FREE_PRO_UNTIL : null;
 
   if (isSupabaseConfigured() && supabase) {
@@ -246,7 +250,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       if (data.user) {
         const isPromo = isHolidayFreeProActive();
-        let tier: 'free' | 'pro' | 'team' = isPromo ? 'pro' : 'free';
+        let tier: 'free' | 'pro' | 'team' | 'lifetime' = isPromo ? 'pro' : 'free';
         let proExpiresAt: string | null = isPromo ? PROMO_FREE_PRO_UNTIL : null;
 
         // Fetch user profile from database

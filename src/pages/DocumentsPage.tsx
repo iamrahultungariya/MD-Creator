@@ -60,9 +60,6 @@ const BulkShareModal = React.lazy(() =>
 const CloudSyncModal = React.lazy(() =>
   import('../components/common/CloudSyncModal').then((m) => ({ default: m.CloudSyncModal }))
 );
-const QuickAuthModal = React.lazy(() =>
-  import('../components/auth/QuickAuthModal').then((m) => ({ default: m.QuickAuthModal }))
-);
 
 export const DocumentsPage: React.FC = () => {
   const {
@@ -81,7 +78,6 @@ export const DocumentsPage: React.FC = () => {
   const [cloneToast, setCloneToast] = useState<{ title: string; id: string } | null>(null);
   const [undoDeleteToast, setUndoDeleteToast] = useState<{ id: string; title: string } | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isBulkShareOpen, setIsBulkShareOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isMoreActionsOpen, setIsMoreActionsOpen] = useState(false);
@@ -465,7 +461,7 @@ export const DocumentsPage: React.FC = () => {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setIsAuthOpen(true)}
+                    onClick={() => navigate('/auth')}
                     className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 text-brand-600 dark:text-brand-400 border border-brand-200 dark:border-brand-800/60 cursor-pointer transition-colors shadow-2xs font-sans"
                     title="Your notes are currently saved only in this browser. Click to back up to cloud."
                   >
@@ -876,16 +872,6 @@ export const DocumentsPage: React.FC = () => {
             isOpen={isCreateModalOpen}
             onClose={() => setIsCreateModalOpen(false)}
             defaultFolderTag={activeTag !== 'All' ? activeTag : undefined}
-          />
-        </React.Suspense>
-      )}
-
-      {/* P5: Quick Auth Modal for Cloud Sync (Lazy loaded on demand) */}
-      {isAuthOpen && (
-        <React.Suspense fallback={null}>
-          <QuickAuthModal
-            isOpen={isAuthOpen}
-            onClose={() => setIsAuthOpen(false)}
           />
         </React.Suspense>
       )}

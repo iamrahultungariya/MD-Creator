@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { ViewMode, CursorPosition } from '../features/editor/types';
 import type { LintIssue } from '../features/editor/extensions/markdownLinter';
@@ -17,7 +17,6 @@ import { useMarkdownWorker } from '../hooks/useMarkdownWorker';
 import { CodeMirrorEditorHandle } from '../features/editor/components/CodeMirrorEditor';
 import { writeLocalFile } from '../services/localFolderService';
 import { isCurrentUserAdmin } from '../utils/adminAuth';
-import { QuickAuthModal } from '../components/auth/QuickAuthModal';
 import { CloudSyncNudgeToast } from '../features/editor/components/CloudSyncNudgeToast';
 import { LinkManagerModal } from '../components/editor/LinkManagerModal';
 import { useFeedbackPrompt } from '../hooks/useFeedbackPrompt';
@@ -41,6 +40,7 @@ const MimoDrawer = React.lazy(() =>
 );
 
 export const EditorPage: React.FC = () => {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const editorRef = useRef<CodeMirrorEditorHandle>(null);
 
@@ -54,7 +54,6 @@ export const EditorPage: React.FC = () => {
   const [isFindOpen, setIsFindOpen] = useState(false);
   const [findMode, setFindMode] = useState<'find' | 'replace'>('find');
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isLinkManagerOpen, setIsLinkManagerOpen] = useState(false);
 
   useEffect(() => {
@@ -496,7 +495,7 @@ export const EditorPage: React.FC = () => {
           setIsExportMenuOpen={modals.setIsExportMenuOpen}
           onOpenPublish={() => modals.setIsPublishModalOpen(true)}
           onOpenLocalFolder={() => modals.setIsLocalFolderOpen(true)}
-          onOpenAuth={() => setIsAuthModalOpen(true)}
+          onOpenAuth={() => navigate('/auth')}
           mobileTab={mobileTab}
           onSelectMobileTab={setMobileTab}
         />
@@ -679,17 +678,10 @@ export const EditorPage: React.FC = () => {
         onSelectLocalFile={handleSelectLocalFile}
       />
 
-      {/* Floating Quick Cloud Backup / Auth Modal */}
-      <QuickAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={() => showToast('☁️ Cloud backup active! Notes synced.')}
-      />
-
       {/* Gentle Floating Safety Prompt (120+ words) */}
       <CloudSyncNudgeToast
         wordCount={stats.words}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenAuth={() => navigate('/auth')}
       />
 
       {/* Discovery Feedback Prompt Toast (Bottom-Left) & Success Banner */}
