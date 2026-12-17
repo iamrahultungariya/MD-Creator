@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useCheckoutModalStore } from '../stores/useCheckoutModalStore';
 import {
   CLOUD_SYNC_FAIR_USE_GB,
-  fetchWinterSaleStatus,
-  getWinterSaleStatus,
-  WinterSaleStatus,
+  LIFETIME_PRICE_DISPLAY,
 } from '../services/paymentService';
 import { Footer } from '../components/home/Footer';
 
@@ -33,11 +31,6 @@ const COMPARISON_FEATURES: FeatureRow[] = [
 
 export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
-  const [saleStatus, setSaleStatus] = useState<WinterSaleStatus>(() => getWinterSaleStatus());
-
-  useEffect(() => {
-    fetchWinterSaleStatus().then(setSaleStatus);
-  }, []);
 
   const handleStartFree = () => {
     navigate('/editor');
@@ -104,7 +97,7 @@ export const PricingPage: React.FC = () => {
               <div className="mb-6 pb-6 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums">
-                    $0
+                    ₹0
                   </span>
                   <span className="text-xs text-neutral-500 font-mono">forever</span>
                 </div>
@@ -142,12 +135,10 @@ export const PricingPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Card 2: Lifetime — $29 Winter Sale (first 20 users), then $49 */}
+          {/* Card 2: Lifetime — ₹2,799 one-time */}
           <div className="p-6 sm:p-8 rounded-md border-2 border-brand-500/70 dark:border-brand-500/60 bg-white dark:bg-neutral-900 shadow-md flex flex-col justify-between relative">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-brand-600 text-white font-mono text-[10px] font-bold uppercase tracking-wider shadow-xs whitespace-nowrap tabular-nums">
-              {saleStatus.isWinterSaleActive
-                ? `Winter Sale · ${saleStatus.seatsLeft} of ${saleStatus.totalSeats} seats left`
-                : 'Lifetime License'}
+              Lifetime License
             </div>
             <div>
               <div className="font-mono text-xs uppercase tracking-wider text-brand-600 dark:text-brand-400 font-semibold mb-2">
@@ -159,19 +150,12 @@ export const PricingPage: React.FC = () => {
               <div className="mb-6 pb-6 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums">
-                    ${saleStatus.activePriceUSD}
+                    {LIFETIME_PRICE_DISPLAY}
                   </span>
-                  {saleStatus.isWinterSaleActive && (
-                    <span className="text-sm font-mono text-neutral-400 line-through tabular-nums">
-                      ${saleStatus.regularPriceUSD}
-                    </span>
-                  )}
                   <span className="text-xs text-neutral-500 font-mono">one-time</span>
                 </div>
                 <div className="text-xs font-mono text-neutral-500 mt-1.5 tabular-nums">
-                  {saleStatus.isWinterSaleActive
-                    ? `Winter Sale for first ${saleStatus.totalSeats} users (${saleStatus.seatsLeft} left), then $${saleStatus.regularPriceUSD}`
-                    : `One-time payment · All v3.x releases included`}
+                  One-time payment · All v3.x releases included
                 </div>
               </div>
               <div className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold font-mono mb-3">
@@ -206,7 +190,7 @@ export const PricingPage: React.FC = () => {
               onClick={handleLifetimeCta}
               className="w-full py-2.5 px-4 rounded-md text-xs font-semibold bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white transition-colors duration-150 cursor-pointer shadow-xs tabular-nums"
             >
-              Get Lifetime Access (${saleStatus.activePriceUSD})
+              Get Lifetime Access ({LIFETIME_PRICE_DISPLAY})
             </button>
           </div>
         </div>
@@ -228,10 +212,10 @@ export const PricingPage: React.FC = () => {
                 <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 font-mono text-xs">
                   <th className="py-4 px-6 font-semibold text-neutral-700 dark:text-neutral-300">Feature</th>
                   <th className="py-4 px-6 font-semibold text-neutral-700 dark:text-neutral-300 text-center w-32 sm:w-40">
-                    Free ($0)
+                    Free (₹0)
                   </th>
                   <th className="py-4 px-6 font-semibold text-brand-600 dark:text-brand-400 text-center w-36 sm:w-44 bg-brand-500/5 tabular-nums">
-                    Lifetime (${saleStatus.activePriceUSD})
+                    Lifetime ({LIFETIME_PRICE_DISPLAY})
                   </th>
                 </tr>
               </thead>
@@ -276,7 +260,7 @@ export const PricingPage: React.FC = () => {
                 What does the Lifetime license cover?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                You pay once (${saleStatus.isWinterSaleActive ? `$${saleStatus.activePriceUSD} during the 20-seat Winter Sale, $${saleStatus.regularPriceUSD} after` : `$${saleStatus.regularPriceUSD}`}) and unlock cloud sync, PDF Export Studio, DOCX export, web publishing, and version history for all v3.x releases and updates. Major future versions (v4.0+) may be offered as an optional upgrade, while your v3.x license never expires.
+                You pay once ({LIFETIME_PRICE_DISPLAY}) and unlock cloud sync, PDF Export Studio, DOCX export, web publishing, and version history for all v3.x releases and updates. Major future versions (v4.0+) may be offered as an optional upgrade, while your v3.x license never expires.
               </p>
             </div>
 
@@ -303,14 +287,14 @@ export const PricingPage: React.FC = () => {
                 What are the payment provider and refund terms?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Payments are processed securely via Razorpay / Stripe. Every Lifetime purchase includes a 14-day no-questions-asked refund — email{' '}
+                Payments are processed securely via Polar.sh. Every Lifetime purchase includes a 7-day no-questions-asked refund — email{' '}
                 <a
                   href="mailto:tungariyarahul08@gmail.com?subject=WriterMD%20Refund%20Request"
                   className="font-mono text-neutral-900 dark:text-neutral-100 underline underline-offset-4"
                 >
                   tungariyarahul08@gmail.com
                 </a>{' '}
-                within 14 days of purchase for a full refund.
+                within 7 days of purchase for a full refund.
               </p>
             </div>
           </div>

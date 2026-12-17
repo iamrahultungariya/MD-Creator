@@ -5,7 +5,6 @@ import { useCheckoutModalStore } from '../../stores/useCheckoutModalStore';
 import {
   CLOUD_SYNC_FAIR_USE_GB,
   getSavedEarlyBirdReservation,
-  getWinterSaleStatus,
 } from '../../services/paymentService';
 
 interface AccountBillingModalProps {
@@ -17,7 +16,6 @@ export const AccountBillingModal: React.FC<AccountBillingModalProps> = ({ isOpen
   const { user } = useAuthStore();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isLifetime = isUserPro(user);
-  const saleStatus = getWinterSaleStatus();
   const savedReservation = getSavedEarlyBirdReservation('lifetime');
 
   useEffect(() => {
@@ -100,14 +98,14 @@ export const AccountBillingModal: React.FC<AccountBillingModalProps> = ({ isOpen
             Cancel &amp; Refund Terms
           </div>
           <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            WriterMD has no recurring subscription to cancel. Lifetime purchases include a 14-day no-questions-asked refund — email{' '}
+            WriterMD has no recurring subscription to cancel. Lifetime purchases include a 7-day no-questions-asked refund — email{' '}
             <a
               href="mailto:tungariyarahul08@gmail.com?subject=WriterMD%20Refund%20Request"
               className="font-mono text-neutral-900 dark:text-neutral-100 underline underline-offset-4"
             >
               tungariyarahul08@gmail.com
             </a>{' '}
-            within 14 days of purchase.
+            within 7 days of purchase.
           </p>
         </div>
 
@@ -120,7 +118,7 @@ export const AccountBillingModal: React.FC<AccountBillingModalProps> = ({ isOpen
             }}
             className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-colors cursor-pointer"
           >
-            Upgrade to Lifetime (${saleStatus.activePriceUSD})
+            Upgrade to Lifetime (₹2,799)
           </button>
         )}
       </div>

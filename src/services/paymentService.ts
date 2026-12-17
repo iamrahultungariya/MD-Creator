@@ -13,6 +13,8 @@ import { setLocalProUnlocked, useAuthStore } from '../stores/useAuthStore';
 export type SubscriptionPlanId = 'lifetime';
 export type PaymentGatewayId = 'early_bird' | 'polar' | 'stripe' | 'razorpay';
 
+export const LIFETIME_PRICE_INR = 2799;
+export const LIFETIME_PRICE_DISPLAY = '₹2,799';
 export const WINTER_SALE_TOTAL_SEATS = 20;
 export const WINTER_SALE_PRICE_USD = 29;
 export const REGULAR_LIFETIME_PRICE_USD = 49;
@@ -109,10 +111,10 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanId, PlanConfig> = {
     tagline: 'Cloud sync (2 GB cap), studio exports, and web publishing — pay once.',
     priceUSD: WINTER_SALE_PRICE_USD,
     amountCentsUSD: WINTER_SALE_PRICE_USD * 100,
-    amountPaiseINR: 249900,
+    amountPaiseINR: LIFETIME_PRICE_INR * 100,
     billingInterval: 'one_time',
     intervalText: 'one-time payment · all v3.x releases',
-    badge: 'Winter Sale',
+    badge: 'Lifetime',
     features: [
       'Everything in Free (local storage, 45 slash commands, BYOK AI)',
       'Cloud sync: 2 GB fair-use cap (all documents within cap)',
@@ -201,8 +203,7 @@ export async function reserveEarlyBirdSpot(
     }
   }
 
-  const saleStatus = getWinterSaleStatus();
-  const rateLabel = `$${saleStatus.activePriceUSD} one-time`;
+  const rateLabel = `${LIFETIME_PRICE_DISPLAY} one-time`;
 
   return {
     success: true,

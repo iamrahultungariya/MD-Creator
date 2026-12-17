@@ -5,12 +5,11 @@ import { useCheckoutModalStore } from '../../stores/useCheckoutModalStore';
 import { useAuthStore, isUserPro } from '../../stores/useAuthStore';
 import {
   SUBSCRIPTION_PLANS,
+  LIFETIME_PRICE_DISPLAY,
   initiatePolarCheckout,
   redeemPromoCode,
   getSavedEarlyBirdReservation,
   clearSavedEarlyBirdReservation,
-  getWinterSaleStatus,
-  fetchWinterSaleStatus,
   EarlyBirdReservation,
 } from '../../services/paymentService';
 import { redeemProCoupon, VALID_COUPON_CODES } from '../../services/couponService';
@@ -20,7 +19,6 @@ export const CheckoutModal: React.FC = () => {
   const navigate = useNavigate();
   const { isOpen, closeCheckout, selectedPlanId } = useCheckoutModalStore();
   const { user } = useAuthStore();
-  const [saleStatus, setSaleStatus] = useState(() => getWinterSaleStatus());
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [showPromoInput, setShowPromoInput] = useState(false);
@@ -52,8 +50,6 @@ export const CheckoutModal: React.FC = () => {
     } else {
       setSavedReservation(null);
     }
-
-    fetchWinterSaleStatus().then(setSaleStatus);
   }, [isOpen, user?.email, selectedPlanId]);
 
   // Sync native <dialog> showModal() / close() with Zustand store
@@ -110,7 +106,7 @@ export const CheckoutModal: React.FC = () => {
   };
 
   const currentPlan = SUBSCRIPTION_PLANS[selectedPlanId] || SUBSCRIPTION_PLANS.lifetime;
-  const priceDisplay = `$${saleStatus.activePriceUSD}`;
+  const priceDisplay = LIFETIME_PRICE_DISPLAY;
   const priceUnit = 'one-time';
 
   const handlePolarCheckout = async () => {
@@ -228,18 +224,7 @@ export const CheckoutModal: React.FC = () => {
                 <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
                   {priceUnit}
                 </span>
-                {saleStatus.isWinterSaleActive && (
-                  <span className="text-xs font-mono text-neutral-400 line-through ml-1 tabular-nums">
-                    ${saleStatus.regularPriceUSD}
-                  </span>
-                )}
               </div>
-
-              {saleStatus.isWinterSaleActive && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/80 text-brand-700 dark:text-brand-300 text-[10px] font-mono font-semibold tabular-nums">
-                  {saleStatus.seatsLeft} / {saleStatus.totalSeats} Winter Sale seats left
-                </span>
-              )}
             </div>
 
             <div className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
@@ -329,12 +314,12 @@ export const CheckoutModal: React.FC = () => {
                   : isSubmitting
                   ? 'Opening Polar Checkout...'
                   : !user
-                  ? `Sign In & Pay ($${saleStatus.activePriceUSD})`
-                  : `Continue to Checkout ($${saleStatus.activePriceUSD})`}
+                  ? `Sign In & Pay (${LIFETIME_PRICE_DISPLAY})`
+                  : `Continue to Checkout (${LIFETIME_PRICE_DISPLAY})`}
               </button>
 
               <p className="text-[11px] text-center text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                Processed via Polar.sh · 14-day no-questions-asked refund
+                Processed via Polar.sh · 7-day no-questions-asked refund
               </p>
 
               {/* Only show coupon link if user is not already Pro */}

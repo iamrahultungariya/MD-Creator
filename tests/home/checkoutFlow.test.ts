@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { useCheckoutModalStore } from '../../src/stores/useCheckoutModalStore';
 import {
   SUBSCRIPTION_PLANS,
+  LIFETIME_PRICE_INR,
   WINTER_SALE_TOTAL_SEATS,
   WINTER_SALE_PRICE_USD,
   REGULAR_LIFETIME_PRICE_USD,
@@ -25,10 +26,9 @@ describe('Lifetime Checkout Flow & Winter Sale', () => {
     assert.strictEqual(useCheckoutModalStore.getState().isOpen, false);
   });
 
-  it('provides Winter Sale ($29 for 20 seats -> $49) and staged gateway adapters', async () => {
-    assert.strictEqual(WINTER_SALE_TOTAL_SEATS, 20);
-    assert.strictEqual(WINTER_SALE_PRICE_USD, 29);
-    assert.strictEqual(REGULAR_LIFETIME_PRICE_USD, 49);
+  it('provides ₹2,799 Lifetime INR pricing and staged gateway adapters', async () => {
+    assert.strictEqual(LIFETIME_PRICE_INR, 2799);
+    assert.strictEqual(SUBSCRIPTION_PLANS.lifetime.amountPaiseINR, 279900);
     assert.strictEqual(SUBSCRIPTION_PLANS.lifetime.billingInterval, 'one_time');
 
     const status = getWinterSaleStatus();

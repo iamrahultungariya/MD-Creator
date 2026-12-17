@@ -16,7 +16,6 @@ import { AccountBillingModal } from './AccountBillingModal';
 import { usePreferencesStore } from '../../stores/usePreferencesStore';
 import { useWorkspaceStorage } from '../common/StorageLimitRing';
 import { StorageDetailsModal } from '../common/StorageDetailsModal';
-import { getWinterSaleStatus } from '../../services/paymentService';
 
 export const ProfileDropdown: React.FC = () => {
   const { user, signOut } = useAuthStore();
@@ -25,7 +24,6 @@ export const ProfileDropdown: React.FC = () => {
   const [isStorageModalOpen, setIsStorageModalOpen] = useState(false);
   const [isBillingModalOpen, setIsBillingModalOpen] = useState(false);
   const storage = useWorkspaceStorage();
-  const saleStatus = getWinterSaleStatus();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -148,7 +146,7 @@ export const ProfileDropdown: React.FC = () => {
               >
                 <span className="font-medium">Upgrade to Lifetime</span>
                 <span className="text-[11px] font-mono tabular-nums text-neutral-600 dark:text-neutral-300">
-                  ${saleStatus.activePriceUSD}
+                  ₹2,799
                 </span>
               </button>
             )}
