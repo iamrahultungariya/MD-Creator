@@ -396,10 +396,23 @@ export async function initiatePolarCheckout(
     });
 
     if (error) {
+      let detailedMessage = error.message || 'Could not start Polar checkout. Please try again.';
+      const errorWithContext = error as { context?: Response };
+      if (errorWithContext.context && typeof errorWithContext.context.json === 'function') {
+        try {
+          const errorBody = (await errorWithContext.context.json()) as { error?: string; message?: string };
+          if (errorBody?.error || errorBody?.message) {
+            detailedMessage = errorBody.error || errorBody.message || detailedMessage;
+          }
+        } catch {
+          // Keep the original error message if the response body is not JSON.
+        }
+      }
+
       return {
         success: false,
         status: 'error',
-        message: error.message || 'Could not start Polar checkout. Please try again.',
+        message: detailedMessage,
       };
     }
 
