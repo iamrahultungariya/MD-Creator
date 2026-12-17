@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   LogOut, 
   ChevronDown, 
-  ShieldCheck,
+  Receipt,
   SlidersHorizontal,
   Database
 } from 'lucide-react';
@@ -11,31 +11,25 @@ import { useAuthStore, isUserPro } from '../../stores/useAuthStore';
 import { useCheckoutModalStore } from '../../stores/useCheckoutModalStore';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useConfirm } from '../../stores/useConfirmStore';
-import { isCurrentUserAdmin } from '../../utils/adminAuth';
 import { AvatarPickerModal } from './AvatarPickerModal';
+import { AccountBillingModal } from './AccountBillingModal';
 import { usePreferencesStore } from '../../stores/usePreferencesStore';
-import { useWorkspaceStorage, SOFT_LIMIT_MB } from '../common/StorageLimitRing';
+import { useWorkspaceStorage } from '../common/StorageLimitRing';
 import { StorageDetailsModal } from '../common/StorageDetailsModal';
+import { getWinterSaleStatus } from '../../services/paymentService';
 
 export const ProfileDropdown: React.FC = () => {
   const { user, signOut } = useAuthStore();
   const [isOpen, setIsOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isStorageModalOpen, setIsStorageModalOpen] = useState(false);
+  const [isBillingModalOpen, setIsBillingModalOpen] = useState(false);
   const storage = useWorkspaceStorage();
+  const saleStatus = getWinterSaleStatus();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const confirm = useConfirm();
   const hasSupabase = isSupabaseConfigured();
-
-  useEffect(() => {
-    if (user?.id) {
-      isCurrentUserAdmin(user.id).then(setIsAdmin);
-    } else {
-      setIsAdmin(false);
-    }
-  }, [user?.id]);
 
   // Close when clicking outside
   useEffect(() => {
@@ -134,7 +128,7 @@ export const ProfileDropdown: React.FC = () => {
             {/* Plan / Status Badge */}
             <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-800 text-xs">
               <span className="font-medium text-neutral-500 dark:text-neutral-400">
-                {isUserPro(user) ? 'Pro Member' : 'Free Account'}
+                {isUserPro(user) ? 'Lifetime License' : 'Free Account'}
               </span>
               <span className="text-[10px] font-mono text-neutral-400">
                 {hasSupabase ? 'Cloud Synced' : 'Offline Cache'}
@@ -152,9 +146,9 @@ export const ProfileDropdown: React.FC = () => {
                 }}
                 className="w-full text-left px-3 py-2 rounded-sm border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 text-neutral-900 dark:text-neutral-100 flex items-center justify-between transition-colors cursor-pointer"
               >
-                <span className="font-medium">Upgrade to Pro Studio</span>
+                <span className="font-medium">Upgrade to Lifetime</span>
                 <span className="text-[11px] font-mono tabular-nums text-neutral-600 dark:text-neutral-300">
-                  $49
+                  ${saleStatus.activePriceUSD}
                 </span>
               </button>
             )}
@@ -170,23 +164,16 @@ export const ProfileDropdown: React.FC = () => {
               <span>Preferences (Ctrl+,)</span>
             </button>
 
-            {isAdmin && (
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate('/admin');
-                }}
-                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center justify-between transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
-                  <span className="font-medium text-neutral-800 dark:text-neutral-200">Admin Desk</span>
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-                  Panel
-                </span>
-              </button>
-            )}
+            <button
+              onClick={() => {
+                setIsOpen(false);
+                setIsBillingModalOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center gap-2.5 transition-colors cursor-pointer group"
+            >
+              <Receipt className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
+              <span>Plan &amp; Billing</span>
+            </button>
           </div>
 
           {/* Storage Telemetry - Sleek Compact Bar */}
@@ -198,7 +185,7 @@ export const ProfileDropdown: React.FC = () => {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {storage.usedMb} MB / {SOFT_LIMIT_MB} MB
+                  {storage.usedMb} MB · Unlimited
                 </span>
                 <button
                   type="button"
@@ -252,6 +239,12 @@ export const ProfileDropdown: React.FC = () => {
       <AvatarPickerModal 
         isOpen={isAvatarModalOpen} 
         onClose={() => setIsAvatarModalOpen(false)} 
+      />
+
+      {/* Plan & Billing Modal */}
+      <AccountBillingModal
+        isOpen={isBillingModalOpen}
+        onClose={() => setIsBillingModalOpen(false)}
       />
     </div>
   );

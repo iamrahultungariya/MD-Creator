@@ -145,7 +145,7 @@ export function computeTrialStatus(
  */
 export async function activateProFreeTrial(
   email: string,
-  planId: SubscriptionPlanId = 'pro_annual'
+  planId: SubscriptionPlanId = 'lifetime'
 ): Promise<{ success: boolean; message: string }> {
   const cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {

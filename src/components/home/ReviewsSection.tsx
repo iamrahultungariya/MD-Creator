@@ -11,7 +11,7 @@ export {
   saveUserSubmittedReview,
 } from '../../services/reviewsStorage';
 
-const REVIEW_EMAIL = 'tungrariyarahul08@gmail.com';
+const REVIEW_EMAIL = 'tungariyarahul08@gmail.com';
 
 export const ReviewsSection: React.FC = () => {
   const navigate = useNavigate();
@@ -43,7 +43,7 @@ export const ReviewsSection: React.FC = () => {
             Built with our community.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Have an issue to report or a story about how you use WriterMD? Reach the right place below.
+            Questions, bug reports, and honest feedback help us improve WriterMD for real-world writing.
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export const ReviewsSection: React.FC = () => {
                 Report an issue or request a feature
               </h3>
               <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Found a bug, export glitch, or something that slowed down your writing? Submit a report on our feedback page so we can investigate and fix it.
+                Found a bug, export issue, or usability problem? Send feedback so we can improve it.
               </p>
             </div>
 
@@ -84,17 +84,17 @@ export const ReviewsSection: React.FC = () => {
                 <span>Share Your Review</span>
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-neutral-950 dark:text-white">
-                Get featured on our site
+                Share your review
               </h3>
               <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Send your honest review to{' '}
+                Using WriterMD in your workflow? Send your review to{' '}
                 <a
                   href={`mailto:${REVIEW_EMAIL}?subject=${encodeURIComponent('WriterMD Review')}`}
                   className="font-mono text-neutral-900 dark:text-neutral-100 underline underline-offset-4 hover:text-brand-600 dark:hover:text-brand-400"
                 >
                   {REVIEW_EMAIL}
-                </a>
-                . We showcase selected user reviews right here to help other writers decide if WriterMD fits their workflow.
+                </a>{' '}
+                and we may feature it on the site.
               </p>
             </div>
 

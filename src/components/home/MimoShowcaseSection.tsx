@@ -48,19 +48,19 @@ export const MimoShowcaseSection: React.FC = () => {
     MASCOT_STATES.find((m) => m.state === activeMascotState) || MASCOT_STATES[0];
 
   return (
-    <section id="mimo" className="py-20 sm:py-28 relative overflow-hidden bg-neutral-50/40 dark:bg-neutral-900/20 border-t border-neutral-200/80 dark:border-neutral-800 transition-colors font-sans">
+    <section id="mimo" className="py-20 sm:py-28 relative overflow-hidden bg-white dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800 transition-colors font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/80 dark:border-brand-800/80">
-            <span>Optional Writing Assistant • Mimo</span>
+          <div className="font-mono text-xs text-brand-600 dark:text-brand-400 uppercase tracking-widest">
+            Optional Writing Assistant · Mimo
           </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold text-neutral-950 dark:text-white tracking-[-0.03em] leading-tight">
-            An optional writing assistant built for Markdown.
+          <h2 className="text-2xl sm:text-3xl font-semibold text-neutral-950 dark:text-white tracking-[-0.03em] leading-tight">
+            An AI assistant built to support your writing — not replace it.
           </h2>
           <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Connect your own Google Gemini key whenever you want help drafting or editing. Mimo respects your privacy settings and previews every suggested change before anything is applied.
+            Connect your own Google Gemini API key whenever you want help drafting, refining, or restructuring content. Mimo respects document privacy settings and lets you review every change before applying it.
           </p>
         </div>
 
@@ -117,7 +117,7 @@ export const MimoShowcaseSection: React.FC = () => {
             {/* Card Top Header */}
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3 font-sans">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-neutral-900 dark:text-white">Suggested Edits</span>
+                <span className="text-xs font-semibold text-neutral-900 dark:text-white">Suggested edits you can actually review</span>
                 <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">Section: Storage &amp; Privacy</span>
               </div>
               <div className="flex items-center gap-2 text-[11px]">
@@ -239,39 +239,39 @@ export const MimoShowcaseSection: React.FC = () => {
 
         {/* 3 Core Minimalist Pillars (Typography-led, zero decorative icon boxes) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
+          <div className="p-6 rounded-md bg-neutral-50/50 dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
             <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
-              01 • Review
+              01 · Review
             </div>
             <h4 className="font-semibold text-sm text-neutral-950 dark:text-white">
-              Clear Line-by-Line Edits
+              Clear line-by-line edits
             </h4>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Mimo highlights every added or removed line so you can review changes clearly and accept or discard them in one click.
+              Review added and removed content with a clean diff interface before accepting anything.
             </p>
           </div>
 
-          <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
+          <div className="p-6 rounded-md bg-neutral-50/50 dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
             <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              02 • Control
+              02 · Control
             </div>
             <h4 className="font-semibold text-sm text-neutral-950 dark:text-white">
-              Document Privacy Shield
+              Privacy-aware by design
             </h4>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Mark any sensitive document &quot;Exclude from AI Scan&quot; with a single toggle. Private blocks stay entirely in your device memory.
+              Mark documents or sections as excluded from AI assistance when you want them to stay private.
             </p>
           </div>
 
-          <div className="p-6 rounded-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
+          <div className="p-6 rounded-md bg-neutral-50/50 dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-2.5">
             <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
-              03 • Autonomy
+              03 · Autonomy
             </div>
             <h4 className="font-semibold text-sm text-neutral-950 dark:text-white">
-              Bring Your Own Key (BYOK)
+              Bring your own key
             </h4>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Plug in your free personal Gemini API key for direct browser-to-Google processing, zero shared queues, and unlimited capacity.
+              Use your own Gemini API key for direct browser-to-provider access with no platform markup.
             </p>
           </div>
         </div>

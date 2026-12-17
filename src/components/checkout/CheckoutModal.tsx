@@ -4,28 +4,25 @@ import { useCheckoutModalStore } from '../../stores/useCheckoutModalStore';
 import { useAuthStore, isUserPro } from '../../stores/useAuthStore';
 import {
   SUBSCRIPTION_PLANS,
-  reserveEarlyBirdSpot,
+  initiatePolarCheckout,
   redeemPromoCode,
   getSavedEarlyBirdReservation,
   clearSavedEarlyBirdReservation,
+  getWinterSaleStatus,
+  fetchWinterSaleStatus,
   EarlyBirdReservation,
 } from '../../services/paymentService';
 import { redeemProCoupon, VALID_COUPON_CODES } from '../../services/couponService';
 import { QuickAuthModal } from '../auth/QuickAuthModal';
-import {
-  sanitizeCouponCode,
-  sanitizeEmail,
-  isValidEmail,
-} from '../../utils/disposableEmailBlocklist';
+import { sanitizeCouponCode } from '../../utils/disposableEmailBlocklist';
 
 export const CheckoutModal: React.FC = () => {
-  const { isOpen, closeCheckout, selectedPlanId, entryPlanGroup, setSelectedPlanId } =
-    useCheckoutModalStore();
+  const { isOpen, closeCheckout, selectedPlanId } = useCheckoutModalStore();
   const { user } = useAuthStore();
+  const [saleStatus, setSaleStatus] = useState(() => getWinterSaleStatus());
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [showPromoInput, setShowPromoInput] = useState(false);
-  const [email, setEmail] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -45,11 +42,7 @@ export const CheckoutModal: React.FC = () => {
     setShowPromoInput(false);
     setPromoCode('');
 
-    if (user?.email) {
-      setEmail((prev) => prev || user.email);
-    }
-
-    if (entryPlanGroup === 'lifetime' || selectedPlanId === 'lifetime') {
+    if (selectedPlanId === 'lifetime') {
       const existing = getSavedEarlyBirdReservation('lifetime');
       if (existing) {
         setSavedReservation(existing);
@@ -59,7 +52,9 @@ export const CheckoutModal: React.FC = () => {
     } else {
       setSavedReservation(null);
     }
-  }, [isOpen, user?.email, entryPlanGroup, selectedPlanId]);
+
+    fetchWinterSaleStatus().then(setSaleStatus);
+  }, [isOpen, user?.email, selectedPlanId]);
 
   // Sync native <dialog> showModal() / close() with Zustand store
   useEffect(() => {
@@ -115,42 +110,26 @@ export const CheckoutModal: React.FC = () => {
   };
 
   const currentPlan = SUBSCRIPTION_PLANS[selectedPlanId] || SUBSCRIPTION_PLANS.lifetime;
-  const priceDisplay =
-    currentPlan.id === 'pro_annual' ? '$6' : `$${currentPlan.priceUSD}`;
-  const priceUnit =
-    currentPlan.id === 'lifetime' ? 'one-time' : '/mo';
+  const priceDisplay = `$${saleStatus.activePriceUSD}`;
+  const priceUnit = 'one-time';
 
-  const handleReserve = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePolarCheckout = async () => {
     setErrorMessage(null);
+    if (!user) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+
     setIsSubmitting(true);
-
     try {
-      const cleanEmail = sanitizeEmail(email);
-      if (!isValidEmail(cleanEmail)) {
-        setErrorMessage('Please enter a valid email address.');
-        setIsSubmitting(false);
-        return;
-      }
-
-      const res = await reserveEarlyBirdSpot(cleanEmail, currentPlan.id);
-      if (res.success) {
-        setReservationSuccess(
-          entryPlanGroup === 'pro'
-            ? `Your Pro Studio reservation is confirmed for ${cleanEmail}. When checkout opens, your activation link will be sent here.`
-            : res.message
-        );
-        setSavedReservation({
-          email: cleanEmail,
-          planId: currentPlan.id,
-          timestamp: Date.now(),
-          source: 'checkout_modal_reservation',
-        });
+      const res = await initiatePolarCheckout(currentPlan.id);
+      if (res.success && res.url) {
+        window.location.assign(res.url);
       } else {
         setErrorMessage(res.message);
       }
     } catch {
-      setErrorMessage('Could not save your reservation. Please verify your connection and retry.');
+      setErrorMessage('Could not start checkout. Please verify your connection and retry.');
     } finally {
       setIsSubmitting(false);
     }
@@ -178,9 +157,6 @@ export const CheckoutModal: React.FC = () => {
       if (VALID_COUPON_CODES.has(cleanCode)) {
         const res = await redeemProCoupon(cleanCode, selectedPlanId, user);
         if (res.success) {
-          if (res.shiftedToMonthly) {
-            setSelectedPlanId('pro_monthly');
-          }
           setPromoSuccess(res.message);
         } else {
           setErrorMessage(res.message);
@@ -217,7 +193,7 @@ export const CheckoutModal: React.FC = () => {
                 id="checkout-dialog-title"
                 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white"
               >
-                {entryPlanGroup === 'pro' ? 'Pro Studio' : currentPlan.name}
+                {currentPlan.name}
               </h2>
               {isProAlready && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
@@ -226,9 +202,7 @@ export const CheckoutModal: React.FC = () => {
               )}
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-              {entryPlanGroup === 'pro'
-                ? 'Encrypted cloud sync, publication exports, continuous delta snapshots, and managed AI.'
-                : currentPlan.tagline}
+              {currentPlan.tagline}
             </p>
           </div>
 
@@ -254,47 +228,17 @@ export const CheckoutModal: React.FC = () => {
                 <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
                   {priceUnit}
                 </span>
+                {saleStatus.isWinterSaleActive && (
+                  <span className="text-xs font-mono text-neutral-400 line-through ml-1 tabular-nums">
+                    ${saleStatus.regularPriceUSD}
+                  </span>
+                )}
               </div>
 
-              {entryPlanGroup === 'pro' && (
-                <div
-                  role="group"
-                  aria-label="Pro Studio billing interval"
-                  className="inline-flex items-center p-0.5 rounded-sm border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={selectedPlanId === 'pro_annual'}
-                    onClick={() => {
-                      setSelectedPlanId('pro_annual');
-                      setReservationSuccess(null);
-                      setErrorMessage(null);
-                    }}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                      selectedPlanId === 'pro_annual'
-                        ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
-                    }`}
-                  >
-                    Yearly -25%
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={selectedPlanId === 'pro_monthly'}
-                    onClick={() => {
-                      setSelectedPlanId('pro_monthly');
-                      setReservationSuccess(null);
-                      setErrorMessage(null);
-                    }}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                      selectedPlanId === 'pro_monthly'
-                        ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
-                    }`}
-                  >
-                    Monthly
-                  </button>
-                </div>
+              {saleStatus.isWinterSaleActive && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/80 text-brand-700 dark:text-brand-300 text-[10px] font-mono font-semibold tabular-nums">
+                  {saleStatus.seatsLeft} / {saleStatus.totalSeats} Winter Sale seats left
+                </span>
               )}
             </div>
 
@@ -322,7 +266,7 @@ export const CheckoutModal: React.FC = () => {
           {promoSuccess ? (
             <div className="py-3 space-y-3">
               <div className="text-sm font-semibold text-neutral-950 dark:text-white">
-                Pro Studio Activated
+                Lifetime License Activated
               </div>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 {promoSuccess}
@@ -366,39 +310,32 @@ export const CheckoutModal: React.FC = () => {
               </div>
             </div>
           ) : !showPromoInput ? (
-            /* Primary Lead Reservation Flow */
-            <form onSubmit={handleReserve} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="checkout-email-input"
-                  className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
-                >
-                  Email for activation link
-                </label>
-                <input
-                  id="checkout-email-input"
-                  type="email"
-                  required
-                  autoFocus
-                  value={email}
-                  onChange={(e) => setEmail(sanitizeEmail(e.target.value))}
-                  placeholder="you@domain.com"
-                  maxLength={254}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs sm:text-sm text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 transition-colors"
-                />
-              </div>
+            /* Primary Polar Checkout Flow */
+            <div className="space-y-4">
+              {!user && (
+                <div className="p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  Sign in first so your Lifetime license links directly to your WriterMD account.
+                </div>
+              )}
 
               <button
-                type="submit"
-                disabled={isSubmitting}
+                type="button"
+                onClick={handlePolarCheckout}
+                disabled={isSubmitting || isProAlready}
                 className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:translate-y-[1px] disabled:opacity-60"
               >
-                {isSubmitting
-                  ? 'Locking in rate...'
-                  : entryPlanGroup === 'pro'
-                  ? 'Reserve Pro Studio'
-                  : 'Reserve Lifetime Rate ($49)'}
+                {isProAlready
+                  ? 'Lifetime License Active'
+                  : isSubmitting
+                  ? 'Opening Polar Checkout...'
+                  : !user
+                  ? `Sign In & Pay ($${saleStatus.activePriceUSD})`
+                  : `Continue to Checkout ($${saleStatus.activePriceUSD})`}
               </button>
+
+              <p className="text-[11px] text-center text-neutral-500 dark:text-neutral-400 leading-relaxed">
+                Processed via Polar.sh · 14-day no-questions-asked refund
+              </p>
 
               {/* Only show coupon link if user is not already Pro */}
               {!isProAlready && (
@@ -415,7 +352,7 @@ export const CheckoutModal: React.FC = () => {
                   </button>
                 </div>
               )}
-            </form>
+            </div>
           ) : (
             /* Secondary Inline Promo Redemption (Mandatory Login + No pre-filled code + Sanitized) */
             <div className="space-y-4">
@@ -472,7 +409,7 @@ export const CheckoutModal: React.FC = () => {
                       className="w-full px-3.5 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs sm:text-sm font-mono uppercase tracking-wider text-neutral-950 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-brand-500 transition-colors"
                     />
                     <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1.5 leading-relaxed">
-                      Valid coupons activate 1 month of Pro Studio free (applies to monthly plan).
+                      Valid invite or launch codes apply directly to your account.
                     </p>
                   </div>
 
@@ -501,9 +438,9 @@ export const CheckoutModal: React.FC = () => {
             </div>
           )}
 
-          {/* Quiet Gateway Staging Footnote */}
+          {/* Quiet Gateway Footnote */}
           <p className="pt-3 border-t border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-            Stripe and Razorpay checkout are staged for launch. Reserving locks your rate with zero charge today.
+            One-time payment via Polar.sh. Local writing and IndexedDB storage remain free forever.
           </p>
         </div>
       </dialog>
@@ -514,7 +451,6 @@ export const CheckoutModal: React.FC = () => {
         onClose={() => setIsAuthModalOpen(false)}
         onSuccess={() => {
           setIsAuthModalOpen(false);
-          setShowPromoInput(true);
         }}
       />
     </>

@@ -5,8 +5,9 @@ import { Button } from '../components/common/Button';
 import { Navbar } from '../components/home/Navbar';
 import { Hero } from '../components/home/Hero';
 import { StudioWorkspaceDemo } from '../components/home/StudioWorkspaceDemo';
+import { LiveBlocksSection } from '../components/home/LiveBlocksSection';
 import { MimoShowcaseSection } from '../components/home/MimoShowcaseSection';
-import { BenchmarkSection } from '../components/home/BenchmarkSection';
+import { WhyWriterMdSection } from '../components/home/WhyWriterMdSection';
 import { FaqSection } from '../components/home/FaqSection';
 import { FEATURE_FLAGS } from '../config/features';
 
@@ -71,11 +72,16 @@ export const HomePage: React.FC = () => {
           onOpenEditor={() => navigate('/editor')}
         />
 
+        {/* Flagship Live Blocks Showcase */}
+        <LiveBlocksSection
+          onExploreLiveBlocks={() => setIsTemplatesOpen(true)}
+        />
+
         {/* Flagship AI Markdown Companion Showcase */}
         {FEATURE_FLAGS.mimo && <MimoShowcaseSection />}
 
-        {/* Combined Architecture & Benchmark Matrix */}
-        <BenchmarkSection />
+        {/* Privacy, Ownership & Why WriterMD Feels Different */}
+        <WhyWriterMdSection />
 
         {/* Developer & Researcher FAQ Accordion */}
         <FaqSection />
@@ -97,7 +103,10 @@ export const HomePage: React.FC = () => {
                   Ready to write without distractions?
                 </h2>
                 <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Open a blank page in seconds. Your notes auto-save locally and export cleanly to PDF, Word, or Markdown whenever you need them.
+                  Open a blank page in seconds. Your documents stay local, your workflow stays focused, and your exports stay clean.
+                </p>
+                <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400 pt-1">
+                  No sign-up required · Works offline in your browser
                 </p>
               </div>
 

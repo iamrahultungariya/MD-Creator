@@ -51,7 +51,20 @@ export const StudioWorkspaceDemo: React.FC<StudioWorkspaceDemoProps> = ({ onOpen
   ];
 
   return (
-    <section id="features" className="py-8 sm:py-12 max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="features" className="py-10 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6">
+      {/* Section Header */}
+      <div className="mb-8 max-w-2xl">
+        <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-2">
+          Live Workspace
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white">
+          A clean writing space with instant preview.
+        </h2>
+        <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
+          Draft in plain Markdown, preview as you write, and keep everything saved locally in your browser. Add tables, tasks, math, diagrams, and more without breaking focus.
+        </p>
+      </div>
+
       {/* Console Frame with Global rounded-md Token */}
       <div className="border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden bg-white dark:bg-neutral-950 shadow-xs">
         {/* Frame Header Bar */}
@@ -211,6 +224,19 @@ export const StudioWorkspaceDemo: React.FC<StudioWorkspaceDemoProps> = ({ onOpen
             Press <kbd className="px-1.5 py-0.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 font-mono text-[10px]">/</kbd> for Slash Commands
           </div>
         </div>
+      </div>
+
+      {/* Feature strip below screenshot */}
+      <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono">
+        <span>Local autosave</span>
+        <span className="text-neutral-300 dark:text-neutral-700" aria-hidden="true">·</span>
+        <span>Split preview</span>
+        <span className="text-neutral-300 dark:text-neutral-700" aria-hidden="true">·</span>
+        <span>Slash commands</span>
+        <span className="text-neutral-300 dark:text-neutral-700" aria-hidden="true">·</span>
+        <span>KaTeX + Mermaid</span>
+        <span className="text-neutral-300 dark:text-neutral-700" aria-hidden="true">·</span>
+        <span>Export-ready formatting</span>
       </div>
     </section>
   );

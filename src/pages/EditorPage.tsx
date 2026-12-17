@@ -116,8 +116,8 @@ export const EditorPage: React.FC = () => {
 
   const handleOpenPdfStudio = useCallback(() => {
     if (!isUserPro(user)) {
-      showToast('🔒 Pro Studio required for Vector PDF Studio export.');
-      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      showToast('🔒 Lifetime License required for PDF Export Studio.');
+      useCheckoutModalStore.getState().openCheckout('lifetime');
       return;
     }
     modals.setIsPdfStudioOpen(true);
@@ -125,8 +125,8 @@ export const EditorPage: React.FC = () => {
 
   const handleOpenRevisions = useCallback(() => {
     if (!isUserPro(user)) {
-      showToast('🔒 Pro Studio required for Delta Revision History.');
-      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      showToast('🔒 Lifetime License required for Version Snapshots & History.');
+      useCheckoutModalStore.getState().openCheckout('lifetime');
       return;
     }
     modals.setIsRevisionsOpen(true);
@@ -134,8 +134,8 @@ export const EditorPage: React.FC = () => {
 
   const handleExportDocx = useCallback(async () => {
     if (!isUserPro(user)) {
-      showToast('🔒 Pro Studio required for Microsoft Word (.docx) export.');
-      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      showToast('🔒 Lifetime License required for Microsoft Word (.docx) export.');
+      useCheckoutModalStore.getState().openCheckout('lifetime');
       return;
     }
     try {

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { SubscriptionPlanId } from '../services/paymentService';
 
-export type PlanGroup = 'lifetime' | 'pro';
+export type PlanGroup = 'lifetime';
 
 interface CheckoutModalState {
   isOpen: boolean;
@@ -20,7 +20,7 @@ export const useCheckoutModalStore = create<CheckoutModalState>((set) => ({
     set({
       isOpen: true,
       selectedPlanId: planId,
-      entryPlanGroup: planId === 'lifetime' ? 'lifetime' : 'pro',
+      entryPlanGroup: 'lifetime',
     }),
   closeCheckout: () => set({ isOpen: false }),
   setSelectedPlanId: (planId) => set({ selectedPlanId: planId }),

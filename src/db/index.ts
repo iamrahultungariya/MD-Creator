@@ -250,6 +250,8 @@ export function notifyDocumentStoreChanged(docId?: string, scope: InvalidationSc
     }
 
     if (scope === 'save') {
+      queueQueryInvalidation('active-document-count');
+      queueQueryInvalidation('trash-count');
       queueQueryInvalidation('all-document-tags');
       queueQueryInvalidation('storage-stats');
       if (docId) {

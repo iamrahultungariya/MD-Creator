@@ -99,7 +99,8 @@ export function usePaginatedDocuments({
 }: UsePaginatedDocumentsOptions = {}) {
   return useQuery({
     queryKey: ['documents', 'paginated', searchQuery, activeTag, showTrash, page, pageSize],
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchOnMount: 'always',
     gcTime: 5 * 60 * 1000,
     placeholderData: (previousData) => previousData,
     queryFn: async (): Promise<PaginatedDocumentsResult> => {
@@ -136,7 +137,8 @@ export function useDocuments(searchQuery = '', activeTag = 'All', showTrash = fa
 export function useActiveDocumentCount() {
   return useQuery({
     queryKey: ['active-document-count'],
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchOnMount: 'always',
     gcTime: 5 * 60 * 1000,
     queryFn: async () => {
       return await db.documents.filter(d => !d.isDeleted).count();
@@ -147,7 +149,8 @@ export function useActiveDocumentCount() {
 export function useTrashCount() {
   return useQuery({
     queryKey: ['trash-count'],
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchOnMount: 'always',
     gcTime: 5 * 60 * 1000,
     queryFn: async () => {
       return await db.documents.filter(d => Boolean(d.isDeleted)).count();

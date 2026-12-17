@@ -11,32 +11,32 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Where are my documents saved?',
     answer:
-      'All your documents, folders, and preferences are saved locally inside your browser using IndexedDB. You can also connect local directories via the File System Access API (Ctrl+O). WriterMD never uploads or syncs your text to remote servers unless you explicitly sign in to optional cloud backup.',
+      'All documents, folders, and preferences are stored locally in your browser by default. WriterMD does not upload your writing unless you choose to use optional cloud features.',
   },
   {
-    question: 'How does the Google Gemini 3.x BYOK connection work?',
+    question: 'Do I need an account to use WriterMD?',
     answer:
-      'WriterMD connects directly to the Google Gemini API (gemini-3.5-flash-lite, gemini-3.5-flash, gemini-3.8-flash) using your own Google AI Studio API key. Your key is stored in your private browser sandbox. All API requests go directly to Google with zero middleman proxy, zero markup, and zero prompt logging.',
+      'No. You can open WriterMD and start writing immediately without signing up, entering an email, or creating a password. It works offline in your browser.',
   },
   {
-    question: 'Do I need an account to write or use WriterMD?',
+    question: 'How does Mimo work with my own Gemini API key?',
     answer:
-      'No. You can open WriterMD and start drafting immediately without signing up, entering an email, or creating a password. It operates completely offline.',
+      'WriterMD connects directly to the Google Gemini API using your own Google AI Studio API key. Your key stays in your private browser sandbox, and requests go directly to Google with no platform markup.',
   },
   {
-    question: 'Does Mimo AI inspect my private notes?',
+    question: 'Can I keep documents excluded from AI assistance?',
     answer:
-      'Never without your explicit instruction. Mimo includes a client-side Privacy Shield that redacts sensitive tokens before sending prompts, and you can mark any individual document as private or disable AI features entirely.',
+      'Yes. You can mark any individual document or section as excluded from AI assistance, or disable AI features entirely at any time.',
   },
   {
     question: 'What export formats are supported?',
     answer:
-      'You can export to clean Markdown (.md), styled HTML, standalone presentation slides, vector-grade PDF with custom margins, and Microsoft Word (.docx) with formatted KaTeX formulas and tables.',
+      'You can export to clean Markdown (.md), styled HTML, standalone presentation slides, PDF with custom margins, and Microsoft Word (.docx) with formatted formulas and tables.',
   },
   {
-    question: 'Can I export and take my data with me at any time?',
+    question: 'Can I take my data with me anytime?',
     answer:
-      'Yes. You own 100% of your data. You can perform a full JSON/Markdown vault backup from Preferences (Ctrl+,) with one click at any time. There is zero vendor lock-in.',
+      'Yes. You own your data and can export individual documents or perform a full JSON/Markdown vault backup from Preferences (Ctrl+,) at any time.',
   },
 ];
 
@@ -59,7 +59,7 @@ export const FaqSection: React.FC = () => {
             Everything you need to know.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Straightforward answers about our local-first storage, Gemini BYOK, privacy guarantees, and export formats.
+            Answers about storage, privacy, exports, and optional AI features.
           </p>
         </div>
 

@@ -13,7 +13,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { db, emptyTrash, deleteDocumentRevisions, deleteAllRevisions } from '../../db';
-import { SOFT_LIMIT_MB, SOFT_LIMIT_BYTES } from './StorageLimitRing';
+import { SOFT_LIMIT_BYTES } from './StorageLimitRing';
 import { APP_VERSION } from '../../config/version';
 import { isSupabaseConfigured, deleteDocumentFromSupabase } from '../../lib/supabase';
 import { markTombstoneResolved } from '../../stores/useCrossDeviceConflictStore';
@@ -457,7 +457,7 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
                   Storage Used
                 </span>
                 <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
-                  {usedMb} MB / {SOFT_LIMIT_MB} MB
+                  {usedMb} MB used
                 </span>
               </div>
 
@@ -474,9 +474,9 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-                <span>Capacity: {SOFT_LIMIT_MB} MB</span>
+                <span>Local capacity: Unlimited (IndexedDB)</span>
                 <span className="font-medium text-neutral-700 dark:text-neutral-300">
-                  {Math.max(0, SOFT_LIMIT_MB - Number(usedMb)).toFixed(1)} MB available
+                  2 GB fair-use cap for Lifetime Cloud Sync
                 </span>
               </div>
             </div>

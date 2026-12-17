@@ -181,8 +181,8 @@ export async function redeemProCoupon(
     };
   }
 
-  // 9. Auto-shift yearly to monthly
-  const shiftedToMonthly = selectedPlanId === 'pro_annual';
+  // 9. Lifetime plan is the single paid tier
+  const shiftedToMonthly = false;
 
   // 10. Record redemption atomically
   try {
@@ -222,7 +222,7 @@ export async function redeemProCoupon(
       await supabase.rpc('redeem_promo_code', { p_code: cleanCode });
       await supabase.rpc('reserve_early_bird_spot', {
         p_email: cleanEmail,
-        p_plan_id: 'pro_monthly',
+        p_plan_id: 'lifetime',
         p_preferred_gateway: 'coupon_first49',
         p_client_info: {
           coupon: cleanCode,

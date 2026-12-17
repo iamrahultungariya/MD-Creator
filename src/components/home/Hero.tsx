@@ -27,28 +27,32 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
   };
 
   return (
-    <section className="relative pt-12 pb-14 sm:pt-20 sm:pb-18 overflow-hidden text-center">
+    <section className="relative pt-14 pb-12 sm:pt-20 sm:pb-16 overflow-hidden text-center">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        {/* Eyebrow */}
+        <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-4">
+          Local-First Markdown Studio
+        </div>
+
         {/* Headline */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white leading-[1.12] mb-6">
-          Write fast. Keep every word yours.
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white leading-[1.1] mb-6">
+          Your words. More possibilities.
         </h1>
 
         {/* Subhead */}
-        <p className="hero-description text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto leading-relaxed mb-8">
-          A free Markdown editor that works offline in your browser with no sign-up.
-          Write notes, add math or diagrams, and export clean PDF or Word files anytime.
+        <p className="hero-description text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed mb-8">
+          Write privately in your browser, work offline, and turn Markdown into polished documents, diagrams, formulas, and interactive content — without sign-up.
         </p>
 
         {/* Actions with unified lg (h-11 rounded-sm) tokens */}
-        <div className="flex flex-wrap items-center justify-center gap-3.5 mb-6">
+        <div className="flex flex-wrap items-center justify-center gap-3.5 mb-5">
           <Button
             variant="brand"
             size="lg"
             onClick={handleCreateDoc}
             className="w-full sm:w-auto"
           >
-            Create Document
+            Start Writing
           </Button>
           <Button
             variant="secondary"
@@ -60,13 +64,18 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
           </Button>
         </div>
 
-        {/* Plain text secondary link */}
+        {/* Small support line */}
+        <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-3">
+          No account required · Works offline · Export to PDF, Word, and Markdown
+        </p>
+
+        {/* Plain text tertiary link */}
         <div>
           <button
             onClick={() => navigate('/documents')}
-            className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white underline-offset-4 hover:underline cursor-pointer"
+            className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white underline-offset-4 hover:underline cursor-pointer transition-colors"
           >
-            Open Saved Documents
+            Open saved documents
           </button>
         </div>
       </div>

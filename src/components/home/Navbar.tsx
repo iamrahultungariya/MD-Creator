@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, DollarSign, BookOpen, LayoutTemplate, History, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, DollarSign, BookOpen, LayoutTemplate, History, MessageSquare } from 'lucide-react';
 import { useThemeStore } from '../../stores/useThemeStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { ProfileDropdown } from '../auth/ProfileDropdown';
 import { PwaInstallButton } from '../common/PwaInstallButton';
-import { isCurrentUserAdmin } from '../../utils/adminAuth';
 import { APP_VERSION_LABEL } from '../../config/version';
 
 interface NavbarProps {
@@ -20,7 +19,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
   const isDark = useThemeStore((s) => s.isDark);
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const user = useAuthStore((s) => s.user);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const isEditorRoute = location.pathname.startsWith('/editor');
@@ -44,14 +42,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
     }
     setActiveSection('');
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (user?.id) {
-      isCurrentUserAdmin(user.id).then(setIsAdmin);
-    } else {
-      setIsAdmin(false);
-    }
-  }, [user?.id]);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -192,15 +182,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
               <Moon className="w-4 h-4 rotate-0 transition-transform duration-200" />
             )}
           </button>
-
-          {isAdmin && (
-            <button
-              onClick={() => navigate('/admin')}
-              className="hidden sm:inline-flex items-center h-8 px-3 text-xs font-medium bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-800 rounded-sm hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer shadow-2xs"
-            >
-              Admin
-            </button>
-          )}
 
           {user ? (
             <ProfileDropdown />
@@ -371,19 +352,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
                 >
                   <LayoutTemplate className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                   <span>Templates</span>
-                </button>
-              )}
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    navigate('/admin');
-                  }}
-                  className={`${getMobileNavClass('admin')} flex items-center gap-2`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-500 shrink-0" />
-                  <span>Admin</span>
                 </button>
               )}
             </div>

@@ -157,6 +157,23 @@ Export your work anytime from the **Export** menu or press <kbd>Ctrl+P</kbd>:
 ];
 
 export async function seedInitialDocuments(): Promise<void> {
+  // Remove internal scoreboard artifact from user vaults if present
+  try {
+    const staleScoreboardDocs = await db.documents
+      .filter(
+        (doc) =>
+          doc.id === 'mimo_task_scoreboard' ||
+          doc.title.toLowerCase() === 'mimo_task_scoreboard.md'
+      )
+      .toArray();
+    for (const stale of staleScoreboardDocs) {
+      await db.documents.delete(stale.id);
+      await db.document_cache.delete(stale.id);
+    }
+  } catch {
+    // Ignore cleanup errors
+  }
+
   const count = await db.documents.count();
   if (count === 0) {
     for (const doc of INITIAL_SEED_DOCUMENTS) {

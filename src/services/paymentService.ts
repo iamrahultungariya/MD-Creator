@@ -10,8 +10,82 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { setLocalProUnlocked, useAuthStore } from '../stores/useAuthStore';
 
-export type SubscriptionPlanId = 'lifetime' | 'pro_monthly' | 'pro_annual';
-export type PaymentGatewayId = 'early_bird' | 'stripe' | 'razorpay';
+export type SubscriptionPlanId = 'lifetime';
+export type PaymentGatewayId = 'early_bird' | 'polar' | 'stripe' | 'razorpay';
+
+export const WINTER_SALE_TOTAL_SEATS = 20;
+export const WINTER_SALE_PRICE_USD = 29;
+export const REGULAR_LIFETIME_PRICE_USD = 49;
+export const CLOUD_SYNC_FAIR_USE_GB = 2;
+
+export interface WinterSaleStatus {
+  totalSeats: number;
+  seatsSold: number;
+  seatsLeft: number;
+  isWinterSaleActive: boolean;
+  activePriceUSD: number;
+  regularPriceUSD: number;
+}
+
+export function getWinterSaleStatus(): WinterSaleStatus {
+  let seatsSold = 0;
+  try {
+    const raw = localStorage.getItem('md_writer_winter_sale_seats_sold');
+    if (raw !== null) {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        seatsSold = Math.min(WINTER_SALE_TOTAL_SEATS, Math.floor(parsed));
+      }
+    }
+  } catch {
+    // Ignore localStorage unavailability
+  }
+  const seatsLeft = Math.max(0, WINTER_SALE_TOTAL_SEATS - seatsSold);
+  const isWinterSaleActive = seatsLeft > 0;
+  return {
+    totalSeats: WINTER_SALE_TOTAL_SEATS,
+    seatsSold,
+    seatsLeft,
+    isWinterSaleActive,
+    activePriceUSD: isWinterSaleActive ? WINTER_SALE_PRICE_USD : REGULAR_LIFETIME_PRICE_USD,
+    regularPriceUSD: REGULAR_LIFETIME_PRICE_USD,
+  };
+}
+
+export async function fetchWinterSaleStatus(): Promise<WinterSaleStatus> {
+  const local = getWinterSaleStatus();
+  if (!isSupabaseConfigured() || !supabase) {
+    return local;
+  }
+  try {
+    const { count, error } = await supabase
+      .from('early_bird_reservations')
+      .select('id', { count: 'exact', head: true })
+      .eq('plan_id', 'lifetime');
+
+    if (!error && typeof count === 'number') {
+      const seatsSold = Math.min(WINTER_SALE_TOTAL_SEATS, Math.max(0, count));
+      try {
+        localStorage.setItem('md_writer_winter_sale_seats_sold', String(seatsSold));
+      } catch {
+        // Ignore storage write issues
+      }
+      const seatsLeft = Math.max(0, WINTER_SALE_TOTAL_SEATS - seatsSold);
+      const isWinterSaleActive = seatsLeft > 0;
+      return {
+        totalSeats: WINTER_SALE_TOTAL_SEATS,
+        seatsSold,
+        seatsLeft,
+        isWinterSaleActive,
+        activePriceUSD: isWinterSaleActive ? WINTER_SALE_PRICE_USD : REGULAR_LIFETIME_PRICE_USD,
+        regularPriceUSD: REGULAR_LIFETIME_PRICE_USD,
+      };
+    }
+  } catch {
+    // Fall back to local state on network failure
+  }
+  return local;
+}
 
 export interface PlanConfig {
   id: SubscriptionPlanId;
@@ -30,55 +104,21 @@ export interface PlanConfig {
 export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanId, PlanConfig> = {
   lifetime: {
     id: 'lifetime',
-    name: 'Early-Bird Lifetime',
+    name: 'Lifetime License',
     shortName: 'Lifetime License',
-    tagline: 'Permanent Studio Pro access with lifetime updates.',
-    priceUSD: 49,
-    amountCentsUSD: 4900,
-    amountPaiseINR: 410000,
+    tagline: 'Cloud sync (2 GB cap), studio exports, and web publishing — pay once.',
+    priceUSD: WINTER_SALE_PRICE_USD,
+    amountCentsUSD: WINTER_SALE_PRICE_USD * 100,
+    amountPaiseINR: 249900,
     billingInterval: 'one_time',
-    intervalText: 'one-time payment · lifetime updates',
-    badge: 'Early-Bird Deal',
+    intervalText: 'one-time payment · all v3.x releases',
+    badge: 'Winter Sale',
     features: [
-      'Lifetime license for all v2.x and v3.x releases',
-      'Encrypted multi-device cloud backup & sync',
-      'Continuous delta snapshots & rollback history',
-      'Camera-ready Vector PDF & Word DOCX export',
-    ],
-  },
-  pro_monthly: {
-    id: 'pro_monthly',
-    name: 'Pro Studio',
-    shortName: 'Pro Monthly',
-    tagline: 'Continuous cross-device sync and managed AI quota.',
-    priceUSD: 8,
-    amountCentsUSD: 800,
-    amountPaiseINR: 69900,
-    billingInterval: 'monthly',
-    intervalText: 'per month · billed monthly',
-    features: [
-      'Encrypted cloud sync across all devices',
-      'Managed Gemini 3.x AI quota without personal key',
-      'Delta revision history & password-protected sharing',
-      'Priority email & engineering support',
-    ],
-  },
-  pro_annual: {
-    id: 'pro_annual',
-    name: 'Pro Studio',
-    shortName: 'Pro Annual',
-    tagline: 'Continuous cross-device sync and managed AI quota.',
-    priceUSD: 72, // $6/mo billed annually
-    amountCentsUSD: 7200,
-    amountPaiseINR: 599900,
-    billingInterval: 'annual',
-    intervalText: '$6/month · $72 billed annually',
-    badge: 'Save 25%',
-    features: [
-      'Encrypted cloud sync across all devices',
-      'Managed Gemini 3.x AI quota without personal key',
-      'Delta revision history & password-protected sharing',
-      'Early access to experimental Mimo AI workflows',
+      'Everything in Free (local storage, 45 slash commands, BYOK AI)',
+      'Cloud sync: 2 GB fair-use cap (all documents within cap)',
+      'PDF Export Studio + Microsoft Word (.docx) export',
+      'Live web publishing (shareable links, password-protected)',
+      'Version snapshots & diff history',
     ],
   },
 };
@@ -100,6 +140,7 @@ export interface GatewayCheckoutResult {
   success: boolean;
   status: 'staged' | 'redirect' | 'error';
   message: string;
+  url?: string;
 }
 
 const VALID_PROMO_CODES = new Set([
@@ -160,12 +201,8 @@ export async function reserveEarlyBirdSpot(
     }
   }
 
-  const rateLabel =
-    plan.id === 'lifetime'
-      ? `$${plan.priceUSD} one-time`
-      : plan.id === 'pro_annual'
-      ? '$6/month ($72/year)'
-      : '$8/month';
+  const saleStatus = getWinterSaleStatus();
+  const rateLabel = `$${saleStatus.activePriceUSD} one-time`;
 
   return {
     success: true,
@@ -314,6 +351,73 @@ export async function redeemPromoCode(code: string): Promise<PromoRedemptionResu
     success: false,
     message: 'Invalid or expired invite code. Please check for typos or reserve your early-bird spot.',
   };
+}
+
+/**
+ * Initiates a Polar.sh checkout session via the `create-polar-checkout` Supabase Edge Function.
+ */
+export async function initiatePolarCheckout(
+  planId: SubscriptionPlanId = 'lifetime'
+): Promise<GatewayCheckoutResult> {
+  if (!isSupabaseConfigured() || !supabase) {
+    return {
+      success: false,
+      status: 'error',
+      message: 'Cloud billing is not configured in this environment.',
+    };
+  }
+
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.user) {
+      return {
+        success: false,
+        status: 'error',
+        message: 'Please sign in first to continue to checkout.',
+      };
+    }
+
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const successUrl = origin
+      ? `${origin}/editor?checkout=success&checkout_id={CHECKOUT_ID}`
+      : undefined;
+
+    const { data, error } = await supabase.functions.invoke('create-polar-checkout', {
+      body: { planId, successUrl },
+    });
+
+    if (error) {
+      return {
+        success: false,
+        status: 'error',
+        message: error.message || 'Could not start Polar checkout. Please try again.',
+      };
+    }
+
+    if (data?.url && typeof data.url === 'string') {
+      return {
+        success: true,
+        status: 'redirect',
+        url: data.url,
+        message: 'Redirecting to Polar checkout...',
+      };
+    }
+
+    return {
+      success: false,
+      status: 'error',
+      message: data?.error || 'Polar checkout did not return a checkout URL.',
+    };
+  } catch (err) {
+    return {
+      success: false,
+      status: 'error',
+      message: err instanceof Error ? err.message : 'Unexpected error starting checkout.',
+    };
+  }
 }
 
 /**

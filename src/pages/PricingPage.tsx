@@ -1,57 +1,54 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useCheckoutModalStore } from '../stores/useCheckoutModalStore';
-import { SubscriptionPlanId } from '../services/paymentService';
+import {
+  CLOUD_SYNC_FAIR_USE_GB,
+  fetchWinterSaleStatus,
+  getWinterSaleStatus,
+  WinterSaleStatus,
+} from '../services/paymentService';
+import { Footer } from '../components/home/Footer';
 
 interface FeatureRow {
   category: string;
   name: string;
-  free: boolean;
-  lifetime: boolean;
-  pro: boolean;
+  free: string | boolean;
+  lifetime: string | boolean;
 }
 
 const COMPARISON_FEATURES: FeatureRow[] = [
-  { category: 'Core Writing', name: '100% Local-first IndexedDB storage', free: true, lifetime: true, pro: true },
-  { category: 'Core Writing', name: 'File System Access API (Ctrl+O disk folders)', free: true, lifetime: true, pro: true },
-  { category: 'Core Writing', name: 'GitHub Flavored Markdown & CodeMirror 6', free: true, lifetime: true, pro: true },
-  { category: 'Typesetting', name: 'KaTeX LaTeX math ($...$ and $$...$$)', free: true, lifetime: true, pro: true },
-  { category: 'Typesetting', name: 'Interactive Mermaid 11.x diagrams', free: true, lifetime: true, pro: true },
-  { category: 'Typesetting', name: 'WYSIWYG spreadsheet table editor & CSV paste', free: true, lifetime: true, pro: true },
-  { category: 'AI Intelligence', name: 'Google Gemini 3.x BYOK (Free API key)', free: true, lifetime: true, pro: true },
-  { category: 'AI Intelligence', name: 'AST Section Surgeon & Non-destructive diffs', free: true, lifetime: true, pro: true },
-  { category: 'AI Intelligence', name: 'Managed AI quota without personal GCP key', free: false, lifetime: false, pro: true },
-  { category: 'Sync & Backup', name: 'Encrypted multi-device cloud synchronization', free: false, lifetime: true, pro: true },
-  { category: 'Sync & Backup', name: 'Continuous delta version snapshots & diff viewer', free: false, lifetime: true, pro: true },
-  { category: 'Publication Suite', name: 'Client-side HTML, Markdown & browser print', free: true, lifetime: true, pro: true },
-  { category: 'Publication Suite', name: 'Camera-ready Vector PDF export [Beta]', free: false, lifetime: true, pro: true },
-  { category: 'Publication Suite', name: 'Microsoft Word (.docx) with equations [Beta]', free: false, lifetime: true, pro: true },
-  { category: 'Publication Suite', name: 'Password-protected public sharing links', free: false, lifetime: true, pro: true },
+  { category: 'Local Core', name: 'Local-first IndexedDB storage (no storage cap)', free: true, lifetime: true },
+  { category: 'Local Core', name: 'File System Access API (Ctrl+O disk folders)', free: true, lifetime: true },
+  { category: 'Local Core', name: 'All 45 slash commands & Live Blocks', free: true, lifetime: true },
+  { category: 'Local Core', name: 'KaTeX math, Mermaid diagrams & GFM tables', free: true, lifetime: true },
+  { category: 'AI', name: 'BYOK AI (your own Google Gemini API key)', free: true, lifetime: true },
+  { category: 'AI', name: 'Managed AI quota (sold separately if ever added)', free: false, lifetime: false },
+  { category: 'Exports', name: 'Export: Markdown (.md), HTML, TXT', free: true, lifetime: true },
+  { category: 'Exports', name: 'PDF Export Studio + Microsoft Word (.docx)', free: false, lifetime: true },
+  { category: 'Cloud', name: `Cloud sync (${CLOUD_SYNC_FAIR_USE_GB} GB fair-use cap)`, free: false, lifetime: true },
+  { category: 'Cloud', name: 'Live web publishing (shareable & password-protected)', free: false, lifetime: true },
+  { category: 'Cloud', name: 'Version snapshots & diff history', free: false, lifetime: true },
 ];
 
 export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
-  const [billingInterval, setBillingInterval] = useState<'annual' | 'monthly'>('annual');
+  const [saleStatus, setSaleStatus] = useState<WinterSaleStatus>(() => getWinterSaleStatus());
 
-  const handleCta = (action: 'editor' | 'auth', tierId: 'free' | 'lifetime' | 'pro') => {
-    if (action === 'editor') {
-      navigate('/editor');
-      return;
-    }
+  useEffect(() => {
+    fetchWinterSaleStatus().then(setSaleStatus);
+  }, []);
 
-    const planId: SubscriptionPlanId =
-      tierId === 'lifetime'
-        ? 'lifetime'
-        : billingInterval === 'annual'
-        ? 'pro_annual'
-        : 'pro_monthly';
+  const handleStartFree = () => {
+    navigate('/editor');
+  };
 
-    useCheckoutModalStore.getState().openCheckout(planId);
+  const handleLifetimeCta = () => {
+    useCheckoutModalStore.getState().openCheckout('lifetime');
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFAFD] dark:bg-[#0E0B14] text-neutral-900 dark:text-[#EDEAF5] font-sans transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#FBFAFD] dark:bg-[#0E0B14] text-neutral-900 dark:text-[#EDEAF5] font-sans transition-colors duration-200">
       {/* Top Header (Flat solid surface) */}
       <header className="sticky top-0 z-40 bg-white dark:bg-neutral-950 border-b border-neutral-200 dark:border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
@@ -67,195 +64,161 @@ export const PricingPage: React.FC = () => {
               Pricing
             </span>
           </div>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/editor"
+              className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors"
+            >
+              Open Editor
+            </Link>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
-        {/* Pricing Hero (No global billing toggle) */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        {/* Pricing Hero */}
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-4">
           <div className="inline-flex items-center px-3 py-1 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 font-mono text-xs select-none">
-            <span>ZERO SCARCITY · HONEST PRICING</span>
+            <span>NO SUBSCRIPTIONS · PAY ONCE FOR CLOUD &amp; EXPORTS</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-neutral-950 dark:text-white leading-tight">
-            Local core free forever. Pay only for sync &amp; studio exports.
+            Markdown that doesn&apos;t just render. It responds.
           </h1>
           <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            Your personal files, offline database, and Gemini BYOK never expire. Upgrade to Early-Bird Lifetime or Pro Studio when you need cloud sync and camera-ready exports.
+            Local writing, 45 slash commands, and BYOK Gemini AI are free forever with no storage cap. Pay once when you want cloud sync, studio PDF/DOCX exports, and web publishing.
           </p>
         </div>
 
-        {/* 3 Tier Cards (Zero Icons, Scoped Pro Toggle) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-20">
-          {/* Card 1: Free Forever */}
+        {/* 2 Tier Cards: Free Forever & Lifetime */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-20">
+          {/* Card 1: Free — $0 forever */}
           <div className="p-6 sm:p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between">
             <div>
               <div className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold mb-2">
-                Free Forever (BYOK)
+                Free
               </div>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 min-h-[34px] mb-6 leading-relaxed">
-                Pure distraction-free writing for developers, researchers, and students.
-              </p>
-              <div className="mb-6 pb-6 border-b border-neutral-200 dark:border-neutral-800">
-                <span className="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums">
-                  $0
-                </span>
-                <div className="text-xs font-mono text-neutral-500 mt-1.5">
-                  Free forever · No credit card
-                </div>
-              </div>
-              <div className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold font-mono mb-3">
-                Included
-              </div>
-              <ul className="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs text-neutral-700 dark:text-neutral-300 mb-8">
-                <li className="py-2 first:pt-0 last:pb-0">100% Local-first IndexedDB storage</li>
-                <li className="py-2 first:pt-0 last:pb-0">File System API local disk folder access</li>
-                <li className="py-2 first:pt-0 last:pb-0">GitHub Flavored Markdown &amp; KaTeX equations</li>
-                <li className="py-2 first:pt-0 last:pb-0">Direct BYOK Google Gemini 3.x connection</li>
-                <li className="py-2 first:pt-0 last:pb-0">Client-side HTML, Markdown &amp; browser print</li>
-              </ul>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleCta('editor', 'free')}
-              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
-            >
-              Start Free
-            </button>
-          </div>
-
-          {/* Card 2: Early-Bird Lifetime (Featured) */}
-          <div className="p-6 sm:p-8 rounded-md border-2 border-brand-500/70 dark:border-brand-500/60 bg-white dark:bg-neutral-900 shadow-md flex flex-col justify-between relative">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-brand-600 text-white font-mono text-[10px] font-bold uppercase tracking-wider shadow-xs whitespace-nowrap">
-              Early-Bird Deal
-            </div>
-            <div>
-              <div className="font-mono text-xs uppercase tracking-wider text-brand-600 dark:text-brand-400 font-semibold mb-2">
-                Early-Bird Lifetime
-              </div>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 min-h-[34px] mb-6 leading-relaxed">
-                Permanent access with lifetime updates for craft-focused writers.
+                Complete local-first Markdown studio for writing, math, diagrams, and Live Blocks.
               </p>
               <div className="mb-6 pb-6 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums">
-                    $49
+                    $0
                   </span>
-                  <span className="text-xs text-neutral-500 font-mono">one-time</span>
+                  <span className="text-xs text-neutral-500 font-mono">forever</span>
                 </div>
                 <div className="text-xs font-mono text-neutral-500 mt-1.5">
-                  One-time payment · Lifetime updates
+                  No account needed to start · Works offline
                 </div>
               </div>
               <div className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold font-mono mb-3">
                 Included
               </div>
               <ul className="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs text-neutral-700 dark:text-neutral-300 mb-8">
-                <li className="py-2 first:pt-0 last:pb-0 font-medium text-neutral-950 dark:text-white">
-                  Everything in Free Forever
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  Unlimited local storage (IndexedDB — no storage cap)
                 </li>
-                <li className="py-2 first:pt-0 last:pb-0">Lifetime license for all future v2.x and v3.x releases</li>
-                <li className="py-2 first:pt-0 last:pb-0">Encrypted multi-device cloud backup &amp; sync</li>
-                <li className="py-2 first:pt-0 last:pb-0">Continuous delta version snapshots &amp; diff viewer</li>
-                <li className="py-2 first:pt-0 last:pb-0">Publication Vector PDF &amp; Word DOCX export [Beta]</li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  All 45 slash commands &amp; interactive Live Blocks
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  BYOK AI (connect your own Google Gemini API key)
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  Export to Markdown (.md), HTML, and TXT
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  No sign-up or credit card required
+                </li>
               </ul>
             </div>
             <button
               type="button"
-              onClick={() => handleCta('auth', 'lifetime')}
-              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white transition-colors duration-150 cursor-pointer shadow-xs"
+              onClick={handleStartFree}
+              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
             >
-              Get Lifetime Access ($49)
+              Start Writing Free
             </button>
           </div>
 
-          {/* Card 3: Pro Studio */}
-          <div className="p-6 sm:p-8 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between">
+          {/* Card 2: Lifetime — $29 Winter Sale (first 20 users), then $49 */}
+          <div className="p-6 sm:p-8 rounded-md border-2 border-brand-500/70 dark:border-brand-500/60 bg-white dark:bg-neutral-900 shadow-md flex flex-col justify-between relative">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-brand-600 text-white font-mono text-[10px] font-bold uppercase tracking-wider shadow-xs whitespace-nowrap tabular-nums">
+              {saleStatus.isWinterSaleActive
+                ? `Winter Sale · ${saleStatus.seatsLeft} of ${saleStatus.totalSeats} seats left`
+                : 'Lifetime License'}
+            </div>
             <div>
-              <div className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold mb-2">
-                Pro Studio
+              <div className="font-mono text-xs uppercase tracking-wider text-brand-600 dark:text-brand-400 font-semibold mb-2">
+                Lifetime
               </div>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 min-h-[34px] mb-6 leading-relaxed">
-                Continuous cross-device sync and managed AI quota for professionals.
+                Cloud sync, PDF &amp; Word exports, web publishing, and version history — no monthly fee.
               </p>
               <div className="mb-6 pb-6 border-b border-neutral-200 dark:border-neutral-800">
-                <div className="flex items-baseline justify-between gap-2">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums">
-                      {billingInterval === 'annual' ? '$6' : '$8'}
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white font-mono tabular-nums">
+                    ${saleStatus.activePriceUSD}
+                  </span>
+                  {saleStatus.isWinterSaleActive && (
+                    <span className="text-sm font-mono text-neutral-400 line-through tabular-nums">
+                      ${saleStatus.regularPriceUSD}
                     </span>
-                    <span className="text-xs text-neutral-500 font-mono">/mo</span>
-                  </div>
-
-                  {/* Billing Interval Switcher Scoped Strictly Inside Pro Studio Card */}
-                  <div
-                    role="group"
-                    aria-label="Pro Studio billing interval"
-                    className="inline-flex items-center p-0.5 rounded-sm border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-950 shrink-0"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={billingInterval === 'annual'}
-                      onClick={() => setBillingInterval('annual')}
-                      className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                        billingInterval === 'annual'
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                      }`}
-                    >
-                      Yearly -25%
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={billingInterval === 'monthly'}
-                      onClick={() => setBillingInterval('monthly')}
-                      className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                        billingInterval === 'monthly'
-                          ? 'bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-2xs'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
-                      }`}
-                    >
-                      Monthly
-                    </button>
-                  </div>
+                  )}
+                  <span className="text-xs text-neutral-500 font-mono">one-time</span>
                 </div>
                 <div className="text-xs font-mono text-neutral-500 mt-1.5 tabular-nums">
-                  {billingInterval === 'annual'
-                    ? 'Billed annually ($72/yr) · Save 25%'
-                    : 'Billed monthly · Cancel anytime'}
+                  {saleStatus.isWinterSaleActive
+                    ? `Winter Sale for first ${saleStatus.totalSeats} users (${saleStatus.seatsLeft} left), then $${saleStatus.regularPriceUSD}`
+                    : `One-time payment · All v3.x releases included`}
                 </div>
               </div>
               <div className="text-[11px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-semibold font-mono mb-3">
                 Included
               </div>
               <ul className="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs text-neutral-700 dark:text-neutral-300 mb-8">
-                <li className="py-2 first:pt-0 last:pb-0 font-medium text-neutral-950 dark:text-white">
-                  Everything in Free Forever
+                <li className="py-2.5 first:pt-0 last:pb-0 font-medium text-neutral-950 dark:text-white">
+                  Everything in Free
                 </li>
-                <li className="py-2 first:pt-0 last:pb-0">Continuous encrypted cloud sync across devices</li>
-                <li className="py-2 first:pt-0 last:pb-0">Managed Gemini 3.x AI quota without personal GCP key</li>
-                <li className="py-2 first:pt-0 last:pb-0">Password-protected public sharing links</li>
-                <li className="py-2 first:pt-0 last:pb-0">Priority email &amp; engineering support</li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  Cloud sync: {CLOUD_SYNC_FAIR_USE_GB} GB fair-use cap (all documents within cap)
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  PDF Export Studio + Microsoft Word (.docx) export
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  Live web publishing (shareable links, password-protected)
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  Version snapshots &amp; diff history
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  BYOK AI (uses your own Gemini key; managed AI not included)
+                </li>
+                <li className="py-2.5 first:pt-0 last:pb-0">
+                  Lifetime license for all v3.x releases &amp; updates
+                </li>
               </ul>
             </div>
             <button
               type="button"
-              onClick={() => handleCta('auth', 'pro')}
-              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs"
+              onClick={handleLifetimeCta}
+              className="w-full py-2.5 px-4 rounded-md text-xs font-semibold bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white transition-colors duration-150 cursor-pointer shadow-xs tabular-nums"
             >
-              Get Pro Studio
+              Get Lifetime Access (${saleStatus.activePriceUSD})
             </button>
           </div>
         </div>
 
-        {/* Feature Comparison Matrix Table (Plain-text status indicators, zero icon bloat) */}
+        {/* Feature Comparison Matrix Table */}
         <div className="mb-20">
           <div className="mb-8">
             <h2 className="text-2xl font-bold tracking-tight text-neutral-950 dark:text-white">
               Full Feature Comparison
             </h2>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-              Every detail of what is included in each tier.
+              Local writing stays free forever. Upgrade once for cloud sync and studio exports.
             </p>
           </div>
 
@@ -264,10 +227,11 @@ export const PricingPage: React.FC = () => {
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 font-mono text-xs">
                   <th className="py-4 px-6 font-semibold text-neutral-700 dark:text-neutral-300">Feature</th>
-                  <th className="py-4 px-6 font-semibold text-neutral-700 dark:text-neutral-300 text-center w-28 sm:w-36">Free ($0)</th>
-                  <th className="py-4 px-6 font-semibold text-brand-600 dark:text-brand-400 text-center w-28 sm:w-36 bg-brand-500/5">Lifetime ($49)</th>
-                  <th className="py-4 px-6 font-semibold text-neutral-700 dark:text-neutral-300 text-center w-28 sm:w-36 tabular-nums">
-                    {billingInterval === 'annual' ? 'Pro ($6/mo)' : 'Pro ($8/mo)'}
+                  <th className="py-4 px-6 font-semibold text-neutral-700 dark:text-neutral-300 text-center w-32 sm:w-40">
+                    Free ($0)
+                  </th>
+                  <th className="py-4 px-6 font-semibold text-brand-600 dark:text-brand-400 text-center w-36 sm:w-44 bg-brand-500/5 tabular-nums">
+                    Lifetime (${saleStatus.activePriceUSD})
                   </th>
                 </tr>
               </thead>
@@ -291,13 +255,6 @@ export const PricingPage: React.FC = () => {
                         <span className="text-neutral-400 dark:text-neutral-600" aria-label="Not included">—</span>
                       )}
                     </td>
-                    <td className="py-3.5 px-6 text-center font-mono text-xs">
-                      {feat.pro ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold" aria-label="Included">✓</span>
-                      ) : (
-                        <span className="text-neutral-400 dark:text-neutral-600" aria-label="Not included">—</span>
-                      )}
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -305,44 +262,63 @@ export const PricingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Pricing FAQ Section */}
+        {/* Pricing FAQ & Clear Terms */}
         <div className="max-w-3xl mx-auto space-y-6">
           <div className="text-center mb-8">
             <h3 className="text-2xl font-bold text-neutral-950 dark:text-white">
-              Pricing &amp; Guarantee Questions
+              Pricing, Refund &amp; License Terms
             </h3>
           </div>
 
           <div className="space-y-4 text-xs sm:text-sm">
             <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
-                What does &quot;Early-Bird Lifetime&quot; actually mean?
+                What does the Lifetime license cover?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                You make a single payment of $49 and receive full Pro studio features and cloud synchronization forever. You never pay a recurring monthly subscription, and all future v2.x and v3.x updates are included.
+                You pay once (${saleStatus.isWinterSaleActive ? `$${saleStatus.activePriceUSD} during the 20-seat Winter Sale, $${saleStatus.regularPriceUSD} after` : `$${saleStatus.regularPriceUSD}`}) and unlock cloud sync, PDF Export Studio, DOCX export, web publishing, and version history for all v3.x releases and updates. Major future versions (v4.0+) may be offered as an optional upgrade, while your v3.x license never expires.
               </p>
             </div>
 
             <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
-                If I don&apos;t pay anything, will I lose my notes?
+                What is the {CLOUD_SYNC_FAIR_USE_GB} GB cloud sync cap?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Never. WriterMD is 100% local-first. All your markdown files remain stored on your own device in your browser IndexedDB or your local computer hard drive. Free core writing will never be deprecated.
+                Local storage in your browser (IndexedDB) is completely free and has no cap. Lifetime includes {CLOUD_SYNC_FAIR_USE_GB} GB of encrypted cloud sync storage across devices — enough for tens of thousands of Markdown documents and images.
               </p>
             </div>
 
             <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
-                How does the Google Gemini BYOK work with Free vs Pro?
+                Is managed AI included in Lifetime?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Free Forever users connect their personal Google AI Studio key (which has a generous free tier from Google). Pro users get access to managed Gemini quotas directly without needing their own Google Cloud console account.
+                No. Both Free and Lifetime use Bring Your Own Key (BYOK) with your personal Google Gemini API key so there are zero recurring AI costs or subscription markups.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+              <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
+                What are the payment provider and refund terms?
+              </h4>
+              <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Payments are processed securely via Razorpay / Stripe. Every Lifetime purchase includes a 14-day no-questions-asked refund — email{' '}
+                <a
+                  href="mailto:tungariyarahul08@gmail.com?subject=WriterMD%20Refund%20Request"
+                  className="font-mono text-neutral-900 dark:text-neutral-100 underline underline-offset-4"
+                >
+                  tungariyarahul08@gmail.com
+                </a>{' '}
+                within 14 days of purchase for a full refund.
               </p>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

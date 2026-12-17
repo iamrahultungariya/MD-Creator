@@ -161,8 +161,8 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
     if (!docMetadata) return;
     const newLocalOnly = !docMetadata.isLocalOnly;
     if (!newLocalOnly && !isUserPro(user)) {
-      onToast?.('🔒 Pro Studio required for multi-device cloud sync.');
-      useCheckoutModalStore.getState().openCheckout('pro_monthly');
+      onToast?.('🔒 Lifetime License required for multi-device cloud sync.');
+      useCheckoutModalStore.getState().openCheckout('lifetime');
       return;
     }
     await setDocumentLocalOnly(docMetadata.id, newLocalOnly);
