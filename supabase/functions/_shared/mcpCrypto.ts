@@ -10,12 +10,46 @@ export const mcpCorsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, mcp-session-id',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Expose-Headers': 'WWW-Authenticate, Mcp-Session-Id',
 };
 
-export function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+export function resolvePublicOrigin(reqUrl: URL, supabaseUrl?: string | null): string {
+  if (reqUrl.hostname === 'localhost' || reqUrl.hostname === '127.0.0.1') {
+    return reqUrl.origin;
+  }
+  if (supabaseUrl) {
+    try {
+      return new URL(supabaseUrl).origin;
+    } catch {
+      // fall through to request host
+    }
+  }
+  return `https://${reqUrl.host}`;
+}
+
+export function buildOAuthMetadata(oauthBaseUrl: string, appOrigin: string): Record<string, unknown> {
+  return {
+    issuer: oauthBaseUrl,
+    authorization_endpoint: `${appOrigin}/mcp?oauth=authorize`,
+    token_endpoint: `${oauthBaseUrl}/token`,
+    registration_endpoint: `${oauthBaseUrl}/register`,
+    revocation_endpoint: `${oauthBaseUrl}/revoke`,
+    response_types_supported: ['code'],
+    grant_types_supported: ['authorization_code', 'refresh_token'],
+    code_challenge_methods_supported: ['S256'],
+    token_endpoint_auth_methods_supported: ['none'],
+    scopes_supported: ['mcp:read', 'mcp:write'],
+  };
+}
+
+export function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...mcpCorsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...mcpCorsHeaders, ...extraHeaders, 'Content-Type': 'application/json' },
   });
 }
 

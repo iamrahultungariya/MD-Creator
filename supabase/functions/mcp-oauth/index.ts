@@ -5,10 +5,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   ACCESS_TOKEN_TTL_SEC,
   REFRESH_TOKEN_TTL_MS,
+  buildOAuthMetadata,
   evaluateConnectionHealth,
   generateOpaqueToken,
   jsonResponse,
   mcpCorsHeaders,
+  resolvePublicOrigin,
   sha256Hex,
   verifyPkceS256,
 } from '../_shared/mcpCrypto.ts';
@@ -26,26 +28,57 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(supabaseUrl, serviceRoleKey);
   const url = new URL(req.url);
-  const path = url.pathname.replace(/^\/mcp-oauth/, '') || '/';
-  const publicOrigin = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
-    ? url.origin
-    : `https://${url.host}`;
+  const path = url.pathname.replace(/^(?:\/functions\/v1)?\/mcp-oauth/, '') || '/';
+  const publicOrigin = resolvePublicOrigin(url, supabaseUrl);
   const baseUrl = `${publicOrigin}/functions/v1/mcp-oauth`;
-  const appOrigin = Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.app';
+  const appOrigin = (Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.app').replace(/\/+$/, '');
 
   // 1. OAuth 2.1 Authorization Server Metadata
-  if (req.method === 'GET' && (path === '/.well-known/oauth-authorization-server' || path === '/metadata')) {
-    return jsonResponse({
-      issuer: baseUrl,
-      authorization_endpoint: `${appOrigin}/mcp?oauth=authorize`,
-      token_endpoint: `${baseUrl}/token`,
-      revocation_endpoint: `${baseUrl}/revoke`,
-      response_types_supported: ['code'],
-      grant_types_supported: ['authorization_code', 'refresh_token'],
-      code_challenge_methods_supported: ['S256'],
-      token_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: ['mcp:read', 'mcp:write'],
-    });
+  if (
+    req.method === 'GET' &&
+    (path === '/.well-known/oauth-authorization-server' ||
+      path === '/.well-known/openid-configuration' ||
+      path === '/metadata')
+  ) {
+    return jsonResponse(buildOAuthMetadata(baseUrl, appOrigin));
+  }
+
+  // 1b. RFC 7591 Dynamic Client Registration (public PKCE clients, e.g. ChatGPT)
+  if (req.method === 'POST' && path === '/register') {
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ error: 'invalid_client_metadata', error_description: 'Invalid JSON body.' }, 400);
+    }
+
+    const rawRedirects = (body as Record<string, unknown>).redirect_uris;
+    const redirectUris = Array.isArray(rawRedirects)
+      ? rawRedirects.filter((u): u is string => typeof u === 'string' && /^https?:\/\//i.test(u))
+      : [];
+
+    if (redirectUris.length === 0) {
+      return jsonResponse(
+        { error: 'invalid_redirect_uri', error_description: 'At least one valid redirect_uri is required.' },
+        400,
+      );
+    }
+
+    const rawName = (body as Record<string, unknown>).client_name;
+    const clientName = typeof rawName === 'string' && rawName.trim() ? rawName.trim().slice(0, 80) : 'MCP Client';
+    const clientId = generateOpaqueToken('wmcp_client', 18);
+
+    return jsonResponse(
+      {
+        client_id: clientId,
+        client_id_issued_at: Math.floor(Date.now() / 1000),
+        client_name: clientName,
+        redirect_uris: redirectUris,
+        grant_types: ['authorization_code', 'refresh_token'],
+        response_types: ['code'],
+        token_endpoint_auth_method: 'none',
+        scope: 'mcp:read mcp:write',
+      },
+      201,
+    );
   }
 
   // 2. Issue Authorization Code (called by authenticated WriterMD web UI after user consent)

@@ -5,9 +5,11 @@
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   REQUEST_EXPIRY_MS,
+  buildOAuthMetadata,
   evaluateConnectionHealth,
   jsonResponse,
   mcpCorsHeaders,
+  resolvePublicOrigin,
   sha256Hex,
 } from '../_shared/mcpCrypto.ts';
 import { getWriterMdGuide, validateWriterMdBlock } from '../_shared/writermdGuide.ts';
@@ -376,13 +378,49 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: mcpCorsHeaders });
   }
-  if (req.method !== 'POST') {
-    return jsonResponse({ error: 'Method not allowed. Use POST with JSON-RPC 2.0.' }, 405);
-  }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const appOrigin = Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.app';
+  const appOrigin = (Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.app').replace(/\/+$/, '');
+  const reqUrl = new URL(req.url);
+  const path = reqUrl.pathname.replace(/^(?:\/functions\/v1)?\/mcp-server/, '') || '/';
+  const publicOrigin = resolvePublicOrigin(reqUrl, supabaseUrl);
+  const serverUrl = `${publicOrigin}/functions/v1/mcp-server`;
+  const oauthBaseUrl = `${publicOrigin}/functions/v1/mcp-oauth`;
+  const resourceMetadataUrl = `${serverUrl}/.well-known/oauth-protected-resource`;
+  const wwwAuthenticate = `Bearer realm="writermd-mcp", resource_metadata="${resourceMetadataUrl}", scope="mcp:read mcp:write"`;
+
+  // RFC 9728 OAuth 2.0 Protected Resource Metadata (required for MCP OAuth auto-discovery)
+  if (req.method === 'GET' && path.startsWith('/.well-known/oauth-protected-resource')) {
+    return jsonResponse({
+      resource: serverUrl,
+      authorization_servers: [oauthBaseUrl],
+      bearer_methods_supported: ['header'],
+      scopes_supported: ['mcp:read', 'mcp:write'],
+    });
+  }
+
+  // OAuth 2.1 Authorization Server Metadata fallback on the MCP server origin/path
+  if (
+    req.method === 'GET' &&
+    (path === '/.well-known/oauth-authorization-server' ||
+      path === '/.well-known/openid-configuration')
+  ) {
+    return jsonResponse(buildOAuthMetadata(oauthBaseUrl, appOrigin));
+  }
+
+  if (req.method !== 'POST') {
+    const authHeader = req.headers.get('Authorization') ?? '';
+    if (req.method === 'GET' && !authHeader.trim()) {
+      return jsonResponse(
+        { error: 'unauthorized', error_description: 'Missing Authorization Bearer token.' },
+        401,
+        { 'WWW-Authenticate': wwwAuthenticate },
+      );
+    }
+    return jsonResponse({ error: 'Method not allowed. Use POST with JSON-RPC 2.0.' }, 405);
+  }
+
   if (!supabaseUrl || !serviceRoleKey) {
     return jsonResponse({ error: 'MCP server is not configured.' }, 500);
   }
@@ -390,7 +428,12 @@ Deno.serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
   const auth = await authenticateBearer(req, supabase);
   if (!auth.ctx) {
-    return jsonResponse({ error: auth.error }, auth.status || 401);
+    const status = auth.status || 401;
+    return jsonResponse(
+      { error: auth.error },
+      status,
+      status === 401 ? { 'WWW-Authenticate': wwwAuthenticate } : {},
+    );
   }
   const ctx = auth.ctx;
 

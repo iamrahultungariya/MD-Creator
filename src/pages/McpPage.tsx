@@ -18,6 +18,7 @@ import { Navbar } from '../components/home/Navbar';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useMcpStore } from '../stores/useMcpStore';
 import { startLiveBridge, stopLiveBridge } from '../services/mcpBridgeService';
+import { McpOAuthAuthorizeCard } from '../components/mcp/McpOAuthAuthorizeCard';
 
 const STATUS_BADGE: Record<string, { text: string; className: string }> = {
   connected: {
@@ -91,6 +92,10 @@ export const McpPage: React.FC = () => {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [searchParams] = useSearchParams();
   const deepLinkedRequestId = searchParams.get('request')?.trim() || '';
+  const isOAuthAuthorize = searchParams.get('oauth') === 'authorize';
+  const authRedirectPath = isOAuthAuthorize
+    ? `/mcp?${searchParams.toString()}`
+    : '/mcp';
 
   const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL || 'https://your-project.supabase.co';
   const mcpEndpointUrl = `${supabaseUrl}/functions/v1/mcp-server`;
@@ -209,7 +214,7 @@ export const McpPage: React.FC = () => {
               </p>
             </div>
             <Link
-              to="/auth?redirect=/mcp"
+              to={`/auth?redirect=${encodeURIComponent(authRedirectPath)}`}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors"
             >
               Sign in
@@ -218,6 +223,13 @@ export const McpPage: React.FC = () => {
           </section>
         ) : (
           <>
+            {isOAuthAuthorize && (
+              <McpOAuthAuthorizeCard
+                searchParams={searchParams}
+                supabaseUrl={supabaseUrl}
+              />
+            )}
+
             {/* Status Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2">
