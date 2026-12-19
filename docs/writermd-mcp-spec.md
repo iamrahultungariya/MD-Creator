@@ -131,21 +131,29 @@ sequenceDiagram
 
 ---
 
-## 5. V1 MCP Toolset
+## 5. V1 MCP Toolset (14 Tools)
 
 | Tool | Approval | Behavior |
 |---|---|---|
-| `search_documents` | Required (Option A) | Searches eligible local docs in scope; approval modal warns that titles and matching snippets will be shared. |
-| `request_document_read` | Required | Creates read approval request for full doc or specific heading sections in one batched request. |
+| `list_documents` | Required (or 15m Trust Reads) | Lists eligible local docs in scope (default limit `200`, max `500`, optional `offset` & `tag` filter), sorted by `updatedAt` desc. |
+| `search_documents` | Required (or 15m Trust Reads) | Searches eligible local docs in scope (up to `200` matches); approval modal warns that titles and matching snippets will be shared. |
+| `find_related_docs` | Required (or 15m Trust Reads) | Ranks related eligible docs by tag (`+4`), title (`+3`), and snippet (`+1`) keyword overlap for a target `doc_id` or `topic`. |
+| `request_document_read` | Required (or 15m Trust Reads) | Creates read approval request for full doc or specific heading sections in one batched request. |
 | `read_document` | Consumes approved request | Fetches approved content live from leader tab via Realtime Broadcast. |
-| `create_document` | Required | Shows title + content preview; if `scope_mode = 'selected'`, user chooses whether new doc gets future MCP access. |
-| `add_to_document` | Required | Supports **Add to beginning** (inserts *after* YAML frontmatter if present) and **Add to end**. |
-| `propose_document_edits` | Required (per-section) | Requires prior read + `base_version_hash`. Modal shows before/after diff with per-section checkboxes + Approve all / Reject all. |
-| `move_to_trash` | Required + `allow_trash` | Moves single doc to WriterMD Trash. Permanent delete is **never** exposed over MCP. |
+| `create_document` | Always Manual | Shows title + content preview; if `scope_mode = 'selected'`, user chooses whether new doc gets future MCP access. |
+| `add_to_document` | Always Manual | Supports **Add to beginning** (inserts *after* YAML frontmatter if present) and **Add to end**. |
+| `insert_live_block` | Always Manual | Validates `chart`, `calculator`, `datatable`, `layout`, or `mermaid` syntax *before* sending approval popup; wraps fenced block and shows validated badge in modal. |
+| `propose_document_edits` | Always Manual (per-section) | Requires prior read + `base_version_hash`. Modal shows before/after diff with per-section checkboxes + Approve all / Reject all. |
+| `move_to_trash` | Always Manual + `allow_trash` | Moves single doc to WriterMD Trash. Permanent delete is **never** exposed over MCP. |
 | `get_request_status` | None (metadata only) | Returns `pending | approved | rejected | expired | consumed | conflict`. |
-| `get_writermd_guide` | None | Topic-scoped syntax docs (`chart`, `calculator`, `datatable`, `layout`, `mermaid`, `editing`). Generated from actual WriterMD parser specs. |
+| `get_writermd_guide` | None | Topic-scoped syntax docs (`overview`, `chart`, `calculator`, `datatable`, `layout`, `mermaid`, `editing`). Generated from actual WriterMD parser specs. |
 | `validate_writermd_block` | None | Validates block syntax using the real live-blocks parser rules. |
 | `get_document_link` | None | Returns deep link to open document in WriterMD. |
+
+### UX & OAuth Discovery Additions (v1.4)
+- **OAuth 2.1 Auto-Discovery + DCR:** `mcp-server` serves RFC 9728 `/.well-known/oauth-protected-resource` + `WWW-Authenticate` on `401`; `mcp-oauth` serves RFC 7591 `POST /register` and `/.well-known/openid-configuration`; `/mcp?oauth=authorize` renders `McpOAuthAuthorizeCard`.
+- **Global Live Approval Toast (`McpRequestToast`):** Keeps the Live Bridge active across all app routes and shows a floating corner toast with **Review** / **Deny** whenever a request arrives while the modal is closed.
+- **Trust Reads (15 min):** Per-connection client-side (`localStorage`) toggle that auto-approves `list_documents`, `search_documents`, `find_related_docs`, and `read` requests for 15 minutes while keeping all write/trash actions strictly manual.
 
 ---
 
