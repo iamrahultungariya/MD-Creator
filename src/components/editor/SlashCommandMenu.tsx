@@ -451,7 +451,7 @@ interface SlashCommandMenuProps {
   caretCoords?: CaretCoords | null;
 }
 
-export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
+export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = React.memo(({
   isOpen,
   selectedIndex,
   searchQuery,
@@ -469,17 +469,30 @@ export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
     cmd.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Auto-scroll the selected item into view whenever selectedIndex changes
+  // Auto-scroll the selected item into view instantaneously (avoids queued smooth-scroll jank on key hold)
   useEffect(() => {
-    if (activeItemRef.current) {
-      activeItemRef.current.scrollIntoView({
-        block: 'nearest',
-        behavior: 'smooth'
-      });
+    const item = activeItemRef.current;
+    const container = listContainerRef.current;
+    if (!item || !container) return;
+
+    const itemTop = item.offsetTop;
+    const itemBottom = itemTop + item.offsetHeight;
+    const viewTop = container.scrollTop;
+    const viewBottom = viewTop + container.clientHeight;
+
+    if (itemTop < viewTop) {
+      container.scrollTop = itemTop;
+    } else if (itemBottom > viewBottom) {
+      container.scrollTop = itemBottom - container.clientHeight;
     }
   }, [selectedIndex, filteredCommands.length]);
 
   if (!isOpen) return null;
+
+  const normalizedSelectedIndex =
+    filteredCommands.length > 0
+      ? ((selectedIndex % filteredCommands.length) + filteredCommands.length) % filteredCommands.length
+      : 0;
 
   // Compute cursor-anchored position
   const menuWidth = 300;
@@ -543,7 +556,7 @@ export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
       {/* Commands List - Categorized, Subtle Squarish Items */}
       <div 
         ref={listContainerRef} 
-        className="max-h-60 overflow-y-auto overflow-x-hidden space-y-0.5 pr-0.5 scroll-smooth"
+        className="max-h-60 overflow-y-auto overflow-x-hidden space-y-0.5 pr-0.5"
       >
         {filteredCommands.length === 0 ? (
           <div className="py-6 text-center text-xs text-neutral-400 dark:text-neutral-500">
@@ -551,7 +564,7 @@ export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
           </div>
         ) : (
           filteredCommands.map((cmd, idx) => {
-            const isSelected = idx === (selectedIndex % filteredCommands.length);
+            const isSelected = idx === normalizedSelectedIndex;
             const showCategoryHeader = !searchQuery && cmd.category !== lastCategory;
             if (showCategoryHeader) {
               lastCategory = cmd.category;
@@ -599,6 +612,8 @@ export const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
       </div>
     </div>
   );
-};
+});
+
+SlashCommandMenu.displayName = 'SlashCommandMenu';
 
 export const COMMANDS: CommandItem[] = FEATURE_FLAGS.mimo ? ALL_COMMANDS : ALL_COMMANDS.filter(c => c.id !== 'mimo');

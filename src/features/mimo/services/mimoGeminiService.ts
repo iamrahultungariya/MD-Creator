@@ -16,6 +16,7 @@ import {
 import { classifyPromptIntent } from './mimoScoreboardService';
 import { profileDocument } from './astContextEngine';
 import { useMimoStore } from '../stores/useMimoStore';
+import { decryptApiKey } from './apiKeyVault';
 import { buildTokenOptimizedHistory } from './episodicMemoryEngine';
 import { CHAOS_TO_CLARITY_SYSTEM_DIRECTIVE, transformChaosLocally } from './chaosToClarityTransformer';
 import { getIntentSystemInstruction, buildFlashLiteExecutionProtocolPrompt } from './intentPromptService';
@@ -50,7 +51,7 @@ Core Directives:
 1. Intent Recognition:
    - GENERAL / CONCEPTUAL QUESTIONS (e.g., "What is Python?", "What is an API?", "How does async/await work?"): Answer the user's question directly, clearly, and authoritatively first! Do NOT dump the active document outline or mistake the question for a document edit instruction. If relevant, you may briefly note how the topic connects to their open document.
    - DOCUMENT QUESTIONS (e.g., "What does my document say about X?", "Summarize key points"): Accurately reference the active document's actual sections, arguments, and content.
-   - DOCUMENT EDITS / IMPROVEMENTS: Propose precise non-destructive modifications. When asked to edit, fix, or improve text, output a clean diff block:
+   - DOCUMENT EDITS / IMPROVEMENTS: Propose precise non-destructive modifications. When asked to edit, fix, or improve text, output ONLY ONE compact diff block (do NOT repeat the text again in prose or another code block):
 \`\`\`diff
 - exact old line
 + improved line
@@ -748,14 +749,35 @@ export async function streamMimoResponse(options: {
 
   const intent = classifyUserIntent(prompt, !!context.selectedText);
 
-  const storeKey = useMimoStore.getState().quota.userApiKey?.trim() || '';
-  const effectiveApiKey = (
-    apiKey ||
-    storeKey ||
+  const storeKeyRaw = useMimoStore.getState().quota.userApiKey?.trim() || '';
+  const cleanStoreKey = storeKeyRaw && storeKeyRaw !== 'enc:vault-stored' ? storeKeyRaw : '';
+  const cleanPropKey = apiKey && apiKey.trim() !== 'enc:vault-stored' ? apiKey.trim() : '';
+
+  let effectiveApiKey = (
+    cleanPropKey ||
+    cleanStoreKey ||
     (import.meta.env?.VITE_GEMINI_API_KEY as string) ||
     (import.meta.env?.GEMINI_API_KEY as string) ||
     ''
   ).trim();
+
+  // If store hasn't finished async decryption after reload, decrypt synchronously from vault before falling back
+  if (!effectiveApiKey && typeof window !== 'undefined') {
+    try {
+      const encKey = localStorage.getItem('md_writer_secure_gemini_key');
+      if (encKey) {
+        const decrypted = (await decryptApiKey(encKey))?.trim();
+        if (decrypted) {
+          effectiveApiKey = decrypted;
+          useMimoStore.setState((s) => ({
+            quota: { ...s.quota, userApiKey: decrypted },
+          }));
+        }
+      }
+    } catch {
+      // Ignore vault read error and continue with normal fallback
+    }
+  }
 
   // 1. Sanitize prompt and context to redact passwords, PINs, addresses, and <private> blocks
   const sanitizedContext = sanitizeTextForAi(context.contextText);

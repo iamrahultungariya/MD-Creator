@@ -336,6 +336,29 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
         const maxScroll = scrollDOM.scrollHeight - scrollDOM.clientHeight;
         return maxScroll > 0 ? scrollDOM.scrollTop / maxScroll : 0;
       },
+      getLineAtScrollTop: () => {
+        const view = viewRef.current;
+        if (!view) return 1;
+        const scrollTop = view.scrollDOM.scrollTop;
+        const block = view.lineBlockAtHeight(scrollTop);
+        const line = view.state.doc.lineAt(block.from);
+        const fraction = block.height > 0 ? Math.max(0, Math.min(1, (scrollTop - block.top) / block.height)) : 0;
+        return line.number + fraction;
+      },
+      scrollToSourceLine: (sourceLine: number) => {
+        const view = viewRef.current;
+        if (!view) return;
+        const doc = view.state.doc;
+        const maxScroll = view.scrollDOM.scrollHeight - view.scrollDOM.clientHeight;
+        if (maxScroll <= 0) return;
+
+        const baseLine = Math.max(1, Math.min(Math.floor(sourceLine), doc.lines));
+        const frac = Math.max(0, Math.min(1, sourceLine - Math.floor(sourceLine)));
+        const lineObj = doc.line(baseLine);
+        const block = view.lineBlockAt(lineObj.from);
+        const targetTop = block.top + frac * block.height;
+        view.scrollDOM.scrollTop = Math.max(0, Math.min(targetTop, maxScroll));
+      },
       getCaretCoords: () => {
         if (!viewRef.current) return null;
         try {
@@ -726,7 +749,7 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
     };
   }, []); // Mount once
 
-  // Sync external value changes into CodeMirror without disturbing cursor position or lag
+  // Sync external value changes into CodeMirror with minimal diff so small updates (like checkboxes) don't jump or flicker
   useEffect(() => {
     if (!viewRef.current) return;
     // Fast path: if user has pending unsaved typing or if value matches last known doc, do NOTHING
@@ -734,29 +757,48 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
     if (value === lastInternalDocRef.current) return;
 
     lastInternalDocRef.current = value;
-    const currentDoc = viewRef.current.state.doc.toString();
+    const view = viewRef.current;
+    const currentDoc = view.state.doc.toString();
     if (value !== currentDoc) {
       isExternalDispatchRef.current = true;
-      const scrollDOM = viewRef.current.scrollDOM;
+      const scrollDOM = view.scrollDOM;
       const prevScrollTop = scrollDOM.scrollTop;
       const prevScrollLeft = scrollDOM.scrollLeft;
-      const curSelection = viewRef.current.state.selection.main;
 
-      viewRef.current.dispatch({
-        changes: { from: 0, to: currentDoc.length, insert: value },
-        selection: { anchor: Math.min(curSelection.anchor, value.length) },
+      // Compute minimal changed range (prefix / suffix match) to avoid replacing entire document
+      let prefixLen = 0;
+      const minLen = Math.min(currentDoc.length, value.length);
+      while (prefixLen < minLen && currentDoc.charCodeAt(prefixLen) === value.charCodeAt(prefixLen)) {
+        prefixLen++;
+      }
+
+      let oldEnd = currentDoc.length;
+      let newEnd = value.length;
+      while (
+        oldEnd > prefixLen &&
+        newEnd > prefixLen &&
+        currentDoc.charCodeAt(oldEnd - 1) === value.charCodeAt(newEnd - 1)
+      ) {
+        oldEnd--;
+        newEnd--;
+      }
+
+      const curSelection = view.state.selection.main;
+      const clampedAnchor = Math.min(curSelection.anchor, value.length);
+      const clampedHead = Math.min(curSelection.head, value.length);
+
+      view.dispatch({
+        changes: { from: prefixLen, to: oldEnd, insert: value.slice(prefixLen, newEnd) },
+        selection:
+          oldEnd === currentDoc.length && newEnd === value.length
+            ? { anchor: clampedAnchor, head: clampedHead }
+            : undefined,
+        scrollIntoView: false,
       });
 
-      // Instantly restore scroll position so external content updates (like ticking checkboxes) don't jump to top
-      scrollDOM.scrollTop = prevScrollTop;
-      scrollDOM.scrollLeft = prevScrollLeft;
-
-      requestAnimationFrame(() => {
-        if (viewRef.current) {
-          viewRef.current.scrollDOM.scrollTop = prevScrollTop;
-          viewRef.current.scrollDOM.scrollLeft = prevScrollLeft;
-        }
-      });
+      // Keep exact scroll position pinned without flickering
+      if (scrollDOM.scrollTop !== prevScrollTop) scrollDOM.scrollTop = prevScrollTop;
+      if (scrollDOM.scrollLeft !== prevScrollLeft) scrollDOM.scrollLeft = prevScrollLeft;
     }
   }, [value]);
 

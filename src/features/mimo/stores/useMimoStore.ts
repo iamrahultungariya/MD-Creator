@@ -96,7 +96,10 @@ interface MimoStoreState {
   ) => void;
   setActiveDiffHunk: (hunk: MimoDiffHunk | null) => void;
   applyActiveDiff: (currentContent: string) => { nextContent: string; success: boolean };
+  applyDiffById: (hunkId: string | undefined, currentContent: string) => { nextContent: string; success: boolean };
   discardActiveDiff: () => void;
+  discardDiffById: (hunkId?: string) => void;
+  restoreDiffById: (hunkId?: string) => void;
 }
 
 const getTodayString = () => new Date().toISOString().split('T')[0];
@@ -237,6 +240,7 @@ export const useMimoStore = create<MimoStoreState>()(
 
       setSelectedModel: (selectedModel) => {
         const validModel: MimoModelChoice =
+          selectedModel === 'auto' ||
           selectedModel === 'gemini-4-hydrogen' ||
           selectedModel === 'gemini-3.8-flash' ||
           selectedModel === 'gemini-3.5-flash' ||
@@ -414,7 +418,8 @@ export const useMimoStore = create<MimoStoreState>()(
 
         // If user has personal BYOK Gemini Key or configured project key, no mock quota restrictions apply!
         // Re-read directly from the latest store state to avoid stale closure captures.
-        const freshApiKey = get().quota.userApiKey?.trim();
+        const rawFreshKey = get().quota.userApiKey?.trim() || '';
+        const freshApiKey = rawFreshKey && rawFreshKey !== 'enc:vault-stored' ? rawFreshKey : '';
         const envKey = (
           (import.meta.env.VITE_GEMINI_API_KEY as string) ||
           (import.meta.env.GEMINI_API_KEY as string) ||
@@ -604,23 +609,34 @@ export const useMimoStore = create<MimoStoreState>()(
       setActiveDiffHunk: (activeDiffHunk) => set({ activeDiffHunk }),
 
       applyActiveDiff: (currentContent: string) => {
-        const { activeDiffHunk, activeDocId } = get();
-        if (!activeDiffHunk) {
+        const { activeDiffHunk } = get();
+        return get().applyDiffById(activeDiffHunk?.id, currentContent);
+      },
+
+      applyDiffById: (hunkId: string | undefined, currentContent: string) => {
+        const { activeDiffHunk, activeDocId, messages } = get();
+        const targetHunk =
+          (hunkId
+            ? messages.find((m) => m.diffHunk?.id === hunkId)?.diffHunk
+            : undefined) || activeDiffHunk;
+
+        if (!targetHunk) {
           return { nextContent: currentContent, success: false };
         }
 
-        const res = applyDiffHunkToDocument(currentContent, activeDiffHunk);
+        const res = applyDiffHunkToDocument(currentContent, targetHunk);
         if (res.success) {
           set((state) => {
-            const updatedHunk = { ...activeDiffHunk, isApplied: true };
+            const updatedHunk = { ...targetHunk, isApplied: true, isDiscarded: false };
             const updatedMessages = state.messages.map((m) =>
-              m.diffHunk && m.diffHunk.id === activeDiffHunk.id
+              m.diffHunk && m.diffHunk.id === targetHunk.id
                 ? { ...m, diffHunk: updatedHunk }
                 : m
             );
 
             return {
-              activeDiffHunk: null,
+              activeDiffHunk:
+                state.activeDiffHunk?.id === targetHunk.id ? null : state.activeDiffHunk,
               mascotState: 'happy',
               lastMimoInteractionTime: Date.now(),
               messages: updatedMessages,
@@ -635,38 +651,80 @@ export const useMimoStore = create<MimoStoreState>()(
       },
 
       discardActiveDiff: () => {
-        const { activeDiffHunk, activeDocId } = get();
-        if (activeDiffHunk) {
-          set((state) => {
-            const updatedHunk = { ...activeDiffHunk, isDiscarded: true };
-            const updatedMessages = state.messages.map((m) =>
-              m.diffHunk && m.diffHunk.id === activeDiffHunk.id
-                ? { ...m, diffHunk: updatedHunk }
-                : m
-            );
+        const { activeDiffHunk } = get();
+        get().discardDiffById(activeDiffHunk?.id);
+      },
 
-            return {
-              activeDiffHunk: null,
-              mascotState: 'happy',
-              lastMimoInteractionTime: Date.now(),
-              messages: updatedMessages,
-              messagesByDoc: {
-                ...state.messagesByDoc,
-                [activeDocId]: updatedMessages,
-              },
-            };
-          });
-        }
+      discardDiffById: (hunkId?: string) => {
+        const { activeDiffHunk, activeDocId, messages } = get();
+        const targetHunk =
+          (hunkId
+            ? messages.find((m) => m.diffHunk?.id === hunkId)?.diffHunk
+            : undefined) || activeDiffHunk;
+
+        if (!targetHunk) return;
+
+        set((state) => {
+          const updatedHunk = { ...targetHunk, isDiscarded: true, isApplied: false };
+          const updatedMessages = state.messages.map((m) =>
+            m.diffHunk && m.diffHunk.id === targetHunk.id
+              ? { ...m, diffHunk: updatedHunk }
+              : m
+          );
+
+          return {
+            activeDiffHunk:
+              state.activeDiffHunk?.id === targetHunk.id ? null : state.activeDiffHunk,
+            mascotState: 'happy',
+            lastMimoInteractionTime: Date.now(),
+            messages: updatedMessages,
+            messagesByDoc: {
+              ...state.messagesByDoc,
+              [activeDocId]: updatedMessages,
+            },
+          };
+        });
+      },
+
+      restoreDiffById: (hunkId?: string) => {
+        if (!hunkId) return;
+        const { activeDocId, messages } = get();
+        const targetHunk = messages.find((m) => m.diffHunk?.id === hunkId)?.diffHunk;
+        if (!targetHunk) return;
+
+        set((state) => {
+          const updatedHunk = { ...targetHunk, isDiscarded: false, isApplied: false };
+          const updatedMessages = state.messages.map((m) =>
+            m.diffHunk && m.diffHunk.id === targetHunk.id
+              ? { ...m, diffHunk: updatedHunk }
+              : m
+          );
+
+          return {
+            activeDiffHunk: updatedHunk,
+            lastMimoInteractionTime: Date.now(),
+            messages: updatedMessages,
+            messagesByDoc: {
+              ...state.messagesByDoc,
+              [activeDocId]: updatedMessages,
+            },
+          };
+        });
       },
     }),
     {
       name: 'md-writer-mimo-store',
       onRehydrateStorage: () => (state) => {
-        if (state && ((state.selectedModel as string)?.startsWith('gemini-2.') || state.selectedModel === 'gemini-3.8-flash')) {
+        if (state && (state.selectedModel as string)?.startsWith('gemini-2.')) {
           state.selectedModel = 'gemini-3.5-flash-lite';
         }
         if (state) {
           state.webSearchEnabled = false;
+
+          // Clear legacy placeholder sentinel so it is never sent to Google as an API key
+          if (state.quota?.userApiKey === 'enc:vault-stored') {
+            state.quota.userApiKey = '';
+          }
 
           // Rehydrate API key from encrypted vault without exposing plaintext in main store
           try {
@@ -705,8 +763,9 @@ export const useMimoStore = create<MimoStoreState>()(
       partialize: (state) => ({
         quota: {
           ...state.quota,
-          // Never persist plaintext API key in the main store JSON
-          userApiKey: state.quota.userApiKey ? 'enc:vault-stored' : '',
+          // Never persist plaintext API key OR fake sentinel string in the main store JSON;
+          // the encrypted key lives in localStorage['md_writer_secure_gemini_key'].
+          userApiKey: '',
         },
         thinkingLevel: state.thinkingLevel,
         selectedModel: state.selectedModel,

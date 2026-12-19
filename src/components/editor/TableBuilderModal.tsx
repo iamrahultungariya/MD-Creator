@@ -28,7 +28,7 @@ export const TableBuilderModal: React.FC<TableBuilderModalProps> = ({
   const [headers, setHeaders] = useState<string[]>(['Feature', 'Starter', 'Pro Writer']);
   const [alignments, setAlignments] = useState<Alignment[]>(['left', 'center', 'center']);
   const [rows, setRows] = useState<string[][]>([
-    ['Offline Storage', 'Unlimited', 'Unlimited'],
+    ['Offline Storage', 'Browser quota', 'Browser quota'],
     ['Cloud Sync', 'No', 'Yes (Real-time)'],
     ['PDF Export Studio', 'Standard', 'Custom Branded']
   ]);

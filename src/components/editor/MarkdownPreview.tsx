@@ -38,11 +38,39 @@ const LazyDataTableBlock = React.lazy(() =>
 // Context to unambiguously distinguish fenced code blocks (<pre><code>) from inline code (<code>)
 const PreCodeBlockContext = React.createContext<boolean>(false);
 
+// Stamps 1-based source line numbers onto top-level block nodes AFTER sanitization for accurate sync scroll
+const SYNC_SCROLL_BLOCK_TAGS = new Set([
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'p', 'table', 'pre', 'ul', 'ol', 'blockquote', 'hr', 'details', 'div'
+]);
+
+function rehypeSourceLine() {
+  return (tree: any) => {
+    const walk = (node: any) => {
+      if (!node || !Array.isArray(node.children)) return;
+      for (const child of node.children) {
+        if (
+          child &&
+          child.type === 'element' &&
+          SYNC_SCROLL_BLOCK_TAGS.has(child.tagName) &&
+          child.position?.start?.line
+        ) {
+          child.properties = child.properties || {};
+          child.properties['data-source-line'] = String(child.position.start.line);
+        }
+        walk(child);
+      }
+    };
+    walk(tree);
+  };
+}
+
 // Static plugin arrays to avoid re-constructing the unified AST processor pipeline on every render/keystroke
 const STATIC_REMARK_PLUGINS: any[] = [remarkGfm, remarkMath, remarkBreaks, remarkDirective, remarkLiveLayouts];
 const STATIC_REHYPE_PLUGINS: any[] = [
   rehypeRaw,
   [rehypeSanitize, markdownSanitizeSchema],
+  rehypeSourceLine,
   [rehypeKatex, { output: 'htmlAndMathml', strict: false, throwOnError: false }],
   [rehypeHighlight, { detect: true, ignoreMissing: true }]
 ];
@@ -154,6 +182,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
   // Parse opening YAML front matter if present
   const frontmatterMatch = deferredContent.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   const rawFrontmatter = frontmatterMatch ? frontmatterMatch[1] : null;
+  const frontmatterLineOffset = frontmatterMatch ? frontmatterMatch[0].split('\n').length - 1 : 0;
   const rawMarkdownBody = frontmatterMatch ? deferredContent.slice(frontmatterMatch[0].length) : deferredContent;
 
   // Sanitize math comparisons & unescaped tokens for rehype-raw, then normalize nested directives
@@ -196,6 +225,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
     <LiveBlockProvider theme={resolvedLiveTheme} onUpdateFenceSource={handleUpdateFenceSource}>
     <div 
       data-markdown-preview="true" 
+      data-frontmatter-lines={frontmatterLineOffset}
       className={`w-full max-w-full leading-relaxed select-text break-words prose-container ${className || 'text-neutral-800 dark:text-neutral-200 text-sm'}`}
     >
       {rawFrontmatter && <FrontmatterCard rawYaml={rawFrontmatter} />}
@@ -224,78 +254,78 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
           },
 
           // Headings with stable IDs and scroll-margin for outline synchronization
-          h1: ({ children }) => {
+          h1: ({ children, ...props }: any) => {
             const plainText = extractTextFromReactNode(children);
             const id = toHeadingSlug(plainText);
             return (
-              <h1 id={id} data-heading="true" data-heading-text={plainText} className="text-2xl sm:text-3xl font-black text-inherit mt-6 mb-3 tracking-tight pb-1.5 border-b border-current/15 scroll-mt-6">
+              <h1 id={id} data-heading="true" data-heading-text={plainText} data-source-line={props['data-source-line']} className="text-2xl sm:text-3xl font-black text-inherit mt-6 mb-3 tracking-tight pb-1.5 border-b border-current/15 scroll-mt-6">
                 {replaceRichIconsInReactNode(children)}
               </h1>
             );
           },
-          h2: ({ children }) => {
+          h2: ({ children, ...props }: any) => {
             const plainText = extractTextFromReactNode(children);
             const id = toHeadingSlug(plainText);
             return (
-              <h2 id={id} data-heading="true" data-heading-text={plainText} className="text-xl sm:text-2xl font-bold text-inherit mt-5 mb-2.5 tracking-tight scroll-mt-6">
+              <h2 id={id} data-heading="true" data-heading-text={plainText} data-source-line={props['data-source-line']} className="text-xl sm:text-2xl font-bold text-inherit mt-5 mb-2.5 tracking-tight scroll-mt-6">
                 {replaceRichIconsInReactNode(children)}
               </h2>
             );
           },
-          h3: ({ children }) => {
+          h3: ({ children, ...props }: any) => {
             const plainText = extractTextFromReactNode(children);
             const id = toHeadingSlug(plainText);
             return (
-              <h3 id={id} data-heading="true" data-heading-text={plainText} className="text-lg font-bold text-inherit mt-4 mb-2 scroll-mt-6">
+              <h3 id={id} data-heading="true" data-heading-text={plainText} data-source-line={props['data-source-line']} className="text-lg font-bold text-inherit mt-4 mb-2 scroll-mt-6">
                 {replaceRichIconsInReactNode(children)}
               </h3>
             );
           },
-          h4: ({ children }) => {
+          h4: ({ children, ...props }: any) => {
             const plainText = extractTextFromReactNode(children);
             const id = toHeadingSlug(plainText);
             return (
-              <h4 id={id} data-heading="true" data-heading-text={plainText} className="text-base font-semibold text-inherit mt-3 mb-1.5 scroll-mt-6">
+              <h4 id={id} data-heading="true" data-heading-text={plainText} data-source-line={props['data-source-line']} className="text-base font-semibold text-inherit mt-3 mb-1.5 scroll-mt-6">
                 {replaceRichIconsInReactNode(children)}
               </h4>
             );
           },
-          h5: ({ children }) => {
+          h5: ({ children, ...props }: any) => {
             const plainText = extractTextFromReactNode(children);
             const id = toHeadingSlug(plainText);
             return (
-              <h5 id={id} data-heading="true" data-heading-text={plainText} className="text-sm font-semibold text-inherit mt-2.5 mb-1 scroll-mt-6">
+              <h5 id={id} data-heading="true" data-heading-text={plainText} data-source-line={props['data-source-line']} className="text-sm font-semibold text-inherit mt-2.5 mb-1 scroll-mt-6">
                 {replaceRichIconsInReactNode(children)}
               </h5>
             );
           },
-          h6: ({ children }) => {
+          h6: ({ children, ...props }: any) => {
             const plainText = extractTextFromReactNode(children);
             const id = toHeadingSlug(plainText);
             return (
-              <h6 id={id} data-heading="true" data-heading-text={plainText} className="text-xs font-semibold text-inherit opacity-75 uppercase tracking-wider mt-2 mb-1 scroll-mt-6">
+              <h6 id={id} data-heading="true" data-heading-text={plainText} data-source-line={props['data-source-line']} className="text-xs font-semibold text-inherit opacity-75 uppercase tracking-wider mt-2 mb-1 scroll-mt-6">
                 {replaceRichIconsInReactNode(children)}
               </h6>
             );
           },
 
           // Paragraphs: Balanced vertical rhythm with first/last constraints
-          p: ({ children }) => (
-            <p className="my-2.5 leading-relaxed text-inherit opacity-95 first:mt-0 last:mb-0">
+          p: ({ children, ...props }: any) => (
+            <p data-source-line={props['data-source-line']} className="my-2.5 leading-relaxed text-inherit opacity-95 first:mt-0 last:mb-0">
               {replaceRichIconsInReactNode(children)}
             </p>
           ),
 
           // Unordered Lists: Clean marker alignment, proportional nesting
-          ul: ({ children }) => (
-            <ul className="my-2.5 pl-6 space-y-1.5 list-disc marker:text-current marker:opacity-50 [&_ul]:my-1 [&_ul]:pl-5 [&_ol]:my-1 [&_ol]:pl-5">
+          ul: ({ children, ...props }: any) => (
+            <ul data-source-line={props['data-source-line']} className="my-2.5 pl-6 space-y-1.5 list-disc marker:text-current marker:opacity-50 [&_ul]:my-1 [&_ul]:pl-5 [&_ol]:my-1 [&_ol]:pl-5">
               {children}
             </ul>
           ),
 
           // Ordered Lists: Precise tabular mono numbers, aligned baseline
-          ol: ({ children }) => (
-            <ol className="my-2.5 pl-6 space-y-1.5 list-decimal marker:text-current marker:opacity-60 marker:font-mono marker:text-xs marker:font-semibold [&_ol]:my-1 [&_ol]:pl-5 [&_ul]:my-1 [&_ul]:pl-5">
+          ol: ({ children, ...props }: any) => (
+            <ol data-source-line={props['data-source-line']} className="my-2.5 pl-6 space-y-1.5 list-decimal marker:text-current marker:opacity-60 marker:font-mono marker:text-xs marker:font-semibold [&_ol]:my-1 [&_ol]:pl-5 [&_ul]:my-1 [&_ul]:pl-5">
               {children}
             </ol>
           ),
@@ -341,7 +371,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
           },
 
           // Blockquotes & Callout Alerts
-          blockquote: ({ children }) => {
+          blockquote: ({ children, ...props }: any) => {
             const alertData = extractAlertInfo(children);
 
             if (alertData) {
@@ -351,6 +381,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
 
               return (
                 <div 
+                  data-source-line={props['data-source-line']}
                   className={`my-4 p-4 rounded-r-2xl shadow-xs transition-colors duration-150 ${themeStyles.container}`}
                 >
                   <div className="flex items-center gap-2 mb-2 select-none">
@@ -370,7 +401,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
 
             // Standard Quote
             return (
-              <blockquote className={`border-l-4 border-current/25 ${
+              <blockquote data-source-line={props['data-source-line']} className={`border-l-4 border-current/25 ${
                 forceTheme === 'light'
                   ? 'bg-neutral-100 text-neutral-800'
                   : forceTheme === 'dark'
@@ -438,25 +469,28 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = React.memo(({ con
           ),
 
           // Tables (with Interactive Live Table Studio overlay if editable)
-          table: ({ children }: any) => {
+          table: ({ children, ...props }: any) => {
             const currentTableIndex = tableRenderCounterRef.current++;
             const located = locatedTables[currentTableIndex];
+            const sourceLine = props['data-source-line'];
 
             if (onUpdateContent && located) {
               return (
-                <LazyDataTableExplore
-                  table={located.table}
-                  onTableChange={(updatedTable: ParsedTable) => {
-                    const newBody = replaceTableInDocument(rawMarkdownBody, currentTableIndex, updatedTable);
-                    const finalDoc = frontmatterMatch ? `${frontmatterMatch[0]}${newBody}` : newBody;
-                    onUpdateContent(finalDoc);
-                  }}
-                />
+                <div data-source-line={sourceLine}>
+                  <LazyDataTableExplore
+                    table={located.table}
+                    onTableChange={(updatedTable: ParsedTable) => {
+                      const newBody = replaceTableInDocument(rawMarkdownBody, currentTableIndex, updatedTable);
+                      const finalDoc = frontmatterMatch ? `${frontmatterMatch[0]}${newBody}` : newBody;
+                      onUpdateContent(finalDoc);
+                    }}
+                  />
+                </div>
               );
             }
 
             return (
-              <div className="table-wrapper-responsive overflow-x-auto my-5 rounded-md border border-current/20 shadow-2xs max-w-full">
+              <div data-source-line={sourceLine} className="table-wrapper-responsive overflow-x-auto my-5 rounded-md border border-current/20 shadow-2xs max-w-full">
                 <table className="min-w-full w-full text-left text-xs divide-y divide-current/15">
                   {children}
                 </table>

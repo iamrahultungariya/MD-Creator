@@ -32,7 +32,6 @@ interface EditorMobileOverflowMenuProps {
   onOpenImageModal?: () => void;
   onOpenTemplates: () => void;
   onOpenRevisions: () => void;
-  onOpenSprintPopover: () => void;
   onClearContent: () => void;
   onDeleteCurrentDoc: () => void;
 }
@@ -51,7 +50,6 @@ export const EditorMobileOverflowMenu: React.FC<EditorMobileOverflowMenuProps> =
   onOpenImageModal,
   onOpenTemplates,
   onOpenRevisions,
-  onOpenSprintPopover: _onOpenSprintPopover,
   onClearContent,
   onDeleteCurrentDoc,
 }) => {

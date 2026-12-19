@@ -5,7 +5,8 @@ import {
   ChevronDown, 
   Receipt,
   SlidersHorizontal,
-  Database
+  Database,
+  Plug
 } from 'lucide-react';
 import { useAuthStore, isUserPro } from '../../stores/useAuthStore';
 import { useCheckoutModalStore } from '../../stores/useCheckoutModalStore';
@@ -172,6 +173,17 @@ export const ProfileDropdown: React.FC = () => {
               <Receipt className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors" />
               <span>Plan &amp; Billing</span>
             </button>
+
+            <button
+              onClick={() => {
+                setIsOpen(false);
+                navigate('/mcp');
+              }}
+              className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 flex items-center gap-2.5 transition-colors cursor-pointer group"
+            >
+              <Plug className="w-4 h-4 text-neutral-400 dark:text-neutral-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
+              <span>WriterMD MCP</span>
+            </button>
           </div>
 
           {/* Storage Telemetry - Sleek Compact Bar */}
@@ -183,7 +195,7 @@ export const ProfileDropdown: React.FC = () => {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  {storage.usedMb} MB · Unlimited
+                  {storage.usedMb} MB · Local
                 </span>
                 <button
                   type="button"

@@ -49,6 +49,8 @@ export interface CodeMirrorEditorHandle {
   getScrollDOM: () => HTMLElement | null;
   scrollToRatio: (ratio: number) => void;
   getScrollRatio: () => number;
+  getLineAtScrollTop: () => number;
+  scrollToSourceLine: (line: number) => void;
   getCaretCoords: () => { left: number; top: number; bottom: number } | null;
   flush: () => void;
   runEditorCommand: (command: EditorCommandId) => void;

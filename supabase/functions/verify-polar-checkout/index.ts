@@ -152,16 +152,36 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       if (ent?.status === 'active') {
+        const subtotalMinor = normalizeIntAmount(dbOrder.subtotal_amount ?? dbOrder.total_amount, 0);
+        const discountMinor = normalizeIntAmount(dbOrder.discount_amount, 0);
+        const taxMinor = normalizeIntAmount(dbOrder.tax_amount, 0);
+        const totalMinor = normalizeIntAmount(dbOrder.total_amount, 0);
         return jsonResponse({
           status: 'succeeded',
+          verified: true,
           proActive: true,
           receipt: {
             checkoutId,
             orderId: dbOrder.polar_order_id,
+            receiptNumber: dbOrder.polar_order_id,
+            invoiceNumber: null,
             customerId: polarCustomerId,
-            amount: dbOrder.total_amount,
-            currency: dbOrder.currency,
-            paidAt: dbOrder.paid_at,
+            planId: 'lifetime',
+            planName: 'WriterMD Pro Lifetime',
+            amount: totalMinor,
+            subtotalAmountMinor: subtotalMinor,
+            discountAmountMinor: discountMinor,
+            taxAmountMinor: taxMinor,
+            totalAmountMinor: totalMinor,
+            currency: String(dbOrder.currency || 'INR').toUpperCase(),
+            paidAt: dbOrder.paid_at || nowIso,
+            customerEmail: user.email || '',
+            customerName:
+              (user.user_metadata?.full_name as string) ||
+              (user.user_metadata?.name as string) ||
+              '',
+            paymentMethod: 'polar',
+            environment: polarServer,
             discountCode: dbOrder.discount_code,
           },
         });
@@ -288,14 +308,30 @@ Deno.serve(async (req) => {
 
       return jsonResponse({
         status: 'succeeded',
+        verified: true,
         proActive: true,
         receipt: {
           checkoutId,
           orderId: paidOrder.id,
+          receiptNumber: paidOrder.invoice_number || paidOrder.id,
+          invoiceNumber: paidOrder.invoice_number || null,
           customerId: orderCustomerId,
+          planId: 'lifetime',
+          planName: 'WriterMD Pro Lifetime',
           amount: totalAmount,
+          subtotalAmountMinor: subtotalAmount,
+          discountAmountMinor: discountAmount,
+          taxAmountMinor: taxAmount,
+          totalAmountMinor: totalAmount,
           currency,
           paidAt: paidOrder?.paid_at || paidOrder?.created_at || nowIso,
+          customerEmail: user.email || '',
+          customerName:
+            (user.user_metadata?.full_name as string) ||
+            (user.user_metadata?.name as string) ||
+            '',
+          paymentMethod: 'polar',
+          environment: polarServer,
           discountCode,
         },
       });

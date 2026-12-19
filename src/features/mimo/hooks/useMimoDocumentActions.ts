@@ -20,8 +20,9 @@ export function useMimoDocumentActions({
   onToast,
   onInsertSnippet,
 }: UseMimoDocumentActionsProps) {
-  const applyActiveDiff = useMimoStore((s) => s.applyActiveDiff);
-  const discardActiveDiff = useMimoStore((s) => s.discardActiveDiff);
+  const applyDiffById = useMimoStore((s) => s.applyDiffById);
+  const discardDiffById = useMimoStore((s) => s.discardDiffById);
+  const restoreDiffById = useMimoStore((s) => s.restoreDiffById);
   const updateLastMessage = useMimoStore((s) => s.updateLastMessage);
   const setMascotState = useMimoStore((s) => s.setMascotState);
 
@@ -29,42 +30,33 @@ export function useMimoDocumentActions({
 
   const handleApplyDiff = useCallback(
     (hunkId?: string) => {
-      const res = applyActiveDiff(content);
+      const res = applyDiffById(hunkId, content);
       if (res.success) {
         setContent(res.nextContent);
         executeSave(res.nextContent, title);
-        onToast('✨ Applied Mimo changes to document!');
+        onToast('Applied Mimo changes to document.');
         recordSuggestionFeedback('grammar_polish', 'edit_accepted').catch(() => {});
-        if (hunkId) {
-          updateLastMessage((m) => {
-            if (m.diffHunk && m.diffHunk.id === hunkId) {
-              return { ...m, diffHunk: { ...m.diffHunk, isApplied: true } };
-            }
-            return m;
-          });
-        }
       } else {
-        onToast('Could not auto-apply diff. Please review modified lines.');
+        onToast('Could not locate matching lines to auto-apply. Try copying the proposed text.');
       }
     },
-    [applyActiveDiff, content, setContent, executeSave, title, onToast, updateLastMessage]
+    [applyDiffById, content, setContent, executeSave, title, onToast]
   );
 
   const handleDiscardDiff = useCallback(
     (hunkId?: string) => {
-      discardActiveDiff();
+      discardDiffById(hunkId);
       onToast('Discarded proposed changes.');
       recordSuggestionFeedback('grammar_polish', 'edit_rejected').catch(() => {});
-      if (hunkId) {
-        updateLastMessage((m) => {
-          if (m.diffHunk && m.diffHunk.id === hunkId) {
-            return { ...m, diffHunk: { ...m.diffHunk, isDiscarded: true } };
-          }
-          return m;
-        });
-      }
     },
-    [discardActiveDiff, onToast, updateLastMessage]
+    [discardDiffById, onToast]
+  );
+
+  const handleRestoreDiff = useCallback(
+    (hunkId?: string) => {
+      restoreDiffById(hunkId);
+    },
+    [restoreDiffById]
   );
 
   const handleInsertSnippet = useCallback(
@@ -170,6 +162,7 @@ export function useMimoDocumentActions({
   return {
     handleApplyDiff,
     handleDiscardDiff,
+    handleRestoreDiff,
     handleInsertSnippet,
     handleApplyToolCall,
     handleDiscardToolCall,

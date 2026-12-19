@@ -1,0 +1,501 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  Clock,
+  Copy,
+  ExternalLink,
+  Laptop,
+  Power,
+  Radio,
+  ShieldCheck,
+  Trash2,
+  Unplug,
+} from 'lucide-react';
+import { Navbar } from '../components/home/Navbar';
+import { useAuthStore } from '../stores/useAuthStore';
+import { useMcpStore } from '../stores/useMcpStore';
+import { startLiveBridge, stopLiveBridge } from '../services/mcpBridgeService';
+
+const STATUS_BADGE: Record<string, { text: string; className: string }> = {
+  connected: {
+    text: 'Connected',
+    className:
+      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900',
+  },
+  paused: {
+    text: 'Paused',
+    className: 'bg-[var(--elevated)] text-[var(--text-secondary)] border-[var(--border)]',
+  },
+  expired_inactivity: {
+    text: 'Expired (15d inactivity)',
+    className:
+      'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900',
+  },
+  reauth_required: {
+    text: 'Reauth required (30d)',
+    className:
+      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900',
+  },
+  disconnected: {
+    text: 'Disconnected',
+    className: 'bg-[var(--elevated)] text-[var(--muted)] border-[var(--border)]',
+  },
+};
+
+const OUTCOME_BADGE: Record<string, string> = {
+  allowed: 'text-emerald-700 dark:text-emerald-400',
+  applied: 'text-brand-600 dark:text-brand-400',
+  denied: 'text-[var(--muted)]',
+  conflict: 'text-amber-700 dark:text-amber-400',
+  expired: 'text-[var(--muted)]',
+  error: 'text-rose-600 dark:text-rose-400',
+};
+
+const ACTION_LABEL: Record<string, string> = {
+  search: 'search your documents',
+  read: 'read a document',
+  create: 'create a new document',
+  prepend: 'add content to the beginning',
+  append: 'add content to the end',
+  edit: 'edit document sections',
+  trash: 'move a document to Trash',
+};
+
+function daysUntilReauth(lastReauthAt: string): number {
+  const expiresAt = Date.parse(lastReauthAt) + 30 * 24 * 60 * 60 * 1000;
+  return Math.max(0, Math.ceil((expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+}
+
+export const McpPage: React.FC = () => {
+  const user = useAuthStore((s) => s.user);
+  const {
+    settings,
+    connections,
+    pendingRequests,
+    activityLog,
+    bridgeStatus,
+    deviceId,
+    isLoading,
+    loadAll,
+    toggleMcpEnabled,
+    setPrimaryDevice,
+    updateConnectionPolicy,
+    disconnectConnection,
+    disconnectAllConnections,
+    setActiveModalRequestId,
+  } = useMcpStore();
+
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [searchParams] = useSearchParams();
+  const deepLinkedRequestId = searchParams.get('request')?.trim() || '';
+
+  const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL || 'https://your-project.supabase.co';
+  const mcpEndpointUrl = `${supabaseUrl}/functions/v1/mcp-server`;
+
+  useEffect(() => {
+    if (!user) return;
+    void loadAll(user.id);
+    if (settings?.enabled) {
+      startLiveBridge(user.id);
+    } else {
+      stopLiveBridge();
+    }
+  }, [user, settings?.enabled, loadAll]);
+
+  // Phase 4: Deep-link `/mcp?request=<id>` opens the matching approval modal automatically
+  useEffect(() => {
+    if (!deepLinkedRequestId || pendingRequests.length === 0) return;
+    const match = pendingRequests.find((r) => r.id === deepLinkedRequestId);
+    if (match) {
+      setActiveModalRequestId(match.id);
+    }
+  }, [deepLinkedRequestId, pendingRequests, setActiveModalRequestId]);
+
+  // Phase 4: Refresh pending requests when tab resumes from background suspension or network reconnects
+  useEffect(() => {
+    if (!user) return;
+    const handleResume = () => {
+      if (document.visibilityState === 'visible') {
+        void loadAll(user.id);
+      }
+    };
+    window.addEventListener('online', handleResume);
+    document.addEventListener('visibilitychange', handleResume);
+    return () => {
+      window.removeEventListener('online', handleResume);
+      document.removeEventListener('visibilitychange', handleResume);
+    };
+  }, [user, loadAll]);
+
+  const handleCopyEndpoint = async () => {
+    await navigator.clipboard.writeText(mcpEndpointUrl);
+    setCopiedUrl(true);
+    setTimeout(() => setCopiedUrl(false), 2000);
+  };
+
+  const bridgeInfo = (() => {
+    switch (bridgeStatus) {
+      case 'connected':
+        return { text: 'Connected', dot: 'bg-emerald-500' };
+      case 'standby_tab':
+        return { text: 'Standby tab', dot: 'bg-amber-500' };
+      case 'wrong_device':
+        return { text: 'Different primary device', dot: 'bg-amber-500' };
+      default:
+        return { text: 'Disconnected', dot: 'bg-[var(--text-subtle)]' };
+    }
+  })();
+
+  const mcpEnabled = Boolean(settings?.enabled);
+  const activeConnections = connections.filter((c) => c.status !== 'disconnected');
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans flex flex-col">
+      <Navbar />
+
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+        {/* Page Header */}
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[var(--border)]">
+          <div className="flex items-start gap-3">
+            <Link
+              to="/documents"
+              className="mt-0.5 p-2 rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors"
+              aria-label="Back to documents"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">WriterMD MCP</h1>
+                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider bg-[var(--elevated)] text-[var(--muted)] border border-[var(--border)]">
+                  Live Bridge
+                </span>
+              </div>
+              <p className="text-xs text-[var(--muted)] max-w-xl leading-relaxed">
+                Connect your preferred AI client to your local WriterMD documents with explicit approval for every read and edit.
+              </p>
+            </div>
+          </div>
+
+          {user && (
+            <button
+              type="button"
+              onClick={() => void toggleMcpEnabled(user.id, !mcpEnabled)}
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
+                mcpEnabled
+                  ? 'border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--elevated)]'
+                  : 'bg-brand-600 hover:bg-brand-500 text-white'
+              }`}
+            >
+              <Power className="w-3.5 h-3.5" />
+              {mcpEnabled ? 'Turn off MCP' : 'Enable MCP'}
+            </button>
+          )}
+        </div>
+
+        {!user ? (
+          <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-4">
+            <div className="w-10 h-10 mx-auto rounded-sm bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900 flex items-center justify-center text-brand-600 dark:text-brand-400">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-[var(--text)]">Sign in to enable WriterMD MCP</h2>
+              <p className="text-xs text-[var(--muted)] max-w-md mx-auto leading-relaxed">
+                Authentication is required to authorize AI clients and enforce the 15-day inactivity and 30-day
+                reauthentication security rules.
+              </p>
+            </div>
+            <Link
+              to="/auth?redirect=/mcp"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors"
+            >
+              Sign in
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </section>
+        ) : (
+          <>
+            {/* Status Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">MCP Status</p>
+                <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${mcpEnabled ? 'bg-emerald-500' : 'bg-[var(--text-subtle)]'}`} />
+                  <span className="text-sm font-semibold text-[var(--text)]">{mcpEnabled ? 'Enabled' : 'Off'}</span>
+                </div>
+                <p className="text-[11px] text-[var(--muted)]">
+                  {mcpEnabled
+                    ? 'Authorized AI apps can submit approval requests.'
+                    : 'All incoming MCP requests are rejected.'}
+                </p>
+              </div>
+
+              <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">Live Bridge</p>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Radio className="w-3.5 h-3.5 text-[var(--muted)]" />
+                    <span className={`w-2 h-2 rounded-full ${bridgeInfo.dot}`} />
+                    <span className="text-sm font-semibold text-[var(--text)]">{bridgeInfo.text}</span>
+                  </div>
+                  {bridgeStatus === 'wrong_device' && deviceId && (
+                    <button
+                      type="button"
+                      onClick={() => void setPrimaryDevice(user.id, deviceId)}
+                      className="text-[11px] font-medium px-2.5 py-1 rounded-sm border border-[var(--border-strong)] bg-[var(--elevated)] hover:bg-[var(--subtle)] text-[var(--text)] cursor-pointer"
+                    >
+                      Use this browser
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-[var(--muted)] inline-flex items-center gap-1.5">
+                  <Laptop className="w-3 h-3" />
+                  Keep this tab open and connected while using MCP.
+                </p>
+              </div>
+            </div>
+
+            {/* Privacy Banner */}
+            <section className="rounded-md border border-[var(--border)] bg-[var(--elevated)] p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
+                <ShieldCheck className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                Your documents stay on this device
+              </div>
+              <p className="text-[11px] leading-relaxed text-[var(--muted)]">
+                Originals stay in this browser&rsquo;s IndexedDB. When you approve a request, selected content is encrypted
+                in transit through WriterMD&rsquo;s relay to your connected AI provider and is not intentionally saved to
+                WriterMD&rsquo;s database. Zero-cloud (local-only) and AI-excluded documents remain unavailable.
+              </p>
+            </section>
+
+            {/* Pending Approvals */}
+            {pendingRequests.length > 0 && (
+              <section className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/20 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                  <AlertTriangle className="w-4 h-4" />
+                  Pending approvals ({pendingRequests.length})
+                </div>
+                <div className="space-y-2">
+                  {pendingRequests.map((req) => (
+                    <div
+                      key={req.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-sm bg-[var(--surface)] border border-[var(--border)] px-3.5 py-2.5"
+                    >
+                      <div className="text-xs">
+                        <span className="font-semibold text-[var(--text)]">
+                          {req.request_meta?.client_label || 'Connected AI Client'}
+                        </span>{' '}
+                        <span className="text-[var(--muted)]">
+                          wants to {ACTION_LABEL[req.action] || req.action}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalRequestId(req.id)}
+                        className="px-3 py-1 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        Review
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Connected Apps & Permissions */}
+            <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--surface)]">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">Connected AI apps</h2>
+                {activeConnections.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void disconnectAllConnections(user.id)}
+                    className="text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                  >
+                    Disconnect all
+                  </button>
+                )}
+              </div>
+
+              <div className="p-4">
+                {isLoading ? (
+                  <p className="text-xs text-[var(--muted)]">Loading connections…</p>
+                ) : connections.length === 0 ? (
+                  <p className="text-xs text-[var(--muted)]">
+                    No AI apps connected yet. Copy the MCP endpoint below into your AI client to get started.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[var(--border)]">
+                    {connections.map((conn) => {
+                      const badge = STATUS_BADGE[conn.status] ?? STATUS_BADGE.disconnected;
+                      const daysLeft = daysUntilReauth(conn.last_reauth_at);
+                      const isActive = conn.status !== 'disconnected';
+                      return (
+                        <div key={conn.id} className="py-3.5 first:pt-0 last:pb-0 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-semibold text-[var(--text)]">{conn.client_label}</span>
+                                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-sm border ${badge.className}`}>
+                                  {badge.text}
+                                </span>
+                              </div>
+                              {conn.status === 'connected' && daysLeft <= 3 && (
+                                <p className="text-[11px] text-amber-700 dark:text-amber-400 inline-flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  Reauthentication required in {daysLeft} day{daysLeft === 1 ? '' : 's'}.
+                                </p>
+                              )}
+                            </div>
+                            {isActive && (
+                              <button
+                                type="button"
+                                onClick={() => void disconnectConnection(user.id, conn.id)}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer"
+                              >
+                                <Unplug className="w-3 h-3" />
+                                Disconnect
+                              </button>
+                            )}
+                          </div>
+
+                          {isActive && (
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
+                              <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-2.5 space-y-1.5">
+                                <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
+                                  Document scope
+                                </p>
+                                <div className="flex gap-1">
+                                  {(['selected', 'all_eligible'] as const).map((mode) => (
+                                    <button
+                                      key={mode}
+                                      type="button"
+                                      onClick={() => void updateConnectionPolicy(user.id, conn.id, { scope_mode: mode })}
+                                      className={`flex-1 py-1 px-2 rounded-sm border font-medium transition-colors cursor-pointer ${
+                                        conn.scope_mode === mode
+                                          ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)]'
+                                          : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
+                                      }`}
+                                    >
+                                      {mode === 'selected' ? 'Selected' : 'All eligible'}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-2.5 space-y-1.5">
+                                <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
+                                  Allowed actions
+                                </p>
+                                <div className="flex gap-1">
+                                  {(['read_only', 'read_write'] as const).map((perm) => (
+                                    <button
+                                      key={perm}
+                                      type="button"
+                                      onClick={() =>
+                                        void updateConnectionPolicy(user.id, conn.id, { allowed_actions: perm })
+                                      }
+                                      className={`flex-1 py-1 px-2 rounded-sm border font-medium transition-colors cursor-pointer ${
+                                        conn.allowed_actions === perm
+                                          ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)]'
+                                          : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
+                                      }`}
+                                    >
+                                      {perm === 'read_only' ? 'Read only' : 'Read & edit'}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <label className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-2.5 flex items-center justify-between gap-2 cursor-pointer">
+                                <div className="space-y-0.5">
+                                  <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] flex items-center gap-1">
+                                    <Trash2 className="w-3 h-3" />
+                                    Move to Trash
+                                  </p>
+                                  <p className="text-[10px] text-[var(--muted)]">Off by default</p>
+                                </div>
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(conn.allow_trash)}
+                                  onChange={(e) =>
+                                    void updateConnectionPolicy(user.id, conn.id, { allow_trash: e.target.checked })
+                                  }
+                                  className="accent-[var(--color-brand-600)]"
+                                />
+                              </label>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Setup Guide */}
+            <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">Connect an AI app</h2>
+              </div>
+              <div className="p-4 space-y-3">
+                <div className="flex items-center gap-2 rounded-sm bg-[var(--elevated)] border border-[var(--border)] px-3 py-2">
+                  <code className="text-[11px] font-mono text-[var(--text-secondary)] flex-1 truncate">
+                    {mcpEndpointUrl}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyEndpoint()}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--subtle)] transition-colors cursor-pointer"
+                  >
+                    {copiedUrl ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                    {copiedUrl ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <ol className="list-decimal list-inside text-xs text-[var(--muted)] space-y-1.5 leading-relaxed">
+                  <li>Enable MCP above and keep this WriterMD browser tab open.</li>
+                  <li>Add the endpoint URL in your supported AI app (ChatGPT, Gemini, or custom MCP client).</li>
+                  <li>Complete WriterMD sign-in (OAuth 2.1 + PKCE) and choose document access scope.</li>
+                  <li>Approve every search, read, create, edit, or Trash request directly inside WriterMD.</li>
+                </ol>
+              </div>
+            </section>
+
+            {/* Recent Activity */}
+            <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">Recent activity</h2>
+              </div>
+              <div className="p-4">
+                {activityLog.length === 0 ? (
+                  <p className="text-xs text-[var(--muted)]">No MCP activity recorded yet.</p>
+                ) : (
+                  <div className="divide-y divide-[var(--border)]">
+                    {activityLog.map((entry) => (
+                      <div key={entry.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs">
+                        <div className="min-w-0 truncate">
+                          <span className="font-semibold text-[var(--text)]">{entry.client_label}</span>{' '}
+                          <span className="text-[var(--muted)] font-mono text-[11px]">{entry.action}</span>{' '}
+                          <span className={`font-mono text-[11px] ${OUTCOME_BADGE[entry.outcome] ?? 'text-[var(--muted)]'}`}>
+                            ({entry.outcome})
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono text-[var(--muted)] shrink-0">
+                          {new Date(entry.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+    </div>
+  );
+};

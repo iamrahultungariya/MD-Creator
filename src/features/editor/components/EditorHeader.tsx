@@ -42,7 +42,6 @@ interface EditorHeaderProps {
   onOpenOutline: () => void;
   onOpenTemplates: () => void;
   onOpenRevisions: () => void;
-  onOpenSprintPopover: () => void;
   onExportMd: () => void;
   onExportDocx?: () => void;
   onCopyMarkdown: () => void;
@@ -96,7 +95,6 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
   onOpenOutline,
   onOpenTemplates,
   onOpenRevisions,
-  onOpenSprintPopover,
   onExportMd: _onExportMd,
   onExportDocx,
   onCopyMarkdown: _onCopyMarkdown,
@@ -332,7 +330,6 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
             onOpenImageModal={onOpenImageModal}
             onOpenTemplates={onOpenTemplates}
             onOpenRevisions={onOpenRevisions}
-            onOpenSprintPopover={onOpenSprintPopover}
             onClearContent={onClearContent}
             onDeleteCurrentDoc={onDeleteCurrentDoc}
           />
@@ -456,7 +453,6 @@ export const EditorHeader: React.FC<EditorHeaderProps> = React.memo(({
               onOpenTableBuilder={onOpenTableBuilder}
               onOpenImageModal={onOpenImageModal}
               onOpenTemplates={onOpenTemplates}
-              onOpenSprintPopover={onOpenSprintPopover}
               onClearContent={onClearContent}
               onDeleteCurrentDoc={onDeleteCurrentDoc}
             />

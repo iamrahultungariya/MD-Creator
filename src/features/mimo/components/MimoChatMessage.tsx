@@ -24,6 +24,7 @@ interface MimoChatMessageProps {
   message: MimoMessage;
   onApplyDiff?: (hunkId?: string) => void;
   onDiscardDiff?: (hunkId?: string) => void;
+  onRestoreDiff?: (hunkId?: string) => void;
   onInsertSnippet?: (snippet: string) => void;
   onApplyToolCall?: (toolCall: MimoToolCall) => void;
   onDiscardToolCall?: (toolCallId: string) => void;
@@ -44,6 +45,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = React.memo(({
   message,
   onApplyDiff,
   onDiscardDiff,
+  onRestoreDiff,
   onInsertSnippet,
   onApplyToolCall,
   onDiscardToolCall,
@@ -67,9 +69,22 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = React.memo(({
       ? 'excited'
       : 'happy');
 
-  const normalizedText = React.useMemo(() => {
-    return autoBalanceDelimitersAndSanitize(message.text || '');
-  }, [message.text]);
+  // Collapse raw diff/replacement blocks (including while streaming) so they never duplicate the visual diff card
+  const { normalizedText, isStreamingDiffBlock } = React.useMemo(() => {
+    const raw = message.text || '';
+    const hasOpenDiffFence = /```(?:diff|replacement)\b(?![\s\S]*```)/i.test(raw) ||
+      (/<<<<<<< SEARCH/.test(raw) && !/>>>>>>> REPLACE/.test(raw));
+
+    const stripped = raw
+      .replace(/<<<<<<< SEARCH[\s\S]*?>>>>>>> REPLACE/g, '')
+      .replace(/```(?:diff|replacement)\b[\s\S]*?(?:```|$)/gi, '')
+      .trim();
+
+    return {
+      normalizedText: autoBalanceDelimitersAndSanitize(stripped),
+      isStreamingDiffBlock: hasOpenDiffFence && !message.diffHunk,
+    };
+  }, [message.text, message.diffHunk]);
 
   const handleCopyFullText = async () => {
     if (!message.text) return;
@@ -158,13 +173,14 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = React.memo(({
       )}
 
       {/* Rich Formatted Markdown Response Body */}
-      {message.text && (
+      {(normalizedText || isStreamingDiffBlock) && (
         <div
           className={`p-4 rounded-md rounded-tl-xs mimo-card-surface text-neutral-800 dark:text-neutral-100 text-xs leading-relaxed space-y-2 contain-content ${
             isStreamingThis ? 'will-change-[contents]' : ''
           }`}
           style={{ contain: 'content' }}
         >
+          {normalizedText && (
           <ReactMarkdown
             remarkPlugins={STATIC_CHAT_REMARK_PLUGINS}
             rehypePlugins={STATIC_CHAT_REHYPE_PLUGINS}
@@ -365,6 +381,13 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = React.memo(({
           >
             {normalizedText}
           </ReactMarkdown>
+          )}
+          {isStreamingDiffBlock && (
+            <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-sm bg-brand-600/10 border border-brand-600/20 text-[11px] font-medium text-brand-600 dark:text-brand-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-600 dark:bg-brand-400 animate-pulse" />
+              <span>Preparing visual diff…</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -395,6 +418,7 @@ export const MimoChatMessage: React.FC<MimoChatMessageProps> = React.memo(({
           hunk={message.diffHunk}
           onApply={() => onApplyDiff?.(message.diffHunk?.id)}
           onDiscard={() => onDiscardDiff?.(message.diffHunk?.id)}
+          onRestore={() => onRestoreDiff?.(message.diffHunk?.id)}
         />
       )}
 

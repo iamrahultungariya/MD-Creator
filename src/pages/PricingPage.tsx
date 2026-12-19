@@ -25,7 +25,7 @@ const COMPARISON_FEATURES: FeatureRow[] = [
   { category: 'AI', name: 'Managed AI quota (sold separately if ever added)', free: false, lifetime: false },
   { category: 'Exports', name: 'Export: Markdown (.md), HTML, TXT', free: true, lifetime: true },
   { category: 'Exports', name: 'PDF Export Studio + Microsoft Word (.docx)', free: false, lifetime: true },
-  { category: 'Cloud', name: `Cloud sync (${CLOUD_SYNC_FAIR_USE_GB} GB fair-use cap)`, free: false, lifetime: true },
+  { category: 'Cloud', name: `Encrypted cloud sync (${CLOUD_SYNC_FAIR_USE_GB} GB storage)`, free: false, lifetime: true },
   { category: 'Cloud', name: 'Live web publishing (shareable & password-protected)', free: false, lifetime: true },
   { category: 'Cloud', name: 'Version snapshots & diff history', free: false, lifetime: true },
 ];
@@ -196,7 +196,7 @@ export const PricingPage: React.FC = () => {
                   Everything in Free
                 </li>
                 <li className="py-2.5 first:pt-0 last:pb-0">
-                  Cloud sync: {CLOUD_SYNC_FAIR_USE_GB} GB fair-use cap (all documents within cap)
+                  {CLOUD_SYNC_FAIR_USE_GB} GB encrypted cloud sync storage across devices
                 </li>
                 <li className="py-2.5 first:pt-0 last:pb-0">
                   PDF Export Studio + Microsoft Word (.docx) export
@@ -296,10 +296,10 @@ export const PricingPage: React.FC = () => {
 
             <div className="p-5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
               <h4 className="font-bold text-neutral-950 dark:text-white mb-2">
-                What is the {CLOUD_SYNC_FAIR_USE_GB} GB cloud sync cap?
+                How much cloud sync storage is included?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Local storage in your browser (IndexedDB) is completely free and has no cap. Lifetime includes {CLOUD_SYNC_FAIR_USE_GB} GB of encrypted cloud sync storage across devices — enough for tens of thousands of Markdown documents and images.
+                Local documents are stored directly in your browser (IndexedDB) using your device&apos;s available browser storage quota. Your one-time license includes {CLOUD_SYNC_FAIR_USE_GB} GB of encrypted cloud sync storage across devices — sufficient for thousands of Markdown documents and images.
               </p>
             </div>
 

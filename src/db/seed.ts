@@ -143,10 +143,7 @@ Open and edit \`.md\` files directly from your computer's folders without upload
 - **Multi-Device Sync**: Sign in to keep documents in continuous harmony across your desktop, laptop, tablet, and mobile.
 - **Public Share Links**: Generate a clean, read-only web link to share your notes with anyone, with optional password protection.
 
-### 3.8 Focus Sprint Timer
-Stay in deep flow with built-in timed writing sprints. Click the sprint timer icon in the bottom status bar to start a focused writing session and track words written.
-
-### 3.9 Multi-Format Export
+### 3.8 Multi-Format Export
 Export your work anytime from the **Export** menu or press <kbd>Ctrl+P</kbd>:
 - **PDF Studio**: High-resolution multi-page PDF with custom margins and headers.
 - **Word Document (.docx)**: Clean formatting ready for Microsoft Word.

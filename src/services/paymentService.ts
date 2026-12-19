@@ -23,7 +23,7 @@ export const LIFETIME_PRICE_DISPLAY = '₹2,799';
 export const WINTER_SALE_TOTAL_SEATS = 20;
 export const WINTER_SALE_PRICE_USD = 29;
 export const REGULAR_LIFETIME_PRICE_USD = 49;
-export const CLOUD_SYNC_FAIR_USE_GB = 2;
+export const CLOUD_SYNC_FAIR_USE_GB = 1;
 
 export interface WinterSaleStatus {
   totalSeats: number;
@@ -113,7 +113,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanId, PlanConfig> = {
     id: 'lifetime',
     name: 'Lifetime License',
     shortName: 'Lifetime License',
-    tagline: 'Cloud sync (2 GB cap), studio exports, and web publishing — pay once.',
+    tagline: '1 GB encrypted cloud sync, studio exports, and web publishing — one-time purchase.',
     priceUSD: WINTER_SALE_PRICE_USD,
     amountCentsUSD: WINTER_SALE_PRICE_USD * 100,
     amountPaiseINR: LIFETIME_PRICE_INR * 100,
@@ -122,7 +122,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanId, PlanConfig> = {
     badge: 'Lifetime',
     features: [
       'Everything in Free (local storage, 45 slash commands, BYOK AI)',
-      'Cloud sync: 2 GB fair-use cap (all documents within cap)',
+      '1 GB encrypted cloud sync storage across devices',
       'PDF Export Studio + Microsoft Word (.docx) export',
       'Live web publishing (shareable links, password-protected)',
       'Version snapshots & diff history',
@@ -639,11 +639,50 @@ export async function verifyPolarCheckout(checkoutId: string): Promise<VerifyPol
       };
     }
 
+    const rawReceipt = data?.receipt as Record<string, unknown> | undefined;
+    const normalizedReceipt: PolarReceipt | undefined = rawReceipt
+      ? (() => {
+          const fallbackTotal =
+            typeof rawReceipt.totalAmountMinor === 'number'
+              ? rawReceipt.totalAmountMinor
+              : typeof rawReceipt.amount === 'number'
+              ? rawReceipt.amount
+              : 0;
+          const subtotalMinor =
+            typeof rawReceipt.subtotalAmountMinor === 'number'
+              ? rawReceipt.subtotalAmountMinor
+              : fallbackTotal;
+          const taxMinor =
+            typeof rawReceipt.taxAmountMinor === 'number' ? rawReceipt.taxAmountMinor : 0;
+          return {
+            checkoutId: String(rawReceipt.checkoutId || checkoutId),
+            orderId: rawReceipt.orderId ? String(rawReceipt.orderId) : null,
+            receiptNumber: rawReceipt.receiptNumber
+              ? String(rawReceipt.receiptNumber)
+              : rawReceipt.orderId
+              ? String(rawReceipt.orderId)
+              : null,
+            invoiceNumber: rawReceipt.invoiceNumber ? String(rawReceipt.invoiceNumber) : null,
+            planId: String(rawReceipt.planId || 'lifetime'),
+            planName: String(rawReceipt.planName || 'WriterMD Pro Lifetime'),
+            subtotalAmountMinor: subtotalMinor,
+            taxAmountMinor: taxMinor,
+            totalAmountMinor: fallbackTotal,
+            currency: String(rawReceipt.currency || 'INR').toUpperCase(),
+            paidAt: String(rawReceipt.paidAt || new Date().toISOString()),
+            customerEmail: String(rawReceipt.customerEmail || session.user.email || ''),
+            customerName: String(rawReceipt.customerName || ''),
+            paymentMethod: String(rawReceipt.paymentMethod || 'polar'),
+            environment: String(rawReceipt.environment || 'production'),
+          };
+        })()
+      : undefined;
+
     return {
       verified: Boolean(data?.verified || data?.proActive),
       status: typeof data?.status === 'string' ? data.status : 'unknown',
       message: typeof data?.message === 'string' ? data.message : undefined,
-      receipt: data?.receipt as PolarReceipt | undefined,
+      receipt: normalizedReceipt,
     };
   } catch (err) {
     return {

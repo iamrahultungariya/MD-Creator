@@ -11,9 +11,10 @@ interface MimoDiffCardProps {
   hunk: MimoDiffHunk;
   onApply: () => void;
   onDiscard: () => void;
+  onRestore?: () => void;
 }
 
-export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDiscard }) => {
+export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDiscard, onRestore }) => {
   const [copied, setCopied] = useState(false);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_LINES);
 
@@ -100,7 +101,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
       )}
 
       {/* Windowed / Virtualized Line-Numbered Diff Gutter */}
-      <div className="font-mono text-[11px] leading-relaxed max-h-64 overflow-y-auto bg-white/60 dark:bg-slate-950/85 text-slate-800 dark:text-slate-200 select-text divide-y divide-sky-100/60 dark:divide-slate-900/60">
+      <div className="font-mono text-[11px] leading-relaxed max-h-64 overflow-y-auto overscroll-contain bg-white/60 dark:bg-slate-950/85 text-slate-800 dark:text-slate-200 select-text divide-y divide-sky-100/60 dark:divide-slate-900/60">
         {visibleLines.map((l, idx) => {
           if (l.type === 'added') {
             return (
@@ -189,7 +190,7 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
         )}
       </div>
 
-      {/* Action Footer */}
+      {/* Action Footer — stays visible after Discard so user can Restore or Apply */}
       {!hunk.isApplied && !hunk.isDiscarded && (
         <div className="px-3.5 py-2 bg-neutral-50/70 dark:bg-neutral-900/50 border-t border-neutral-200/80 dark:border-neutral-800 flex items-center justify-end gap-2">
           <button
@@ -203,12 +204,39 @@ export const MimoDiffCard: React.FC<MimoDiffCardProps> = ({ hunk, onApply, onDis
           <button
             type="button"
             onClick={onApply}
-            className="px-3 py-1.5 rounded-sm bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:hover:bg-neutral-200 dark:text-neutral-950 text-xs font-semibold cursor-pointer transition-colors duration-150 flex items-center gap-1.5 shadow-2xs hover:shadow-xs"
+            className="px-3 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold cursor-pointer transition-colors duration-150 flex items-center gap-1.5 shadow-2xs"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Apply Changes</span>
             <ArrowRight className="w-3 h-3" />
           </button>
+        </div>
+      )}
+
+      {hunk.isDiscarded && !hunk.isApplied && (
+        <div className="px-3.5 py-2 bg-neutral-50/70 dark:bg-neutral-900/50 border-t border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between gap-2">
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+            Changes discarded — original kept.
+          </span>
+          <div className="flex items-center gap-1.5">
+            {onRestore && (
+              <button
+                type="button"
+                onClick={onRestore}
+                className="px-2.5 py-1 rounded-sm border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-[11px] font-medium cursor-pointer transition-colors"
+              >
+                Restore
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onApply}
+              className="px-2.5 py-1 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-semibold cursor-pointer transition-colors flex items-center gap-1"
+            >
+              <Check className="w-3 h-3" />
+              <span>Apply</span>
+            </button>
+          </div>
         </div>
       )}
     </div>

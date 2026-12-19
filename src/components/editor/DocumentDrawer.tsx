@@ -38,7 +38,7 @@ interface DocumentDrawerProps {
   onToggleAiExclusion?: (isExcluded: boolean) => void;
 }
 
-export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
+export const DocumentDrawer: React.FC<DocumentDrawerProps> = React.memo(({
   isOpen,
   onClose,
   metadata,
@@ -75,12 +75,15 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
 
   const tags = metadata?.tags || [];
 
-  // Parse all headings from markdown for Outline Tab
+  // Parse all headings from markdown for Outline Tab only when drawer is open
   const headings = useMemo(() => {
+    if (!isOpen || !content) return [];
     const list: HeadingItem[] = [];
     const lines = content.split('\n');
 
-    lines.forEach((line, index) => {
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index];
+      if (line.charCodeAt(0) !== 35) continue; // Fast reject lines not starting with '#'
       const match = line.match(/^(#{1,6})\s+(.+)$/);
       if (match) {
         const level = match[1].length;
@@ -92,10 +95,10 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
           lineIndex: index,
         });
       }
-    });
+    }
 
     return list;
-  }, [content]);
+  }, [isOpen, content]);
 
   const handleAddTag = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,9 +121,9 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.14 }}
             onClick={onClose}
-            className="absolute inset-0 bg-neutral-950/40 backdrop-blur-xs"
+            className="absolute inset-0 bg-neutral-950/35"
           />
 
           {/* Drawer Panel */}
@@ -128,8 +131,8 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="absolute inset-y-0 right-0 max-w-sm w-full bg-white dark:bg-neutral-900 border-l border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col z-10 select-none font-sans"
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-y-0 right-0 max-w-sm w-full bg-white dark:bg-neutral-900 border-l border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col z-10 select-none font-sans will-change-transform"
           >
             {/* Drawer Header */}
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between shrink-0 bg-neutral-50/50 dark:bg-neutral-950/40">
@@ -403,4 +406,6 @@ export const DocumentDrawer: React.FC<DocumentDrawerProps> = ({
       )}
     </AnimatePresence>
   );
-};
+});
+
+DocumentDrawer.displayName = 'DocumentDrawer';

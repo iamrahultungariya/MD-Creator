@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Key, ExternalLink, Check, Trash2, Loader2, AlertCircle, Zap } from 'lucide-react';
 import { useMimoStore } from '../stores/useMimoStore';
@@ -10,7 +10,8 @@ interface MimoApiKeyModalProps {
 }
 
 export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClose }) => {
-  const userGeminiApiKey = useMimoStore((s) => s.quota.userApiKey) || '';
+  const rawStoredKey = useMimoStore((s) => s.quota.userApiKey) || '';
+  const userGeminiApiKey = rawStoredKey === 'enc:vault-stored' ? '' : rawStoredKey;
   const setUserGeminiApiKey = useMimoStore((s) => s.setUserApiKey);
   const quota = useMimoStore((s) => s.quota);
   const requestsToday = quota.requestsToday || 0;
@@ -23,6 +24,12 @@ export const MimoApiKeyModal: React.FC<MimoApiKeyModalProps> = ({ isOpen, onClos
   const [isValidating, setIsValidating] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && userGeminiApiKey && !inputKey) {
+      setInputKey(userGeminiApiKey);
+    }
+  }, [isOpen, userGeminiApiKey]);
 
   if (!isOpen) return null;
 

@@ -1,0 +1,497 @@
+import { RealtimeChannel } from '@supabase/supabase-js';
+import {
+  createNewDocument,
+  createRevisionSnapshot,
+  db,
+  deleteDocument,
+  DocumentMetadata,
+  saveDocument,
+} from '../db';
+import { supabase } from '../lib/supabase';
+import { useMcpStore } from '../stores/useMcpStore';
+import type { McpProposalPayload, McpRequest, McpSearchResultItem, McpSectionEdit } from '../types/mcp';
+
+const DEVICE_ID_STORAGE_KEY = 'writermd_mcp_device_id';
+const LEADER_LOCK_NAME = 'writermd_mcp_bridge_leader';
+const LEADER_CHANNEL_NAME = 'writermd_mcp_bridge_election';
+
+/** Returns a stable per-browser device identifier for Primary Bridge routing. */
+export function getOrCreateBridgeDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+    if (existing) return existing;
+    const generated = `dev_${crypto.randomUUID().slice(0, 12)}`;
+    localStorage.setItem(DEVICE_ID_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return `dev_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+/**
+ * Pure eligibility rule for WriterMD MCP.
+ * Strictly excludes zero-cloud local-only, AI-excluded, and trashed documents.
+ */
+export function isDocumentMcpEligible(doc: Pick<DocumentMetadata, 'isLocalOnly' | 'isAiExcluded' | 'isDeleted'>): boolean {
+  return !doc.isLocalOnly && !doc.isAiExcluded && !doc.isDeleted;
+}
+
+/** Computes SHA-256 hex digest of document content (used as version conflict token). */
+export async function computeContentHash(content: string): Promise<string> {
+  const bytes = new TextEncoder().encode(content);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Extracts requested markdown heading sections from full content.
+ * Matches H1-H6 heading text case-insensitively and returns each section up to the next sibling/higher heading.
+ */
+export function extractSectionsFromMarkdown(
+  content: string,
+  requestedHeadings: string[],
+): Array<{ heading: string; content: string; found: boolean }> {
+  if (!requestedHeadings.length) return [];
+  const lines = content.split(/\r?\n/);
+  const headings: Array<{ level: number; text: string; startLine: number }> = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(#{1,6})\s+(.+?)\s*$/);
+    if (m) {
+      headings.push({ level: m[1].length, text: m[2].trim(), startLine: i });
+    }
+  }
+
+  return requestedHeadings.map((reqHeading) => {
+    const target = reqHeading.trim().toLowerCase();
+    const idx = headings.findIndex((h) => h.text.toLowerCase() === target);
+    if (idx === -1) {
+      return { heading: reqHeading, content: '', found: false };
+    }
+    const start = headings[idx].startLine;
+    const level = headings[idx].level;
+    let end = lines.length;
+    for (let j = idx + 1; j < headings.length; j++) {
+      if (headings[j].level <= level) {
+        end = headings[j].startLine;
+        break;
+      }
+    }
+    return {
+      heading: headings[idx].text,
+      content: lines.slice(start, end).join('\n'),
+      found: true,
+    };
+  });
+}
+
+async function getAllowedDocIdsForConnection(connectionId: string, scopeMode: 'selected' | 'all_eligible'): Promise<Set<string> | null> {
+  if (scopeMode === 'all_eligible') return null;
+  if (!supabase) return new Set();
+  const { data } = await supabase
+    .from('mcp_connection_documents')
+    .select('doc_id')
+    .eq('connection_id', connectionId);
+  return new Set((data || []).map((r: { doc_id: string }) => r.doc_id));
+}
+
+/** Executes an explicitly approved local search against IndexedDB. */
+export async function executeApprovedLocalSearch(request: McpRequest): Promise<McpSearchResultItem[]> {
+  const conn = useMcpStore.getState().connections.find((c) => c.id === request.connection_id);
+  const scopeMode = conn?.scope_mode ?? 'selected';
+  const allowedSet = await getAllowedDocIdsForConnection(request.connection_id, scopeMode);
+  const query = (request.request_meta?.query || '').trim().toLowerCase();
+  if (!query) return [];
+
+  const allDocs = await db.documents.toArray();
+  const eligible = allDocs.filter((d) => isDocumentMcpEligible(d) && (allowedSet === null || allowedSet.has(d.id)));
+
+  const results: McpSearchResultItem[] = [];
+  for (const doc of eligible) {
+    const titleMatch = doc.title.toLowerCase().includes(query);
+    const snippetMatch = doc.snippet.toLowerCase().includes(query);
+    let matchedSnippet = doc.snippet;
+
+    if (!titleMatch && !snippetMatch) {
+      const cached = await db.document_cache.get(doc.id);
+      const body = cached?.content || '';
+      const pos = body.toLowerCase().indexOf(query);
+      if (pos === -1) continue;
+      const start = Math.max(0, pos - 40);
+      const end = Math.min(body.length, pos + query.length + 80);
+      matchedSnippet = body.slice(start, end).replace(/\s+/g, ' ').trim();
+    }
+
+    results.push({
+      doc_id: doc.id,
+      title: doc.title,
+      snippet: matchedSnippet,
+      updated_at: doc.updatedAt,
+    });
+    if (results.length >= 20) break;
+  }
+
+  return results;
+}
+
+/** Executes an explicitly approved local document read from IndexedDB. */
+export async function executeApprovedLocalRead(request: McpRequest) {
+  if (!request.doc_id) throw new Error('Missing doc_id on read request.');
+  const doc = await db.documents.get(request.doc_id);
+  if (!doc || !isDocumentMcpEligible(doc)) {
+    throw new Error('Document is unavailable or excluded from MCP (local-only, AI-excluded, or in Trash).');
+  }
+
+  const conn = useMcpStore.getState().connections.find((c) => c.id === request.connection_id);
+  if (conn?.scope_mode === 'selected') {
+    const allowedSet = await getAllowedDocIdsForConnection(request.connection_id, 'selected');
+    if (allowedSet && !allowedSet.has(doc.id)) {
+      throw new Error('Document access removed or outside selected scope.');
+    }
+  }
+
+  const cached = await db.document_cache.get(doc.id);
+  const fullContent = cached?.content ?? '';
+  const versionHash = await computeContentHash(fullContent);
+  const requestedSections = request.request_meta?.sections ?? [];
+
+  if (requestedSections.length > 0) {
+    return {
+      doc_id: doc.id,
+      title: doc.title,
+      version_hash: versionHash,
+      sections: extractSectionsFromMarkdown(fullContent, requestedSections),
+    };
+  }
+
+  return {
+    doc_id: doc.id,
+    title: doc.title,
+    version_hash: versionHash,
+    content: fullContent,
+  };
+}
+
+/** Detects whether markdown begins with a valid YAML frontmatter block (`--- ... ---`). */
+export function hasYamlFrontmatter(content: string): boolean {
+  return /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(content);
+}
+
+/**
+ * Safely inserts content at the beginning (AFTER YAML frontmatter if present)
+ * or at the end of a markdown document.
+ */
+export function insertWithFrontmatterSafety(
+  content: string,
+  addition: string,
+  position: 'beginning' | 'end',
+): { content: string; preservedFrontmatter: boolean } {
+  const cleanAdd = addition.trim();
+  if (!cleanAdd) return { content, preservedFrontmatter: false };
+
+  if (position === 'end') {
+    if (!content.trim()) return { content: cleanAdd, preservedFrontmatter: false };
+    const sep = content.endsWith('\n\n') ? '' : content.endsWith('\n') ? '\n' : '\n\n';
+    return { content: `${content}${sep}${cleanAdd}`, preservedFrontmatter: false };
+  }
+
+  // Beginning: preserve YAML frontmatter at top
+  const fmMatch = content.match(/^(---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$))/);
+  if (fmMatch) {
+    const frontmatter = fmMatch[1];
+    const rest = content.slice(frontmatter.length).replace(/^\r?\n+/, '');
+    const prefix = frontmatter.endsWith('\n') ? frontmatter : `${frontmatter}\n`;
+    const body = rest ? `\n${cleanAdd}\n\n${rest}` : `\n${cleanAdd}\n`;
+    return { content: `${prefix}${body}`, preservedFrontmatter: true };
+  }
+
+  if (!content.trim()) return { content: cleanAdd, preservedFrontmatter: false };
+  return { content: `${cleanAdd}\n\n${content}`, preservedFrontmatter: false };
+}
+
+export type ApplyEditsResult =
+  | { ok: true; content: string; appliedCount: number }
+  | { ok: false; reason: 'version_conflict' | 'substring_mismatch' | 'no_selection'; detail: string };
+
+/**
+ * Verifies SHA-256 base version hash and exact original substring match before
+ * applying selected heading-scoped edits.
+ */
+export async function applySectionEditsWithVerification(
+  currentContent: string,
+  baseVersionHash: string,
+  edits: McpSectionEdit[],
+  selectedIds?: Set<string>,
+): Promise<ApplyEditsResult> {
+  const currentHash = await computeContentHash(currentContent);
+  if (currentHash !== baseVersionHash) {
+    return {
+      ok: false,
+      reason: 'version_conflict',
+      detail: 'This document changed after the AI prepared its edits. Review the latest version and generate a new proposal.',
+    };
+  }
+
+  const chosen = selectedIds ? edits.filter((e) => selectedIds.has(e.id)) : edits;
+  if (chosen.length === 0) {
+    return { ok: false, reason: 'no_selection', detail: 'No sections selected to apply.' };
+  }
+
+  let updated = currentContent;
+  for (const edit of chosen) {
+    if (!edit.original) {
+      return {
+        ok: false,
+        reason: 'substring_mismatch',
+        detail: `Section "${edit.heading}" is missing original text to verify.`,
+      };
+    }
+    const idx = updated.indexOf(edit.original);
+    if (idx === -1) {
+      return {
+        ok: false,
+        reason: 'substring_mismatch',
+        detail: `Could not find the exact original text in section "${edit.heading}". The document may have changed.`,
+      };
+    }
+    updated = updated.slice(0, idx) + edit.replacement + updated.slice(idx + edit.original.length);
+  }
+
+  return { ok: true, content: updated, appliedCount: chosen.length };
+}
+
+/** Creates a new local document after explicit user approval. */
+export async function executeApprovedLocalCreate(
+  title: string,
+  content: string,
+  connectionId: string,
+  allowFutureAccess: boolean,
+): Promise<{ doc_id: string; title: string; future_access_granted: boolean }> {
+  const cleanTitle = title.trim() || 'Untitled Document';
+  const docId = await createNewDocument(cleanTitle, content);
+
+  if (allowFutureAccess && supabase) {
+    await supabase
+      .from('mcp_connection_documents')
+      .upsert({ connection_id: connectionId, doc_id: docId }, { onConflict: 'connection_id,doc_id' });
+  }
+
+  return { doc_id: docId, title: cleanTitle, future_access_granted: allowFutureAccess };
+}
+
+/** Applies an approved prepend/append edit with pre-edit revision snapshot & frontmatter safety. */
+export async function executeApprovedLocalAdd(
+  request: McpRequest,
+  addition: string,
+  position: 'beginning' | 'end',
+  clientLabel: string,
+): Promise<{ doc_id: string; new_version_hash: string; preserved_frontmatter: boolean }> {
+  if (!request.doc_id) throw new Error('Missing doc_id.');
+  const doc = await db.documents.get(request.doc_id);
+  if (!doc || !isDocumentMcpEligible(doc)) {
+    throw new Error('Document is unavailable or excluded from MCP.');
+  }
+
+  const cached = await db.document_cache.get(doc.id);
+  const oldContent = cached?.content ?? '';
+
+  await createRevisionSnapshot(doc.id, doc.title, oldContent, `MCP edit: ${clientLabel}`);
+  const { content: nextContent, preservedFrontmatter } = insertWithFrontmatterSafety(oldContent, addition, position);
+  await saveDocument(doc.id, doc.title, nextContent, doc.tags, doc.isLocalOnly);
+  const newHash = await computeContentHash(nextContent);
+
+  return { doc_id: doc.id, new_version_hash: newHash, preserved_frontmatter: preservedFrontmatter };
+}
+
+/** Applies approved section edits with version-hash verification and pre-edit revision snapshot. */
+export async function executeApprovedLocalEdit(
+  request: McpRequest,
+  baseVersionHash: string,
+  edits: McpSectionEdit[],
+  selectedIds: Set<string>,
+  clientLabel: string,
+): Promise<
+  | { ok: true; doc_id: string; applied_count: number; new_version_hash: string }
+  | { ok: false; reason: 'version_conflict' | 'substring_mismatch' | 'no_selection'; detail: string }
+> {
+  if (!request.doc_id) throw new Error('Missing doc_id.');
+  const doc = await db.documents.get(request.doc_id);
+  if (!doc || !isDocumentMcpEligible(doc)) {
+    throw new Error('Document is unavailable or excluded from MCP.');
+  }
+
+  const cached = await db.document_cache.get(doc.id);
+  const oldContent = cached?.content ?? '';
+  const result = await applySectionEditsWithVerification(oldContent, baseVersionHash, edits, selectedIds);
+  if (!result.ok) {
+    return result;
+  }
+
+  await createRevisionSnapshot(doc.id, doc.title, oldContent, `MCP edit: ${clientLabel}`);
+  await saveDocument(doc.id, doc.title, result.content, doc.tags, doc.isLocalOnly);
+  const newHash = await computeContentHash(result.content);
+  return { ok: true, doc_id: doc.id, applied_count: result.appliedCount, new_version_hash: newHash };
+}
+
+/** Soft-deletes a single document to Trash (never permanently deletes). */
+export async function executeApprovedLocalTrash(request: McpRequest): Promise<{ doc_id: string; trashed: true }> {
+  if (!request.doc_id) throw new Error('Missing doc_id.');
+  const doc = await db.documents.get(request.doc_id);
+  if (!doc || !isDocumentMcpEligible(doc)) {
+    throw new Error('Document is unavailable or excluded from MCP.');
+  }
+  await deleteDocument(doc.id, false);
+  return { doc_id: doc.id, trashed: true };
+}
+
+let activeChannel: RealtimeChannel | null = null;
+let leaderAbortController: AbortController | null = null;
+let currentBridgeUserId: string | null = null;
+
+function detachRealtimeChannel() {
+  if (activeChannel && supabase) {
+    try {
+      supabase.removeChannel(activeChannel);
+    } catch {
+      // ignore
+    }
+  }
+  activeChannel = null;
+}
+
+async function handleFetchApprovedResult(requestId: string, nonce: string) {
+  if (!supabase || !activeChannel) return;
+
+  const { data: reqRow } = await supabase
+    .from('mcp_requests')
+    .select('*')
+    .eq('id', requestId)
+    .maybeSingle();
+
+  if (!reqRow || reqRow.status !== 'approved' || Date.parse(reqRow.expires_at) < Date.now()) {
+    await activeChannel.send({
+      type: 'broadcast',
+      event: 'mcp:approved_result',
+      payload: { request_id: requestId, nonce, error: 'Request is no longer approved or has expired.' },
+    });
+    return;
+  }
+
+  try {
+    const data =
+      reqRow.action === 'search'
+        ? await executeApprovedLocalSearch(reqRow as McpRequest)
+        : await executeApprovedLocalRead(reqRow as McpRequest);
+
+    await activeChannel.send({
+      type: 'broadcast',
+      event: 'mcp:approved_result',
+      payload: { request_id: requestId, nonce, data },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to read local document.';
+    await activeChannel.send({
+      type: 'broadcast',
+      event: 'mcp:approved_result',
+      payload: { request_id: requestId, nonce, error: message },
+    });
+  }
+}
+
+function attachRealtimeChannel(userId: string) {
+  if (!supabase) return;
+  detachRealtimeChannel();
+
+  const channel = supabase.channel(`mcp-bridge:${userId}`, {
+    config: { broadcast: { self: false } },
+  });
+
+  channel
+    .on('broadcast', { event: 'mcp:request_created' }, ({ payload }) => {
+      if (payload?.request_id && payload?.proposal) {
+        useMcpStore
+          .getState()
+          .setEphemeralProposal(String(payload.request_id), payload.proposal as McpProposalPayload);
+      }
+      void useMcpStore.getState().refreshPendingRequests(userId);
+    })
+    .on('broadcast', { event: 'mcp:fetch_approved_result' }, ({ payload }) => {
+      if (payload?.request_id && payload?.nonce) {
+        void handleFetchApprovedResult(String(payload.request_id), String(payload.nonce));
+      }
+    })
+    .subscribe((status) => {
+      const store = useMcpStore.getState();
+      if (status === 'SUBSCRIBED') {
+        const primary = store.settings?.primary_device_id;
+        if (primary && primary !== store.deviceId) {
+          store.setBridgeStatus('wrong_device');
+        } else {
+          store.setBridgeStatus('connected');
+        }
+      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        store.setBridgeStatus('disconnected');
+      }
+    });
+
+  activeChannel = channel;
+}
+
+/**
+ * Starts the Live Bridge with Web Locks API leader-tab election.
+ * Only one tab per browser becomes leader and attaches to the Realtime Broadcast relay.
+ */
+export function startLiveBridge(userId: string): void {
+  if (!supabase || currentBridgeUserId === userId) return;
+  stopLiveBridge();
+  currentBridgeUserId = userId;
+
+  const deviceId = getOrCreateBridgeDeviceId();
+  useMcpStore.getState().setDeviceId(deviceId);
+  leaderAbortController = new AbortController();
+  const signal = leaderAbortController.signal;
+
+  const becomeLeader = () => {
+    if (signal.aborted) return;
+    useMcpStore.getState().setIsLeaderTab(true);
+    attachRealtimeChannel(userId);
+  };
+
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    useMcpStore.getState().setBridgeStatus('standby_tab');
+    void navigator.locks.request(LEADER_LOCK_NAME, { signal }, async () => {
+      becomeLeader();
+      // Hold lock until tab closes or stopLiveBridge() aborts
+      await new Promise<void>((resolve) => {
+        signal.addEventListener('abort', () => resolve(), { once: true });
+      });
+    }).catch(() => {
+      // Aborted during cleanup
+    });
+  } else {
+    // Fallback for environments without Web Locks API
+    try {
+      const bc = new BroadcastChannel(LEADER_CHANNEL_NAME);
+      bc.onmessage = (ev) => {
+        if (ev.data === 'who_is_leader') bc.postMessage('i_am_leader');
+      };
+      signal.addEventListener('abort', () => bc.close(), { once: true });
+    } catch {
+      // Ignore BroadcastChannel unavailability
+    }
+    becomeLeader();
+  }
+}
+
+export function stopLiveBridge(): void {
+  if (leaderAbortController) {
+    leaderAbortController.abort();
+    leaderAbortController = null;
+  }
+  detachRealtimeChannel();
+  currentBridgeUserId = null;
+  useMcpStore.getState().setIsLeaderTab(false);
+  useMcpStore.getState().setBridgeStatus('disconnected');
+}

@@ -27,6 +27,10 @@ const PricingPage = React.lazy(() => import('./pages/PricingPage').then((m) => (
 const PaymentStatusPage = React.lazy(() => import('./pages/PaymentStatusPage').then((m) => ({ default: m.PaymentStatusPage })));
 const BlogPage = React.lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage })));
+const McpPage = React.lazy(() => import('./pages/McpPage').then((m) => ({ default: m.McpPage })));
+const McpApprovalModal = React.lazy(() =>
+  import('./components/mcp/McpApprovalModal').then((m) => ({ default: m.McpApprovalModal }))
+);
 
 // Lazy-loaded global utility modals
 const GlobalFileImportHandler = React.lazy(() =>
@@ -100,6 +104,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/payment/success" element={<PageTransition><Suspense fallback={<PageLoader variant="home" />}><PaymentStatusPage /></Suspense></PageTransition>} />
           <Route path="/blog" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><BlogPage /></Suspense></PageTransition>} />
           <Route path="/blog/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><BlogPostPage /></Suspense></PageTransition>} />
+          <Route path="/mcp" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><McpPage /></Suspense></PageTransition>} />
           <Route path="/about" element={<Navigate to="/" replace />} />
           <Route path="/features" element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Navigate to="/editor" replace />} />
@@ -257,6 +262,11 @@ export const App: React.FC = () => {
         {/* Global In-App Billing Stage Notifications */}
         <Suspense fallback={null}>
           <BillingNotificationBanner />
+        </Suspense>
+
+        {/* Global MCP Approval Modal (Phase 1 Live Bridge) */}
+        <Suspense fallback={null}>
+          <McpApprovalModal />
         </Suspense>
 
         <AppRoutes />

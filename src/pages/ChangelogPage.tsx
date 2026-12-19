@@ -102,7 +102,7 @@ export const ChangelogPage: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-sm text-[11px] font-mono font-semibold bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/25">
-                Latest Release
+                {release.tag === 'Major' ? 'Major Update' : 'Latest Release'}
               </span>
               <time
                 dateTime={release.date}

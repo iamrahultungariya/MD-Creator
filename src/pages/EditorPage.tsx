@@ -5,7 +5,6 @@ import { ViewMode, CursorPosition } from '../features/editor/types';
 import type { LintIssue } from '../features/editor/extensions/markdownLinter';
 import { useEditorModals } from '../features/editor/hooks/useEditorModals';
 import { useEditorDocument } from '../features/editor/hooks/useEditorDocument';
-import { useFocusSprint } from '../features/editor/hooks/useFocusSprint';
 import { useSlashCommands } from '../features/editor/hooks/useSlashCommands';
 import { EditorHeader } from '../features/editor/components/EditorHeader';
 import { ReaderHeader } from '../features/editor/components/ReaderHeader';
@@ -19,9 +18,6 @@ import { writeLocalFile } from '../services/localFolderService';
 import { isCurrentUserAdmin } from '../utils/adminAuth';
 import { CloudSyncNudgeToast } from '../features/editor/components/CloudSyncNudgeToast';
 import { LinkManagerModal } from '../components/editor/LinkManagerModal';
-import { useFeedbackPrompt } from '../hooks/useFeedbackPrompt';
-import { FeedbackPromptToast } from '../components/feedback/FeedbackPromptToast';
-import { FeedbackPromptModal } from '../components/feedback/FeedbackPromptModal';
 import { EditorConflictBanner } from '../features/editor/components/EditorConflictBanner';
 import { telemetryService } from '../services/telemetryService';
 import { useAuthStore, isUserPro } from '../stores/useAuthStore';
@@ -88,21 +84,6 @@ export const EditorPage: React.FC = () => {
     routeDocId: id,
     onToast: showToast,
     editorRef,
-  });
-
-  // Discovery feedback prompt hook (30s dwell timer + at least 1 document)
-  const hasDocument = Boolean(doc.docId || (doc.content && doc.content.trim().length > 0));
-  const feedbackPrompt = useFeedbackPrompt({
-    hasDocument,
-    dwellMs: 30000,
-  });
-
-  // Focus sprint timer hook
-  const sprint = useFocusSprint({
-    content: doc.content,
-    onSprintComplete: (wordsWritten, elapsedMin, wpm) => {
-      showToast(`🎉 Focus Sprint Completed! ${wordsWritten} words in ${elapsedMin}m (${wpm} WPM)`, 4500);
-    },
   });
 
   // Real-time cursor telemetry received directly from CodeMirror
@@ -497,7 +478,6 @@ export const EditorPage: React.FC = () => {
           onOpenOutline={() => modals.setIsOutlineOpen(true)}
           onOpenTemplates={() => modals.setIsTemplatesOpen(true)}
           onOpenRevisions={handleOpenRevisions}
-          onOpenSprintPopover={() => modals.setIsSprintPopoverOpen((prev) => !prev)}
           onExportMd={doc.handleExportMd}
           onExportDocx={handleExportDocx}
           onCopyMarkdown={doc.handleCopyMarkdown}
@@ -573,9 +553,6 @@ export const EditorPage: React.FC = () => {
         isOffline={doc.isOffline}
         wordCount={stats.words}
         readingTime={stats.reading}
-        isSprintActive={sprint.isSprintActive}
-        wordsWrittenInSprint={sprint.wordsWritten}
-        onOpenSprintPopover={() => modals.setIsSprintPopoverOpen((prev) => !prev)}
         editorRef={editorRef}
         onToast={showToast}
         onVimModeChange={setVimMode}
@@ -593,26 +570,6 @@ export const EditorPage: React.FC = () => {
             wordCount={stats.words}
             charCount={stats.chars}
             readingTime={stats.reading}
-            isSprintActive={sprint.isSprintActive}
-            sprintDuration={sprint.sprintDuration}
-            sprintSecondsRemaining={sprint.sprintSecondsRemaining}
-            sprintStartWordCount={sprint.sprintStartWordCount}
-            wordsWritten={sprint.wordsWritten}
-            wpm={sprint.wpm}
-            progressPercent={sprint.progressPercent}
-            sprintMode={sprint.sprintMode}
-            targetWords={sprint.targetWords}
-            soundEnabled={sprint.soundEnabled}
-            onToggleSound={() => sprint.setSoundEnabled(!sprint.soundEnabled)}
-            formatSprintTime={sprint.formatSprintTime}
-            isSprintPopoverOpen={modals.isSprintPopoverOpen}
-            setIsSprintPopoverOpen={modals.setIsSprintPopoverOpen}
-            onStartSprint={(mins, mode, goal) => {
-              sprint.handleStartSprint(mins, mode, goal);
-              modals.setIsSprintPopoverOpen(false);
-            }}
-            onPauseSprint={sprint.handlePauseSprint}
-            onResetSprint={sprint.handleResetSprint}
             lintIssues={lintIssues}
             onJumpToLine={(lineNum) => {
               editorRef.current?.scrollToLine(lineNum - 1);
@@ -696,22 +653,6 @@ export const EditorPage: React.FC = () => {
       <CloudSyncNudgeToast
         wordCount={stats.words}
         onOpenAuth={() => navigate('/auth')}
-      />
-
-      {/* Discovery Feedback Prompt Toast (Bottom-Left) & Success Banner */}
-      <FeedbackPromptToast
-        isVisible={feedbackPrompt.isToastVisible}
-        isSuccess={feedbackPrompt.isSuccessBannerVisible}
-        onOpenFeedback={feedbackPrompt.openModal}
-        onDismiss={feedbackPrompt.dismissToast}
-        onDismissSuccess={feedbackPrompt.dismissSuccessBanner}
-      />
-
-      {/* Discovery Feedback Survey Modal */}
-      <FeedbackPromptModal
-        isOpen={feedbackPrompt.isModalOpen}
-        onClose={feedbackPrompt.closeModal}
-        onSuccess={feedbackPrompt.markSubmitted}
       />
 
       {/* Mimo AI Markdown Companion Drawer (Lazy-loaded) */}

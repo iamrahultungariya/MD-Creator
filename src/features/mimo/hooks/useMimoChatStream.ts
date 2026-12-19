@@ -251,7 +251,8 @@ export function useMimoChatStream({
     // Determine if user has a valid personal or workspace API key
     // Pre-flight quota check (0% deduction upfront; actual tokens deducted after completion).
     // If the user has their personal BYOK key, skip demo quota restrictions.
-    const userPersonalKey = useMimoStore.getState().quota.userApiKey?.trim();
+    const rawUserPersonalKey = useMimoStore.getState().quota.userApiKey?.trim() || '';
+    const userPersonalKey = rawUserPersonalKey !== 'enc:vault-stored' ? rawUserPersonalKey : '';
     const isUsingPersonalByok = Boolean(userPersonalKey);
 
     if (!isUsingPersonalByok) {
@@ -594,7 +595,9 @@ export function useMimoChatStream({
 
       updateLastMessage((m) => ({
         ...m,
-        text: cleanText || m.text,
+        text: hunk
+          ? cleanText.trim() || 'Review the proposed changes below:'
+          : cleanText || m.text,
         thoughtText: result.thoughtText || m.thoughtText,
         activity: m.activity
           ? {

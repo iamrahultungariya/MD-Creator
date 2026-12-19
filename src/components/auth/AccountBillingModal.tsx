@@ -174,8 +174,8 @@ export const AccountBillingModal: React.FC<AccountBillingModalProps> = ({ isOpen
 
           <p className="mt-2 text-xs text-gray-600 dark:text-zinc-400">
             {effectiveActive
-              ? `Lifetime access unlocked with ${CLOUD_SYNC_FAIR_USE_GB} GB cloud sync fair-use storage and no recurring renewals.`
-              : 'Unlimited local Markdown documents, live split preview, and local storage.'}
+              ? `Active license with ${CLOUD_SYNC_FAIR_USE_GB} GB encrypted cloud sync storage and no recurring fees.`
+              : 'Local Markdown documents, live split preview, and browser-based storage.'}
           </p>
 
           {effectiveActive && (

@@ -55,9 +55,6 @@ interface EditorWorkspaceProps {
   isOffline?: boolean;
   wordCount?: number;
   readingTime?: number | string;
-  isSprintActive?: boolean;
-  wordsWrittenInSprint?: number;
-  onOpenSprintPopover?: () => void;
   editorRef?: React.RefObject<CodeMirrorEditorHandle | null>;
   onKeyDown?: (e: KeyboardEvent) => boolean | void;
   onSlashTrigger?: (query: string, pos: number) => void;
@@ -107,9 +104,6 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
   isOffline = false,
   wordCount = 0,
   readingTime = 1,
-  isSprintActive = false,
-  wordsWrittenInSprint = 0,
-  onOpenSprintPopover,
   editorRef,
   onSlashTrigger,
   showLineNumbers = false,
@@ -277,9 +271,6 @@ export const EditorWorkspace: React.FC<EditorWorkspaceProps> = React.memo(({
         isOffline={isOffline}
         wordCount={wordCount}
         readingTime={readingTime}
-        isSprintActive={isSprintActive}
-        wordsWrittenInSprint={wordsWrittenInSprint}
-        onOpenSprintPopover={onOpenSprintPopover}
         onOpenOutline={onOpenOutline}
         onPasteImage={async (file) => {
           try {

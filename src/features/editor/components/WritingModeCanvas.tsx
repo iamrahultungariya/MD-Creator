@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Check, 
   Clock, 
-  Flame, 
   CloudOff, 
   ListTree
 } from 'lucide-react';
@@ -22,9 +21,6 @@ interface WritingModeCanvasProps {
   isOffline?: boolean;
   wordCount: number;
   readingTime: number | string;
-  isSprintActive?: boolean;
-  wordsWrittenInSprint?: number;
-  onOpenSprintPopover?: () => void;
   onOpenOutline?: () => void;
   onPasteImage?: (file: File) => void;
   onDropImage?: (file: File) => void;
@@ -52,9 +48,6 @@ export const WritingModeCanvas: React.FC<WritingModeCanvasProps> = ({
   isOffline = false,
   wordCount,
   readingTime,
-  isSprintActive = false,
-  wordsWrittenInSprint = 0,
-  onOpenSprintPopover,
   onOpenOutline,
   onPasteImage,
   onDropImage,
@@ -501,24 +494,6 @@ export const WritingModeCanvas: React.FC<WritingModeCanvasProps> = ({
           </div>
 
           <div className="h-3.5 w-px bg-neutral-200 dark:bg-neutral-800" />
-
-          {/* Quick Action: Focus Sprint Timer */}
-          {onOpenSprintPopover && (
-            <button
-              onClick={onOpenSprintPopover}
-              className={`px-2.5 py-1 rounded-sm flex items-center gap-1.5 text-xs font-sans font-medium transition-colors duration-150 cursor-pointer ${
-                isSprintActive
-                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70 font-semibold animate-pulse'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800'
-              }`}
-              title="Focus Sprint Timer"
-            >
-              <Flame className="w-3.5 h-3.5 text-amber-500" />
-              {isSprintActive && (
-                <span className="font-sans font-semibold text-[11px]">{wordsWrittenInSprint}w</span>
-              )}
-            </button>
-          )}
 
           {/* Quick Action: Outline TOC */}
           {onOpenOutline && (

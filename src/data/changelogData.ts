@@ -58,13 +58,109 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '4.0.0',
+    versionLabel: 'v4.0.0',
+    date: 'December 2026',
+    title: 'WriterMD MCP, Anchor Sync Scroll, Editor Polish & Mimo Fixes',
+    summary:
+      'v4.0.0 is a major release introducing WriterMD MCP (Live Bridge) so you can securely connect ChatGPT, Gemini, and other supported AI apps with per-action approval while keeping local documents on your device. It also delivers anchor-based split scrolling, a compact status bar stats popover, smoother editing, and key Mimo & payment fixes.',
+    tag: 'Major',
+    metrics: [
+      { label: 'Version', value: 'v4.0.0' },
+      { label: 'Release', value: 'Major Update' },
+      { label: 'Updates', value: '10 Items' },
+    ],
+    items: [
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'WriterMD MCP — Connect Your AI Apps with Full Control',
+        description:
+          'Enable WriterMD MCP from your profile menu to connect supported AI assistants like ChatGPT and Gemini. Your original documents stay on your device, and zero-cloud documents remain inaccessible. Every search, read, create, add-to-top/bottom, section edit, and move-to-trash action requires your explicit approval in WriterMD, with before/after diffs, version-conflict protection, activity history, and built-in syntax validation for charts, calculators, and data tables.',
+        badge: 'MCP',
+      },
+      {
+        section: 'ux',
+        type: 'changed',
+        title: 'Compact Status Bar Stats Popover',
+        description:
+          'Ln, Col, lines, words, characters, and reading time are now combined into one compact popover in the bottom-right status bar to keep the editor clean and save horizontal space.',
+        badge: 'Editor',
+      },
+      {
+        section: 'ux',
+        type: 'removed',
+        title: 'Removed Focus Sprint, Duplicate Menu Item & Feedback Popup',
+        description:
+          'Removed Writing Sprint & Flow, the duplicate Document Details entry in the Tools menu (available in the Document Sidebar), and the automatic feedback prompt popup while writing.',
+        badge: 'Cleanup',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Accurate Anchor-Based Sync Scroll',
+        description:
+          'Split-pane scrolling now locks to actual document blocks so short raw Markdown tables and tall rendered preview tables stay smoothly aligned without drifting out of sync.',
+        badge: 'Sync Scroll',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Faster Document Sidebar',
+        description:
+          'Optimized opening, closing, and outline parsing in the Document Sidebar so it stays responsive even on long documents.',
+        badge: 'Speed',
+      },
+      {
+        section: 'performance',
+        type: 'performance',
+        title: 'Smooth Slash Menu Keyboard Navigation',
+        description:
+          'Holding Up or Down arrow keys in the `/` command menu now scrolls cleanly and predictably without stutter or rubber-banding.',
+        badge: 'Navigation',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Preview Checkbox Scroll Jump & Flicker Fixed',
+        description:
+          'Toggling task checkboxes in the live preview now updates just the changed marker in place without jumping or flickering the raw editor.',
+        badge: 'Editor',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Connected Gemini Keys Now Work Reliably in Mimo',
+        description:
+          'Fixed an issue where a verified Gemini API key would succeed during connection testing but fail when sending prompts in Mimo after reloading.',
+        badge: 'Mimo AI',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Clean Mimo Diffs, Working Apply & Restore After Discard',
+        description:
+          'Stopped Mimo from showing duplicate raw code blocks alongside visual diff cards, fixed Apply Changes so edits apply reliably to your document, kept Restore and Apply actions visible after discarding a diff, and eliminated scroll bounce when long responses stream.',
+        badge: 'Mimo Diff',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Payment Receipt Total Display Fixed',
+        description:
+          'Resolved an issue on the payment status page where completed checkout receipts could show an invalid total amount.',
+        badge: 'Payments',
+      },
+    ],
+  },
+  {
     version: '3.5.0',
     versionLabel: 'v3.5.0',
     date: 'December 2026',
     title: 'Mimo Intelligence 2.0, Gemini 4 Hydrogen & Speed Boost',
     summary:
       'v3.5.0 makes Mimo smarter and more personal right on your device, adds support for the new Gemini 4 Hydrogen model, upgrades Mimo Settings with a faster Ctrl+Shift+L shortcut, and delivers smoother performance across the editor and command palette.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Version', value: 'v3.5.0' },
       { label: 'AI Engine', value: 'Mimo 2.0' },

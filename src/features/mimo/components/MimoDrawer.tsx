@@ -73,6 +73,8 @@ const MimoDrawerInner: React.FC<MimoDrawerProps> = ({
   const [inputPrompt, setInputPrompt] = useState('');
   const [activeSelection, setActiveSelection] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const feedScrollRef = useRef<HTMLDivElement>(null);
+  const shouldAutoScrollRef = useRef<boolean>(true);
 
   // Sync active document & restore per-document persistent chat history
   useEffect(() => {
@@ -92,15 +94,25 @@ const MimoDrawerInner: React.FC<MimoDrawerProps> = ({
     }
   }, [isOpen, getSelectedText]);
 
-  // Auto-scroll chat to bottom
+  // Instant, non-fighting auto-scroll when near bottom (eliminates rubber-band bounce on long streams)
+  const handleFeedScroll = () => {
+    const el = feedScrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    shouldAutoScrollRef.current = distanceFromBottom < 120;
+  };
+
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = feedScrollRef.current;
+    if (!el || !shouldAutoScrollRef.current) return;
+    el.scrollTop = el.scrollHeight;
   }, [messages, activeActivity]);
 
   // Encapsulated document actions (apply diff, tool calls, undo)
   const {
     handleApplyDiff,
     handleDiscardDiff,
+    handleRestoreDiff,
     handleInsertSnippet,
     handleApplyToolCall,
     handleDiscardToolCall,
@@ -166,7 +178,11 @@ const MimoDrawerInner: React.FC<MimoDrawerProps> = ({
         />
 
         {/* Message Feed */}
-        <div className="relative z-10 flex-1 overflow-y-auto p-4 space-y-3">
+        <div
+          ref={feedScrollRef}
+          onScroll={handleFeedScroll}
+          className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3"
+        >
           {isAiExcluded && (
             <div className="p-3 rounded-sm mimo-card-surface text-neutral-800 dark:text-neutral-200 text-xs flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
@@ -195,6 +211,7 @@ const MimoDrawerInner: React.FC<MimoDrawerProps> = ({
                 message={msg}
                 onApplyDiff={handleApplyDiff}
                 onDiscardDiff={handleDiscardDiff}
+                onRestoreDiff={handleRestoreDiff}
                 onInsertSnippet={handleInsertSnippet}
                 onApplyToolCall={handleApplyToolCall}
                 onDiscardToolCall={handleDiscardToolCall}

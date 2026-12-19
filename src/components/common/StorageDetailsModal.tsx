@@ -474,9 +474,9 @@ export const StorageDetailsModal: React.FC<StorageDetailsModalProps> = ({
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-                <span>Local capacity: Unlimited (IndexedDB)</span>
+                <span>Local capacity: Device browser quota (IndexedDB)</span>
                 <span className="font-medium text-neutral-700 dark:text-neutral-300">
-                  2 GB fair-use cap for Lifetime Cloud Sync
+                  1 GB encrypted cloud sync storage
                 </span>
               </div>
             </div>

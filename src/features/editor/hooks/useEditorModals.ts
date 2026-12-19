@@ -11,7 +11,6 @@ export function useEditorModals() {
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [isRevisionsOpen, setIsRevisionsOpen] = useState(false);
   const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
-  const [isSprintPopoverOpen, setIsSprintPopoverOpen] = useState(false);
   const [isMathStudioOpen, setIsMathStudioOpen] = useState(false);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
@@ -38,8 +37,6 @@ export function useEditorModals() {
     setIsRevisionsOpen,
     isToolsMenuOpen,
     setIsToolsMenuOpen,
-    isSprintPopoverOpen,
-    setIsSprintPopoverOpen,
     isMathStudioOpen,
     setIsMathStudioOpen,
     isImageModalOpen,

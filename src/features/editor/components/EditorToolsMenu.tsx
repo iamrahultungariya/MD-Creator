@@ -8,7 +8,6 @@ import {
   History,
   Globe,
   Printer,
-  Info,
   Link2,
 } from 'lucide-react';
 
@@ -27,7 +26,6 @@ interface EditorToolsMenuProps {
   onOpenTableBuilder?: () => void;
   onOpenImageModal?: () => void;
   onOpenTemplates?: () => void;
-  onOpenSprintPopover?: () => void;
   onClearContent?: () => void;
   onDeleteCurrentDoc?: () => void;
 }
@@ -42,7 +40,6 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
   onOpenRevisions,
   onOpenPdfStudio,
   onOpenPublish,
-  onOpenDrawer,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -67,7 +64,7 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
             ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 border-transparent shadow-xs'
             : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200'
         }`}
-        title="Tools, publishing, PDF export & document details"
+        title="Tools, publishing & PDF export"
       >
         <Sliders className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
         <span>Tools</span>
@@ -220,25 +217,6 @@ export const EditorToolsMenu: React.FC<EditorToolsMenuProps> = ({
               <span className="text-[10px] font-medium text-neutral-400 font-sans">Links</span>
             </button>
 
-            {/* 5. Document Info & Details */}
-            {onOpenDrawer && (
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  onOpenDrawer();
-                }}
-                className="w-full text-left px-3 py-2 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-700 dark:text-neutral-300 cursor-pointer group transition-colors font-sans"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Info className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
-                  <div>
-                    <div className="font-semibold text-neutral-900 dark:text-white">Document Details</div>
-                    <div className="text-[10px] text-neutral-500">Word stats, tags &amp; info</div>
-                  </div>
-                </div>
-                <span className="text-[10px] font-medium text-neutral-400 font-sans">Info</span>
-              </button>
-            )}
           </div>
         </>
       )}
