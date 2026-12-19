@@ -49,6 +49,11 @@ export interface McpRequestMeta {
   position?: 'beginning' | 'end';
   section_count?: number;
   title_hint?: string;
+  sub_action?: 'list' | 'related' | 'live_block';
+  limit?: number;
+  offset?: number;
+  tag?: string;
+  block_type?: string;
 }
 
 export interface McpSectionEdit {
@@ -72,6 +77,7 @@ export type McpProposalPayload =
       kind: 'prepend' | 'append';
       position: 'beginning' | 'end';
       addition: string;
+      block_type?: string;
     }
   | {
       kind: 'edit';
@@ -113,4 +119,5 @@ export interface McpSearchResultItem {
   title: string;
   snippet: string;
   updated_at: number;
+  tags?: string[];
 }

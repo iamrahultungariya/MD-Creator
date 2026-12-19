@@ -100,17 +100,32 @@ export const McpApprovalModal: React.FC = () => {
   const isSelectedScope = connection?.scope_mode === 'selected';
 
   const headerMeta = (() => {
+    const subAction = request.request_meta?.sub_action;
     switch (request.action) {
       case 'search':
+        if (subAction === 'list') {
+          return { title: 'List documents', subtitle: `${clientLabel} wants to browse your eligible document list`, Icon: Search };
+        }
+        if (subAction === 'related') {
+          return { title: 'Find related documents', subtitle: `${clientLabel} wants to find related docs by topic/tags`, Icon: Search };
+        }
         return { title: 'Search documents', subtitle: `${clientLabel} wants to search your allowed documents`, Icon: Search };
       case 'read':
         return { title: 'Read document', subtitle: `${clientLabel} wants to read content from this browser`, Icon: FileText };
       case 'create':
         return { title: 'Create document', subtitle: `${clientLabel} wants to create a new local document`, Icon: FilePlus2 };
       case 'prepend':
-        return { title: 'Add to beginning', subtitle: `${clientLabel} wants to prepend content`, Icon: ListPlus };
+        return {
+          title: subAction === 'live_block' ? 'Insert live block (beginning)' : 'Add to beginning',
+          subtitle: `${clientLabel} wants to prepend ${request.request_meta?.block_type ? `a validated ${request.request_meta.block_type} block` : 'content'}`,
+          Icon: ListPlus,
+        };
       case 'append':
-        return { title: 'Add to end', subtitle: `${clientLabel} wants to append content`, Icon: ListPlus };
+        return {
+          title: subAction === 'live_block' ? 'Insert live block (end)' : 'Add to end',
+          subtitle: `${clientLabel} wants to append ${request.request_meta?.block_type ? `a validated ${request.request_meta.block_type} block` : 'content'}`,
+          Icon: ListPlus,
+        };
       case 'edit':
         return { title: 'Review proposed edits', subtitle: `${clientLabel} proposed section changes`, Icon: GitCompare };
       case 'trash':
@@ -276,16 +291,37 @@ export const McpApprovalModal: React.FC = () => {
               </div>
             )}
 
-            {/* SEARCH */}
+            {/* SEARCH / LIST / RELATED */}
             {request.action === 'search' && (
               <div className="rounded-sm bg-[var(--elevated)] border border-[var(--border)] p-3.5 space-y-1.5">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Search query</p>
-                <p className="text-sm font-medium text-[var(--text)] font-mono">
-                  &ldquo;{request.request_meta?.query}&rdquo;
-                </p>
-                <p className="text-[11px] text-[var(--muted)]">
-                  Matching document titles and snippets from your allowed scope may be shared.
-                </p>
+                {request.request_meta?.sub_action === 'list' ? (
+                  <>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Document index request</p>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      Shares titles, short snippets, tags, and last-updated times for up to{' '}
+                      <strong className="text-[var(--text)]">{request.request_meta?.limit || 200}</strong> eligible documents
+                      {request.request_meta?.tag ? ` tagged #${request.request_meta.tag}` : ''}.
+                    </p>
+                  </>
+                ) : request.request_meta?.sub_action === 'related' ? (
+                  <>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Related documents request</p>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      Finds up to <strong className="text-[var(--text)]">{request.request_meta?.limit || 15}</strong> related documents
+                      {docTitle ? ` for "${docTitle}"` : request.request_meta?.query ? ` matching "${request.request_meta.query}"` : ''}.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Search query</p>
+                    <p className="text-sm font-medium text-[var(--text)] font-mono">
+                      &ldquo;{request.request_meta?.query}&rdquo;
+                    </p>
+                    <p className="text-[11px] text-[var(--muted)]">
+                      Matching document titles and snippets from your allowed scope may be shared.
+                    </p>
+                  </>
+                )}
               </div>
             )}
 
@@ -356,9 +392,16 @@ export const McpApprovalModal: React.FC = () => {
                     <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Document</p>
                     <p className="text-sm font-medium text-[var(--text)] mt-0.5">{docTitle ?? request.doc_id}</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
-                    {request.action === 'prepend' ? 'Beginning' : 'End'}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {request.request_meta?.block_type && (
+                      <span className="px-2 py-0.5 rounded-sm border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        Validated {request.request_meta.block_type}
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+                      {request.action === 'prepend' ? 'Beginning' : 'End'}
+                    </span>
+                  </div>
                 </div>
                 {request.action === 'prepend' && docHasFrontmatter && (
                   <p className="text-[11px] text-[var(--muted)] rounded-sm border border-[var(--border)] bg-[var(--elevated)] px-3 py-2">

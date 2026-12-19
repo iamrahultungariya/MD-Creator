@@ -187,6 +187,53 @@ const PHASE1_TOOLS = [
       required: ['type', 'code'],
     },
   },
+  {
+    name: 'list_documents',
+    description:
+      'List eligible WriterMD documents (title, doc_id, snippet, tags, updated_at) within the user-selected scope. Requires user approval (or active 15-min Read-Only Session). Pass request_id to retrieve results after approval.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        limit: { type: 'number', description: 'Max documents to return (default 200, max 500)' },
+        offset: { type: 'number', description: 'Pagination offset (default 0)' },
+        tag: { type: 'string', description: 'Optional tag filter' },
+        request_id: { type: 'string', description: 'Approved request_id to retrieve document list' },
+      },
+    },
+  },
+  {
+    name: 'insert_live_block',
+    description:
+      'Validate and propose inserting a WriterMD live block (chart, calculator, datatable, layout, or mermaid) at the beginning (after YAML frontmatter) or end of a document. Rejects invalid syntax before notifying the user.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        doc_id: { type: 'string', description: 'Target document ID' },
+        type: {
+          type: 'string',
+          enum: ['chart', 'calculator', 'datatable', 'layout', 'mermaid'],
+          description: 'Live block type',
+        },
+        code: { type: 'string', description: 'Block body (fences optional for chart/calculator/datatable/mermaid)' },
+        position: { type: 'string', enum: ['beginning', 'end'], description: 'Where to insert (default: end)' },
+      },
+      required: ['doc_id', 'type', 'code'],
+    },
+  },
+  {
+    name: 'find_related_docs',
+    description:
+      'Find related eligible WriterMD documents by keyword/tag/title overlap with a target doc_id or topic. Requires user approval (or active 15-min Read-Only Session). Pass request_id to retrieve results after approval.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        doc_id: { type: 'string', description: 'Target document ID to compare against' },
+        topic: { type: 'string', description: 'Optional topic keywords if doc_id is omitted' },
+        limit: { type: 'number', description: 'Max related docs to return (default 15, max 50)' },
+        request_id: { type: 'string', description: 'Approved request_id to retrieve related documents' },
+      },
+    },
+  },
 ];
 
 const MAX_PROPOSAL_BYTES = 512 * 1024; // 512 KB relay fair-use guard
@@ -759,6 +806,322 @@ Deno.serve(async (req) => {
     const validation = validateWriterMdBlock(type, code);
     return mcpResult(id, {
       content: [{ type: 'text', text: JSON.stringify(validation) }],
+    });
+  }
+
+  // --- Tool: list_documents (Metadata index, uses action='search' + sub_action='list') ---
+  if (toolName === 'list_documents') {
+    const requestId = typeof args.request_id === 'string' ? args.request_id.trim() : '';
+    const limit = Math.min(Math.max(Number(args.limit) || 200, 1), 500);
+    const offset = Math.max(Number(args.offset) || 0, 0);
+    const tag = typeof args.tag === 'string' ? args.tag.trim() : '';
+
+    if (requestId) {
+      const { data: reqRow } = await supabase
+        .from('mcp_requests')
+        .select('*')
+        .eq('id', requestId)
+        .eq('user_id', ctx.userId)
+        .eq('connection_id', ctx.connectionId)
+        .eq('action', 'search')
+        .maybeSingle();
+
+      if (!reqRow) return mcpError(id, -32004, 'List approval request not found.');
+      if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
+        await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'list_documents', null, 'expired');
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'expired', message: 'List approval expired. Create a new request.' }) }],
+        });
+      }
+      if (reqRow.status === 'consumed') {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }],
+        });
+      }
+      if (reqRow.status !== 'approved') {
+        return mcpResult(id, {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              status: reqRow.status,
+              request_id: reqRow.id,
+              approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(reqRow.id)}`,
+              message: reqRow.status === 'pending' ? 'Document list request pending approval. Open WriterMD to approve.' : `Request is ${reqRow.status}.`,
+            }),
+          }],
+        });
+      }
+
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id);
+      if (!bridgeRes.ok) {
+        return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
+      }
+      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      await bumpLastUsedAndLog(supabase, ctx, 'list_documents', null, 'allowed');
+      return mcpResult(id, {
+        content: [{ type: 'text', text: JSON.stringify({ status: 'ok', documents: bridgeRes.payload }) }],
+      });
+    }
+
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action: 'search',
+        request_meta: {
+          sub_action: 'list',
+          limit,
+          offset,
+          tag: tag || undefined,
+          client_label: ctx.clientLabel,
+        },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create document list request.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action: 'search',
+      sub_action: 'list',
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: 'Document list request sent to WriterMD. Approve it (or wait for Read-Only Session auto-approve), then call list_documents with request_id.',
+        }),
+      }],
+    });
+  }
+
+  // --- Tool: find_related_docs (uses action='search' + sub_action='related') ---
+  if (toolName === 'find_related_docs') {
+    const requestId = typeof args.request_id === 'string' ? args.request_id.trim() : '';
+    const docId = typeof args.doc_id === 'string' ? args.doc_id.trim() : '';
+    const topic = typeof args.topic === 'string' ? args.topic.trim() : '';
+    const limit = Math.min(Math.max(Number(args.limit) || 15, 1), 50);
+
+    if (requestId) {
+      const { data: reqRow } = await supabase
+        .from('mcp_requests')
+        .select('*')
+        .eq('id', requestId)
+        .eq('user_id', ctx.userId)
+        .eq('connection_id', ctx.connectionId)
+        .eq('action', 'search')
+        .maybeSingle();
+
+      if (!reqRow) return mcpError(id, -32004, 'Related-docs approval request not found.');
+      if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
+        await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'find_related_docs', reqRow.doc_id, 'expired');
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'expired', message: 'Request expired. Create a new request.' }) }],
+        });
+      }
+      if (reqRow.status === 'consumed') {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }],
+        });
+      }
+      if (reqRow.status !== 'approved') {
+        return mcpResult(id, {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              status: reqRow.status,
+              request_id: reqRow.id,
+              approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(reqRow.id)}`,
+              message: reqRow.status === 'pending' ? 'Related-docs request pending approval. Open WriterMD to approve.' : `Request is ${reqRow.status}.`,
+            }),
+          }],
+        });
+      }
+
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id);
+      if (!bridgeRes.ok) {
+        return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
+      }
+      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      await bumpLastUsedAndLog(supabase, ctx, 'find_related_docs', reqRow.doc_id, 'allowed');
+      return mcpResult(id, {
+        content: [{ type: 'text', text: JSON.stringify({ status: 'ok', related: bridgeRes.payload }) }],
+      });
+    }
+
+    if (!docId && !topic) {
+      return mcpError(id, -32602, 'Provide either doc_id or topic.');
+    }
+
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action: 'search',
+        doc_id: docId || null,
+        request_meta: {
+          sub_action: 'related',
+          query: topic || undefined,
+          limit,
+          client_label: ctx.clientLabel,
+        },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create related-docs request.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action: 'search',
+      sub_action: 'related',
+      doc_id: docId || null,
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: 'Related-documents request sent to WriterMD. Approve it, then call find_related_docs with request_id.',
+        }),
+      }],
+    });
+  }
+
+  // --- Tool: insert_live_block (Validated one-shot live block proposal) ---
+  if (toolName === 'insert_live_block') {
+    if (ctx.allowedActions !== 'read_write') {
+      return mcpResult(id, {
+        isError: true,
+        content: [{ type: 'text', text: 'This connection is set to Read only. Ask the user to enable Read and edit in WriterMD MCP.' }],
+      });
+    }
+    const docId = String(args.doc_id || '').trim();
+    const blockType = String(args.type || '').trim().toLowerCase();
+    const rawCode = String(args.code ?? '').trim();
+    const position = args.position === 'beginning' ? 'beginning' : 'end';
+    if (!docId || !blockType || !rawCode) {
+      return mcpError(id, -32602, 'doc_id, type, and code are required.');
+    }
+
+    const validation = validateWriterMdBlock(blockType, rawCode);
+    if (!validation.valid) {
+      return mcpResult(id, {
+        isError: true,
+        content: [{
+          type: 'text',
+          text: JSON.stringify({
+            status: 'validation_failed',
+            type: blockType,
+            errors: validation.errors,
+            warnings: validation.warnings,
+            message: 'Fix the block syntax errors and retry insert_live_block.',
+          }),
+        }],
+      });
+    }
+
+    const cleanedBody = rawCode
+      .replace(/^```[a-zA-Z0-9_-]*\s*\r?\n/, '')
+      .replace(/\r?\n```\s*$/, '');
+    const formattedBlock = blockType === 'layout'
+      ? cleanedBody
+      : `\`\`\`${blockType}\n${cleanedBody}\n\`\`\``;
+
+    if (byteLength(formattedBlock) > MAX_PROPOSAL_BYTES) {
+      return mcpResult(id, {
+        isError: true,
+        content: [{ type: 'text', text: 'Live block exceeds the 512 KB relay size limit.' }],
+      });
+    }
+
+    if (ctx.scopeMode === 'selected') {
+      const { data: allowedDoc } = await supabase
+        .from('mcp_connection_documents')
+        .select('doc_id')
+        .eq('connection_id', ctx.connectionId)
+        .eq('doc_id', docId)
+        .maybeSingle();
+      if (!allowedDoc) {
+        return mcpResult(id, {
+          isError: true,
+          content: [{ type: 'text', text: 'Document access removed or outside selected scope.' }],
+        });
+      }
+    }
+
+    const action = position === 'beginning' ? 'prepend' : 'append';
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action,
+        doc_id: docId,
+        request_meta: {
+          sub_action: 'live_block',
+          block_type: blockType,
+          position,
+          client_label: ctx.clientLabel,
+        },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create live block proposal.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action,
+      doc_id: docId,
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+      proposal: { kind: action, position, addition: formattedBlock, block_type: blockType },
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          type: blockType,
+          warnings: validation.warnings,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: `Validated ${blockType} block proposal sent to WriterMD. Open WriterMD to review and approve.`,
+        }),
+      }],
     });
   }
 

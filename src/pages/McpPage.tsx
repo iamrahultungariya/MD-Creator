@@ -87,9 +87,14 @@ export const McpPage: React.FC = () => {
     disconnectConnection,
     disconnectAllConnections,
     setActiveModalRequestId,
+    trustReadSessions,
+    enableTrustReadSession,
+    clearTrustReadSession,
   } = useMcpStore();
 
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedDesc, setCopiedDesc] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [searchParams] = useSearchParams();
   const deepLinkedRequestId = searchParams.get('request')?.trim() || '';
   const isOAuthAuthorize = searchParams.get('oauth') === 'authorize';
@@ -99,6 +104,8 @@ export const McpPage: React.FC = () => {
 
   const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL || 'https://your-project.supabase.co';
   const mcpEndpointUrl = `${supabaseUrl}/functions/v1/mcp-server`;
+  const mcpPluginDescription =
+    'Connect WriterMD to search, read, create, and safely edit your local Markdown documents with live approval inside WriterMD.';
 
   useEffect(() => {
     if (!user) return;
@@ -109,6 +116,14 @@ export const McpPage: React.FC = () => {
       stopLiveBridge();
     }
   }, [user, settings?.enabled, loadAll]);
+
+  // Refresh countdown for active 15-min Read-Only Sessions
+  useEffect(() => {
+    const hasActive = Object.values(trustReadSessions).some((exp) => exp > Date.now());
+    if (!hasActive) return;
+    const id = setInterval(() => setNowMs(Date.now()), 10_000);
+    return () => clearInterval(id);
+  }, [trustReadSessions]);
 
   // Phase 4: Deep-link `/mcp?request=<id>` opens the matching approval modal automatically
   useEffect(() => {
@@ -139,6 +154,12 @@ export const McpPage: React.FC = () => {
     await navigator.clipboard.writeText(mcpEndpointUrl);
     setCopiedUrl(true);
     setTimeout(() => setCopiedUrl(false), 2000);
+  };
+
+  const handleCopyDescription = async () => {
+    await navigator.clipboard.writeText(mcpPluginDescription);
+    setCopiedDesc(true);
+    setTimeout(() => setCopiedDesc(false), 2000);
   };
 
   const bridgeInfo = (() => {
@@ -174,6 +195,7 @@ export const McpPage: React.FC = () => {
             </Link>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
+                <img src="/logo.png" alt="WriterMD" className="w-6 h-6 rounded-sm object-contain" />
                 <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">WriterMD MCP</h1>
                 <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider bg-[var(--elevated)] text-[var(--muted)] border border-[var(--border)]">
                   Live Bridge
@@ -375,7 +397,7 @@ export const McpPage: React.FC = () => {
                           </div>
 
                           {isActive && (
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 text-[11px]">
                               <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-2.5 space-y-1.5">
                                 <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
                                   Document scope
@@ -439,6 +461,36 @@ export const McpPage: React.FC = () => {
                                   className="accent-[var(--color-brand-600)]"
                                 />
                               </label>
+
+                              {(() => {
+                                const expiresAt = trustReadSessions[conn.id] ?? 0;
+                                const active = expiresAt > nowMs;
+                                const minsLeft = active ? Math.max(1, Math.ceil((expiresAt - nowMs) / 60_000)) : 0;
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      active ? clearTrustReadSession(conn.id) : enableTrustReadSession(conn.id)
+                                    }
+                                    className={`rounded-sm border p-2.5 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                      active
+                                        ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30'
+                                        : 'border-[var(--border)] bg-[var(--elevated)] hover:bg-[var(--subtle)]'
+                                    }`}
+                                  >
+                                    <div className="space-y-0.5">
+                                      <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] flex items-center gap-1">
+                                        <Clock className="w-3 h-3" />
+                                        Trust reads (15m)
+                                      </p>
+                                      <p className={`text-[10px] ${active ? 'text-emerald-700 dark:text-emerald-300 font-medium' : 'text-[var(--muted)]'}`}>
+                                        {active ? `Active · ${minsLeft}m left` : 'Edits stay manual'}
+                                      </p>
+                                    </div>
+                                    <span className={`w-2 h-2 rounded-full shrink-0 ${active ? 'bg-emerald-500' : 'bg-[var(--text-subtle)]'}`} />
+                                  </button>
+                                );
+                              })()}
                             </div>
                           )}
                         </div>
@@ -454,26 +506,69 @@ export const McpPage: React.FC = () => {
               <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">Connect an AI app</h2>
               </div>
-              <div className="p-4 space-y-3">
-                <div className="flex items-center gap-2 rounded-sm bg-[var(--elevated)] border border-[var(--border)] px-3 py-2">
-                  <code className="text-[11px] font-mono text-[var(--text-secondary)] flex-1 truncate">
-                    {mcpEndpointUrl}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyEndpoint()}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--subtle)] transition-colors cursor-pointer"
-                  >
-                    {copiedUrl ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                    {copiedUrl ? 'Copied' : 'Copy'}
-                  </button>
+              <div className="p-4 space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">MCP Server URL</p>
+                  <div className="flex items-center gap-2 rounded-sm bg-[var(--elevated)] border border-[var(--border)] px-3 py-2">
+                    <code className="text-[11px] font-mono text-[var(--text-secondary)] flex-1 truncate">
+                      {mcpEndpointUrl}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyEndpoint()}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--subtle)] transition-colors cursor-pointer shrink-0"
+                    >
+                      {copiedUrl ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      {copiedUrl ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
                 </div>
-                <ol className="list-decimal list-inside text-xs text-[var(--muted)] space-y-1.5 leading-relaxed">
-                  <li>Enable MCP above and keep this WriterMD browser tab open.</li>
-                  <li>Add the endpoint URL in your supported AI app (ChatGPT, Gemini, or custom MCP client).</li>
-                  <li>Complete WriterMD sign-in (OAuth 2.1 + PKCE) and choose document access scope.</li>
-                  <li>Approve every search, read, create, edit, or Trash request directly inside WriterMD.</li>
-                </ol>
+
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
+                    Plugin Description (for ChatGPT)
+                  </p>
+                  <div className="flex items-center gap-2 rounded-sm bg-[var(--elevated)] border border-[var(--border)] px-3 py-2">
+                    <span className="text-[11px] text-[var(--text-secondary)] flex-1 leading-relaxed">
+                      {mcpPluginDescription}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyDescription()}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--subtle)] transition-colors cursor-pointer shrink-0"
+                    >
+                      {copiedDesc ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      {copiedDesc ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-[var(--text)]">ChatGPT</p>
+                    <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
+                      <li>Open <strong className="text-[var(--text)]">Plugins</strong> → <strong className="text-[var(--text)]">Add</strong> → <strong className="text-[var(--text)]">Add custom MCP server</strong>.</li>
+                      <li>Enter name: <code className="font-mono text-[var(--text-secondary)]">WriterMD</code>.</li>
+                      <li>Paste the <strong className="text-[var(--text)]">Plugin Description</strong> from above.</li>
+                      <li>Select <strong className="text-[var(--text)]">Server URL</strong> and paste the <strong className="text-[var(--text)]">MCP Server URL</strong> above.</li>
+                      <li>Tick the confirmation checkbox.</li>
+                      <li>Click <strong className="text-[var(--text)]">Create as plugin</strong> and authorize in WriterMD.</li>
+                    </ol>
+                  </div>
+
+                  <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-[var(--text)]">Gemini</p>
+                    <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
+                      <li>Open <strong className="text-[var(--text)]">Customization</strong> → <strong className="text-[var(--text)]">Connector</strong> → <strong className="text-[var(--text)]">Custom</strong>.</li>
+                      <li>Paste the <strong className="text-[var(--text)]">MCP Server URL</strong> from above.</li>
+                      <li>Click <strong className="text-[var(--text)]">Next</strong> and authorize in WriterMD.</li>
+                    </ol>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                  Keep this WriterMD tab open while using MCP so you can approve every search, read, create, edit, or Trash request live.
+                </p>
               </div>
             </section>
 

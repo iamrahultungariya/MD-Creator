@@ -11,6 +11,33 @@ import type {
   McpSettings,
 } from '../types/mcp';
 
+const TRUST_READ_STORAGE_KEY = 'writermd_mcp_trust_read_sessions';
+export const TRUST_READ_DURATION_MS = 15 * 60 * 1000;
+
+function readTrustReadSessions(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(TRUST_READ_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, number>;
+    const now = Date.now();
+    const valid: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === 'number' && v > now) valid[k] = v;
+    }
+    return valid;
+  } catch {
+    return {};
+  }
+}
+
+function writeTrustReadSessions(sessions: Record<string, number>) {
+  try {
+    localStorage.setItem(TRUST_READ_STORAGE_KEY, JSON.stringify(sessions));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 interface McpState {
   isLoading: boolean;
   error: string | null;
@@ -19,6 +46,7 @@ interface McpState {
   pendingRequests: McpRequest[];
   activityLog: McpActivityLogEntry[];
   ephemeralProposals: Record<string, McpProposalPayload>;
+  trustReadSessions: Record<string, number>;
   bridgeStatus: McpBridgeStatus;
   isLeaderTab: boolean;
   deviceId: string;
@@ -30,6 +58,9 @@ interface McpState {
   setActiveModalRequestId: (id: string | null) => void;
   setEphemeralProposal: (requestId: string, proposal: McpProposalPayload) => void;
   clearEphemeralProposal: (requestId: string) => void;
+  enableTrustReadSession: (connectionId: string, durationMs?: number) => void;
+  clearTrustReadSession: (connectionId: string) => void;
+  isTrustReadActive: (connectionId: string) => boolean;
 
   loadAll: (userId: string) => Promise<void>;
   refreshPendingRequests: (userId: string) => Promise<void>;
@@ -61,6 +92,7 @@ export const useMcpStore = create<McpState>((set, get) => ({
   pendingRequests: [],
   activityLog: [],
   ephemeralProposals: {},
+  trustReadSessions: typeof window !== 'undefined' ? readTrustReadSessions() : {},
   bridgeStatus: 'disconnected',
   isLeaderTab: false,
   deviceId: '',
@@ -80,6 +112,24 @@ export const useMcpStore = create<McpState>((set, get) => ({
       delete next[requestId];
       return { ephemeralProposals: next };
     }),
+  enableTrustReadSession: (connectionId, durationMs = TRUST_READ_DURATION_MS) => {
+    const next = {
+      ...readTrustReadSessions(),
+      [connectionId]: Date.now() + durationMs,
+    };
+    writeTrustReadSessions(next);
+    set({ trustReadSessions: next });
+  },
+  clearTrustReadSession: (connectionId) => {
+    const next = { ...readTrustReadSessions() };
+    delete next[connectionId];
+    writeTrustReadSessions(next);
+    set({ trustReadSessions: next });
+  },
+  isTrustReadActive: (connectionId) => {
+    const expiresAt = get().trustReadSessions[connectionId] ?? readTrustReadSessions()[connectionId];
+    return typeof expiresAt === 'number' && expiresAt > Date.now();
+  },
 
   loadAll: async (userId) => {
     if (!supabase) return;

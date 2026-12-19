@@ -106,7 +106,9 @@ export async function executeApprovedLocalSearch(request: McpRequest): Promise<M
   if (!query) return [];
 
   const allDocs = await db.documents.toArray();
-  const eligible = allDocs.filter((d) => isDocumentMcpEligible(d) && (allowedSet === null || allowedSet.has(d.id)));
+  const eligible = allDocs
+    .filter((d) => isDocumentMcpEligible(d) && (allowedSet === null || allowedSet.has(d.id)))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
   const results: McpSearchResultItem[] = [];
   for (const doc of eligible) {
@@ -129,11 +131,126 @@ export async function executeApprovedLocalSearch(request: McpRequest): Promise<M
       title: doc.title,
       snippet: matchedSnippet,
       updated_at: doc.updatedAt,
+      tags: doc.tags,
     });
-    if (results.length >= 20) break;
+    if (results.length >= 200) break;
   }
 
   return results;
+}
+
+/** Lists eligible documents (metadata index) respecting scope & optional tag filter. */
+export async function executeApprovedLocalList(request: McpRequest): Promise<{
+  total: number;
+  offset: number;
+  limit: number;
+  items: McpSearchResultItem[];
+}> {
+  const conn = useMcpStore.getState().connections.find((c) => c.id === request.connection_id);
+  const scopeMode = conn?.scope_mode ?? 'selected';
+  const allowedSet = await getAllowedDocIdsForConnection(request.connection_id, scopeMode);
+  const limit = Math.min(Math.max(Number(request.request_meta?.limit) || 200, 1), 500);
+  const offset = Math.max(Number(request.request_meta?.offset) || 0, 0);
+  const tagFilter = (request.request_meta?.tag || '').trim().toLowerCase();
+
+  const allDocs = await db.documents.toArray();
+  const eligible = allDocs
+    .filter((d) => isDocumentMcpEligible(d) && (allowedSet === null || allowedSet.has(d.id)))
+    .filter((d) => !tagFilter || (d.tags || []).some((t) => t.toLowerCase() === tagFilter))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  const items = eligible.slice(offset, offset + limit).map((doc) => ({
+    doc_id: doc.id,
+    title: doc.title,
+    snippet: doc.snippet,
+    updated_at: doc.updatedAt,
+    tags: doc.tags,
+  }));
+
+  return { total: eligible.length, offset, limit, items };
+}
+
+function tokenizeKeywords(text: string): Set<string> {
+  const stop = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'are', 'was', 'were', 'have', 'has', 'not', 'but', 'your', 'you']);
+  return new Set(
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !stop.has(w)),
+  );
+}
+
+/** Finds related eligible documents ranked by tag, title, and snippet keyword overlap. */
+export async function executeApprovedLocalRelated(request: McpRequest): Promise<
+  Array<McpSearchResultItem & { score: number; matched_terms: string[] }>
+> {
+  const conn = useMcpStore.getState().connections.find((c) => c.id === request.connection_id);
+  const scopeMode = conn?.scope_mode ?? 'selected';
+  const allowedSet = await getAllowedDocIdsForConnection(request.connection_id, scopeMode);
+  const limit = Math.min(Math.max(Number(request.request_meta?.limit) || 15, 1), 50);
+
+  const allDocs = await db.documents.toArray();
+  const eligible = allDocs.filter((d) => isDocumentMcpEligible(d) && (allowedSet === null || allowedSet.has(d.id)));
+
+  let targetKeywords = tokenizeKeywords(request.request_meta?.query || '');
+  let targetTags = new Set<string>();
+  const targetDocId = request.doc_id;
+
+  if (targetDocId) {
+    const targetDoc = eligible.find((d) => d.id === targetDocId);
+    if (targetDoc) {
+      const cached = await db.document_cache.get(targetDoc.id);
+      targetKeywords = tokenizeKeywords(`${targetDoc.title} ${targetDoc.snippet} ${(cached?.content || '').slice(0, 1200)}`);
+      targetTags = new Set((targetDoc.tags || []).map((t) => t.toLowerCase()));
+    }
+  }
+
+  if (targetKeywords.size === 0 && targetTags.size === 0) return [];
+
+  const scored: Array<McpSearchResultItem & { score: number; matched_terms: string[] }> = [];
+  for (const doc of eligible) {
+    if (targetDocId && doc.id === targetDocId) continue;
+    let score = 0;
+    const matched = new Set<string>();
+
+    for (const t of doc.tags || []) {
+      const lt = t.toLowerCase();
+      if (targetTags.has(lt)) {
+        score += 4;
+        matched.add(`#${t}`);
+      }
+    }
+
+    const titleWords = tokenizeKeywords(doc.title);
+    for (const w of titleWords) {
+      if (targetKeywords.has(w)) {
+        score += 3;
+        matched.add(w);
+      }
+    }
+
+    const snippetWords = tokenizeKeywords(doc.snippet);
+    for (const w of snippetWords) {
+      if (targetKeywords.has(w)) {
+        score += 1;
+        matched.add(w);
+      }
+    }
+
+    if (score > 0) {
+      scored.push({
+        doc_id: doc.id,
+        title: doc.title,
+        snippet: doc.snippet,
+        updated_at: doc.updatedAt,
+        tags: doc.tags,
+        score,
+        matched_terms: Array.from(matched).slice(0, 8),
+      });
+    }
+  }
+
+  return scored.sort((a, b) => b.score - a.score || b.updated_at - a.updated_at).slice(0, limit);
 }
 
 /** Executes an explicitly approved local document read from IndexedDB. */
@@ -380,10 +497,16 @@ async function handleFetchApprovedResult(requestId: string, nonce: string) {
   }
 
   try {
+    const req = reqRow as McpRequest;
+    const subAction = req.request_meta?.sub_action;
     const data =
-      reqRow.action === 'search'
-        ? await executeApprovedLocalSearch(reqRow as McpRequest)
-        : await executeApprovedLocalRead(reqRow as McpRequest);
+      req.action === 'search'
+        ? subAction === 'list'
+          ? await executeApprovedLocalList(req)
+          : subAction === 'related'
+            ? await executeApprovedLocalRelated(req)
+            : await executeApprovedLocalSearch(req)
+        : await executeApprovedLocalRead(req);
 
     await activeChannel.send({
       type: 'broadcast',
@@ -415,7 +538,28 @@ function attachRealtimeChannel(userId: string) {
           .getState()
           .setEphemeralProposal(String(payload.request_id), payload.proposal as McpProposalPayload);
       }
-      void useMcpStore.getState().refreshPendingRequests(userId);
+      // Auto-approve read-only requests (search/list/related/read) when 15-min Read-Only Session is active
+      const store = useMcpStore.getState();
+      const action = String(payload?.action || '');
+      const connId = String(payload?.connection_id || '');
+      const reqId = String(payload?.request_id || '');
+      if (reqId && (action === 'read' || action === 'search')) {
+        if (connId && store.isTrustReadActive(connId)) {
+          void store.approveRequest(userId, reqId);
+          return;
+        }
+      }
+      void store.refreshPendingRequests(userId).then(() => {
+        const latest = useMcpStore.getState();
+        for (const req of latest.pendingRequests) {
+          if (
+            (req.action === 'read' || req.action === 'search') &&
+            latest.isTrustReadActive(req.connection_id)
+          ) {
+            void latest.approveRequest(userId, req.id);
+          }
+        }
+      });
     })
     .on('broadcast', { event: 'mcp:fetch_approved_result' }, ({ payload }) => {
       if (payload?.request_id && payload?.nonce) {

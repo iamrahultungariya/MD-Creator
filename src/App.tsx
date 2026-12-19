@@ -31,6 +31,9 @@ const McpPage = React.lazy(() => import('./pages/McpPage').then((m) => ({ defaul
 const McpApprovalModal = React.lazy(() =>
   import('./components/mcp/McpApprovalModal').then((m) => ({ default: m.McpApprovalModal }))
 );
+const McpRequestToast = React.lazy(() =>
+  import('./components/mcp/McpRequestToast').then((m) => ({ default: m.McpRequestToast }))
+);
 
 // Lazy-loaded global utility modals
 const GlobalFileImportHandler = React.lazy(() =>
@@ -264,9 +267,10 @@ export const App: React.FC = () => {
           <BillingNotificationBanner />
         </Suspense>
 
-        {/* Global MCP Approval Modal (Phase 1 Live Bridge) */}
+        {/* Global MCP Approval Modal & Floating Toast (Live Bridge) */}
         <Suspense fallback={null}>
           <McpApprovalModal />
+          <McpRequestToast />
         </Suspense>
 
         <AppRoutes />
