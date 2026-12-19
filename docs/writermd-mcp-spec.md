@@ -131,24 +131,36 @@ sequenceDiagram
 
 ---
 
-## 5. V1 MCP Toolset (14 Tools)
+## 5. V1 MCP Toolset (18 Tools)
 
 | Tool | Approval | Behavior |
 |---|---|---|
 | `list_documents` | Required (or 15m Trust Reads) | Lists eligible local docs in scope (default limit `200`, max `500`, optional `offset` & `tag` filter), sorted by `updatedAt` desc. |
 | `search_documents` | Required (or 15m Trust Reads) | Searches eligible local docs in scope (up to `200` matches); approval modal warns that titles and matching snippets will be shared. |
 | `find_related_docs` | Required (or 15m Trust Reads) | Ranks related eligible docs by tag (`+4`), title (`+3`), and snippet (`+1`) keyword overlap for a target `doc_id` or `topic`. |
-| `request_document_read` | Required (or 15m Trust Reads) | Creates read approval request for full doc or specific heading sections in one batched request. |
+| `get_document_outline` | Required (or 15m Trust Reads) | Returns headings, hierarchy, word count, section IDs, and unique interactive block IDs (`blk_1`, `blk_2`, ...) without full body text. |
+| `search_inside_document` | Required (or 15m Trust Reads) | Searches inside a single document returning line numbers, enclosing heading, and surrounding context lines (`±0..6`). |
+| `read_multiple_documents` | Required (or 15m Trust Reads) | Batches up to 15 document reads into ONE approval request with per-doc Smart Context Mode (`metadata`, `outline`, `snippet`, `section`, `full`). |
+| `request_document_read` | Required (or 15m Trust Reads) | Creates read approval request for full doc or specific heading sections; supports Smart Context Mode (`metadata`, `outline`, `snippet`, `section`, `full`). |
 | `read_document` | Consumes approved request | Fetches approved content live from leader tab via Realtime Broadcast. |
 | `create_document` | Always Manual | Shows title + content preview; if `scope_mode = 'selected'`, user chooses whether new doc gets future MCP access. |
 | `add_to_document` | Always Manual | Supports **Add to beginning** (inserts *after* YAML frontmatter if present) and **Add to end**. |
 | `insert_live_block` | Always Manual | Validates `chart`, `calculator`, `datatable`, `layout`, or `mermaid` syntax *before* sending approval popup; wraps fenced block and shows validated badge in modal. |
+| `edit_live_block` | Always Manual | Updates an existing live block by unique `block_id` (from `get_document_outline`) and `base_version_hash`. Validates syntax before notifying the user. |
 | `propose_document_edits` | Always Manual (per-section) | Requires prior read + `base_version_hash`. Modal shows before/after diff with per-section checkboxes + Approve all / Reject all. |
 | `move_to_trash` | Always Manual + `allow_trash` | Moves single doc to WriterMD Trash. Permanent delete is **never** exposed over MCP. |
 | `get_request_status` | None (metadata only) | Returns `pending | approved | rejected | expired | consumed | conflict`. |
 | `get_writermd_guide` | None | Topic-scoped syntax docs (`overview`, `chart`, `calculator`, `datatable`, `layout`, `mermaid`, `editing`). Generated from actual WriterMD parser specs. |
 | `validate_writermd_block` | None | Validates block syntax using the real live-blocks parser rules. |
 | `get_document_link` | None | Returns deep link to open document in WriterMD. |
+
+### Smart Context Mode
+Supported on `request_document_read` and `read_multiple_documents`:
+- `metadata` — Title, ID, tags, word count, `version_hash`
+- `outline` — Headings, section IDs, live block IDs, word count
+- `snippet` — Relevant short excerpt
+- `section` — Selected heading sections
+- `full` — Entire document
 
 ### UX & OAuth Discovery Additions (v1.4)
 - **OAuth 2.1 Auto-Discovery + DCR:** `mcp-server` serves RFC 9728 `/.well-known/oauth-protected-resource` + `WWW-Authenticate` on `401`; `mcp-oauth` serves RFC 7591 `POST /register` and `/.well-known/openid-configuration`; `/mcp?oauth=authorize` renders `McpOAuthAuthorizeCard`.

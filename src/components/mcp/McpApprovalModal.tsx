@@ -19,6 +19,7 @@ import {
   executeApprovedLocalAdd,
   executeApprovedLocalCreate,
   executeApprovedLocalEdit,
+  executeApprovedLocalEditLiveBlock,
   executeApprovedLocalTrash,
   hasYamlFrontmatter,
 } from '../../services/mcpBridgeService';
@@ -111,6 +112,16 @@ export const McpApprovalModal: React.FC = () => {
         }
         return { title: 'Search documents', subtitle: `${clientLabel} wants to search your allowed documents`, Icon: Search };
       case 'read':
+        if (subAction === 'outline') {
+          return { title: 'Read document outline', subtitle: `${clientLabel} wants headings & live block IDs (no full body)`, Icon: FileText };
+        }
+        if (subAction === 'search_in_doc') {
+          return { title: 'Search inside document', subtitle: `${clientLabel} wants matching lines & context inside one doc`, Icon: Search };
+        }
+        if (subAction === 'batch_read') {
+          const count = request.request_meta?.batch_docs?.length ?? 0;
+          return { title: `Batch read (${count} docs)`, subtitle: `${clientLabel} requested one batched read approval`, Icon: FileText };
+        }
         return { title: 'Read document', subtitle: `${clientLabel} wants to read content from this browser`, Icon: FileText };
       case 'create':
         return { title: 'Create document', subtitle: `${clientLabel} wants to create a new local document`, Icon: FilePlus2 };
@@ -127,6 +138,13 @@ export const McpApprovalModal: React.FC = () => {
           Icon: ListPlus,
         };
       case 'edit':
+        if (subAction === 'edit_live_block') {
+          return {
+            title: `Update live block (${request.request_meta?.block_id || 'block'})`,
+            subtitle: `${clientLabel} proposed updating a validated ${request.request_meta?.block_type || 'live'} block`,
+            Icon: GitCompare,
+          };
+        }
         return { title: 'Review proposed edits', subtitle: `${clientLabel} proposed section changes`, Icon: GitCompare };
       case 'trash':
         return { title: 'Move to Trash', subtitle: `${clientLabel} requested moving a document to Trash`, Icon: Trash2 };
@@ -187,6 +205,22 @@ export const McpApprovalModal: React.FC = () => {
       }
 
       if (request.action === 'edit') {
+        if (proposal?.kind === 'edit_live_block') {
+          const res = await executeApprovedLocalEditLiveBlock(
+            request,
+            proposal.base_version_hash,
+            proposal.block_id,
+            proposal.replacement,
+            clientLabel,
+          );
+          if (!res.ok) {
+            setConflictError(res.detail);
+            await completeLocalWriteRequest(user.id, request.id, 'conflict', 'conflict', request.doc_id);
+            return;
+          }
+          await completeLocalWriteRequest(user.id, request.id, 'consumed', 'applied', request.doc_id);
+          return;
+        }
         if (!proposal || proposal.kind !== 'edit') {
           setActionError('Edit diff payload is no longer in memory. Ask the AI to resend the proposal.');
           return;
@@ -325,27 +359,86 @@ export const McpApprovalModal: React.FC = () => {
               </div>
             )}
 
-            {/* READ */}
+            {/* READ / OUTLINE / SEARCH_IN_DOC / BATCH_READ */}
             {request.action === 'read' && (
               <div className="rounded-sm bg-[var(--elevated)] border border-[var(--border)] p-3.5 space-y-2.5">
-                <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Document</p>
-                  <p className="text-sm font-medium text-[var(--text)] mt-0.5">{docTitle ?? request.doc_id}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Access requested</p>
-                  {sections.length > 0 ? (
-                    <ul className="mt-1 space-y-1 text-[var(--text-secondary)]">
-                      {sections.map((section) => (
-                        <li key={section} className="font-mono text-[11px] px-2 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)]">
-                          # {section}
+                {request.request_meta?.sub_action === 'batch_read' ? (
+                  <>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">
+                      Documents requested ({request.request_meta?.batch_docs?.length ?? 0})
+                    </p>
+                    <ul className="space-y-1 max-h-48 overflow-y-auto text-[var(--text-secondary)]">
+                      {(request.request_meta?.batch_docs ?? []).map((item, idx) => (
+                        <li
+                          key={`${item.doc_id}-${idx}`}
+                          className="font-mono text-[11px] px-2 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between gap-2"
+                        >
+                          <span className="truncate">{item.doc_id}</span>
+                          <span className="text-[10px] uppercase text-[var(--muted)] shrink-0">
+                            {item.mode || (item.sections?.length ? 'section' : 'full')}
+                          </span>
                         </li>
                       ))}
                     </ul>
-                  ) : (
-                    <p className="text-[var(--text-secondary)] mt-0.5">Entire document</p>
-                  )}
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Document</p>
+                      <p className="text-sm font-medium text-[var(--text)] mt-0.5">{docTitle ?? request.doc_id}</p>
+                    </div>
+                    {request.request_meta?.sub_action === 'outline' ? (
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Outline only: heading hierarchy, word count, section IDs, and interactive block IDs (no full body text).
+                      </p>
+                    ) : request.request_meta?.sub_action === 'search_in_doc' ? (
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">In-document search query</p>
+                        <p className="text-sm font-medium text-[var(--text)] font-mono">
+                          &ldquo;{request.request_meta?.query}&rdquo;
+                        </p>
+                        <p className="text-[11px] text-[var(--muted)]">
+                          Returns matching headings with ±{request.request_meta?.context_lines ?? 2} surrounding lines.
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Access requested</p>
+                        {sections.length > 0 ? (
+                          <ul className="mt-1 space-y-1 text-[var(--text-secondary)]">
+                            {sections.map((section) => (
+                              <li key={section} className="font-mono text-[11px] px-2 py-1 rounded-sm bg-[var(--surface)] border border-[var(--border)]">
+                                # {section}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-[var(--text-secondary)] mt-0.5">
+                            Mode: <span className="font-mono uppercase text-[11px]">{request.request_meta?.context_mode || 'full'}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* EDIT LIVE BLOCK PREVIEW */}
+            {request.action === 'edit' && proposal?.kind === 'edit_live_block' && (
+              <div className="space-y-2.5">
+                <div className="rounded-sm bg-[var(--elevated)] border border-[var(--border)] p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">Target block</p>
+                    <p className="text-xs font-mono text-[var(--text)] mt-0.5">{proposal.block_id}</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-sm border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    Validated {proposal.block_type}
+                  </span>
                 </div>
+                <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-sm bg-[var(--elevated)] border border-[var(--border)] p-3 font-mono text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                  {proposal.replacement}
+                </pre>
               </div>
             )}
 
@@ -420,7 +513,7 @@ export const McpApprovalModal: React.FC = () => {
             )}
 
             {/* EDIT (Before / After Diff with per-section checkboxes) */}
-            {request.action === 'edit' && (
+            {request.action === 'edit' && proposal?.kind !== 'edit_live_block' && (
               <div className="space-y-3">
                 <div className="rounded-sm bg-[var(--elevated)] border border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div>

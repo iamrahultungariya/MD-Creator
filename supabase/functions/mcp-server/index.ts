@@ -41,7 +41,7 @@ const PHASE1_TOOLS = [
   {
     name: 'request_document_read',
     description:
-      'Request user approval in WriterMD to read a document or specific heading sections in one batched request. Returns approval_required + request_id.',
+      'Request user approval in WriterMD to read a document or specific heading sections in one batched request. Supports Smart Context Mode (metadata, outline, snippet, section, full). Returns approval_required + request_id.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -50,6 +50,11 @@ const PHASE1_TOOLS = [
           type: 'array',
           items: { type: 'string' },
           description: 'Optional heading titles to read. Omit for entire document.',
+        },
+        mode: {
+          type: 'string',
+          enum: ['metadata', 'outline', 'snippet', 'section', 'full'],
+          description: 'Smart Context Mode depth (default: section if sections provided, else full).',
         },
       },
       required: ['doc_id'],
@@ -232,6 +237,76 @@ const PHASE1_TOOLS = [
         limit: { type: 'number', description: 'Max related docs to return (default 15, max 50)' },
         request_id: { type: 'string', description: 'Approved request_id to retrieve related documents' },
       },
+    },
+  },
+  {
+    name: 'get_document_outline',
+    description:
+      'Retrieve document headings, hierarchy, word count, section IDs, and interactive live block IDs (chart, calculator, datatable, layout, mermaid) without reading full body text. Pass request_id after approval (or active 15m Trust Reads).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        doc_id: { type: 'string', description: 'Document ID to inspect' },
+        request_id: { type: 'string', description: 'Approved request_id to retrieve outline' },
+      },
+    },
+  },
+  {
+    name: 'search_inside_document',
+    description:
+      'Search inside a single document for a keyword, phrase, or code snippet, returning matching line numbers, enclosing heading, and surrounding context lines. Pass request_id after approval (or active 15m Trust Reads).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        doc_id: { type: 'string', description: 'Document ID to search' },
+        query: { type: 'string', description: 'Keyword or phrase to find' },
+        context_lines: { type: 'number', description: 'Lines of surrounding context (default 2, max 6)' },
+        request_id: { type: 'string', description: 'Approved request_id to retrieve matches' },
+      },
+    },
+  },
+  {
+    name: 'read_multiple_documents',
+    description:
+      'Request reading up to 15 documents in ONE batched approval request. Supports Smart Context Mode per document (metadata, outline, snippet, section, full). Pass request_id after approval (or active 15m Trust Reads).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        docs: {
+          type: 'array',
+          description: 'List of documents to read (max 15)',
+          items: {
+            type: 'object',
+            properties: {
+              doc_id: { type: 'string' },
+              sections: { type: 'array', items: { type: 'string' } },
+              mode: { type: 'string', enum: ['metadata', 'outline', 'snippet', 'section', 'full'] },
+            },
+            required: ['doc_id'],
+          },
+        },
+        request_id: { type: 'string', description: 'Approved request_id to retrieve batch results' },
+      },
+    },
+  },
+  {
+    name: 'edit_live_block',
+    description:
+      'Update an existing chart, calculator, datatable, layout, or mermaid block by its unique block_id (from get_document_outline) and base_version_hash. Validates syntax BEFORE notifying the user. Always requires manual approval.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        doc_id: { type: 'string', description: 'Target document ID' },
+        base_version_hash: { type: 'string', description: 'Exact SHA-256 version_hash from get_document_outline or read_document' },
+        block_id: { type: 'string', description: 'Unique block ID from get_document_outline (e.g. blk_1)' },
+        type: {
+          type: 'string',
+          enum: ['chart', 'calculator', 'datatable', 'layout', 'mermaid'],
+          description: 'Live block type',
+        },
+        code: { type: 'string', description: 'Updated block body (fences optional for chart/calculator/datatable/mermaid)' },
+      },
+      required: ['doc_id', 'base_version_hash', 'block_id', 'type', 'code'],
     },
   },
 ];
@@ -683,6 +758,10 @@ Deno.serve(async (req) => {
     const sections = Array.isArray(args.sections)
       ? args.sections.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
       : [];
+    const rawMode = typeof args.mode === 'string' ? args.mode.trim().toLowerCase() : '';
+    const contextMode = ['metadata', 'outline', 'snippet', 'section', 'full'].includes(rawMode)
+      ? rawMode
+      : (sections.length > 0 ? 'section' : 'full');
 
     const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
     const { data: created, error: insErr } = await supabase
@@ -692,7 +771,7 @@ Deno.serve(async (req) => {
         connection_id: ctx.connectionId,
         action: 'read',
         doc_id: docId,
-        request_meta: { sections, client_label: ctx.clientLabel },
+        request_meta: { sections, context_mode: contextMode, client_label: ctx.clientLabel },
         status: 'pending',
         expires_at: expiresAt,
       })
@@ -1120,6 +1199,391 @@ Deno.serve(async (req) => {
           expires_at: expiresAt,
           approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
           message: `Validated ${blockType} block proposal sent to WriterMD. Open WriterMD to review and approve.`,
+        }),
+      }],
+    });
+  }
+
+  // --- Tool: get_document_outline (P0 — action='read', sub_action='outline') ---
+  if (toolName === 'get_document_outline') {
+    const requestId = typeof args.request_id === 'string' ? args.request_id.trim() : '';
+    const docId = String(args.doc_id || '').trim();
+
+    if (requestId) {
+      const { data: reqRow } = await supabase
+        .from('mcp_requests')
+        .select('*')
+        .eq('id', requestId)
+        .eq('user_id', ctx.userId)
+        .eq('connection_id', ctx.connectionId)
+        .eq('action', 'read')
+        .maybeSingle();
+
+      if (!reqRow) return mcpError(id, -32004, 'Outline approval request not found.');
+      if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
+        await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'get_document_outline', reqRow.doc_id, 'expired');
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'expired' }) }] });
+      }
+      if (reqRow.status === 'consumed') {
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }] });
+      }
+      if (reqRow.status !== 'approved') {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: reqRow.status, request_id: reqRow.id, approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(reqRow.id)}` }) }],
+        });
+      }
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id);
+      if (!bridgeRes.ok) return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
+      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      await bumpLastUsedAndLog(supabase, ctx, 'get_document_outline', reqRow.doc_id, 'allowed');
+      return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'ok', outline: bridgeRes.payload }) }] });
+    }
+
+    if (!docId) return mcpError(id, -32602, 'doc_id is required.');
+    if (ctx.scopeMode === 'selected') {
+      const { data: allowedDoc } = await supabase
+        .from('mcp_connection_documents')
+        .select('doc_id')
+        .eq('connection_id', ctx.connectionId)
+        .eq('doc_id', docId)
+        .maybeSingle();
+      if (!allowedDoc) {
+        return mcpResult(id, { isError: true, content: [{ type: 'text', text: 'Document access removed or outside selected scope.' }] });
+      }
+    }
+
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action: 'read',
+        doc_id: docId,
+        request_meta: { sub_action: 'outline', client_label: ctx.clientLabel },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create outline request.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action: 'read',
+      sub_action: 'outline',
+      doc_id: docId,
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: 'Outline request sent to WriterMD. Approve it (or wait for 15m Trust Reads), then call get_document_outline with request_id.',
+        }),
+      }],
+    });
+  }
+
+  // --- Tool: search_inside_document (P0 — action='read', sub_action='search_in_doc') ---
+  if (toolName === 'search_inside_document') {
+    const requestId = typeof args.request_id === 'string' ? args.request_id.trim() : '';
+    const docId = String(args.doc_id || '').trim();
+    const query = String(args.query || '').trim();
+    const contextLines = Math.min(Math.max(Number(args.context_lines ?? 2), 0), 6);
+
+    if (requestId) {
+      const { data: reqRow } = await supabase
+        .from('mcp_requests')
+        .select('*')
+        .eq('id', requestId)
+        .eq('user_id', ctx.userId)
+        .eq('connection_id', ctx.connectionId)
+        .eq('action', 'read')
+        .maybeSingle();
+
+      if (!reqRow) return mcpError(id, -32004, 'In-document search request not found.');
+      if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
+        await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'search_inside_document', reqRow.doc_id, 'expired');
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'expired' }) }] });
+      }
+      if (reqRow.status === 'consumed') {
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }] });
+      }
+      if (reqRow.status !== 'approved') {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: reqRow.status, request_id: reqRow.id, approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(reqRow.id)}` }) }],
+        });
+      }
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id);
+      if (!bridgeRes.ok) return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
+      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      await bumpLastUsedAndLog(supabase, ctx, 'search_inside_document', reqRow.doc_id, 'allowed');
+      return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'ok', result: bridgeRes.payload }) }] });
+    }
+
+    if (!docId || !query) return mcpError(id, -32602, 'doc_id and query are required.');
+    if (ctx.scopeMode === 'selected') {
+      const { data: allowedDoc } = await supabase
+        .from('mcp_connection_documents')
+        .select('doc_id')
+        .eq('connection_id', ctx.connectionId)
+        .eq('doc_id', docId)
+        .maybeSingle();
+      if (!allowedDoc) {
+        return mcpResult(id, { isError: true, content: [{ type: 'text', text: 'Document access removed or outside selected scope.' }] });
+      }
+    }
+
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action: 'read',
+        doc_id: docId,
+        request_meta: { sub_action: 'search_in_doc', query, context_lines: contextLines, client_label: ctx.clientLabel },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create in-document search request.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action: 'read',
+      sub_action: 'search_in_doc',
+      doc_id: docId,
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: 'In-document search request sent to WriterMD. Approve it, then call search_inside_document with request_id.',
+        }),
+      }],
+    });
+  }
+
+  // --- Tool: read_multiple_documents (P0 — single batched approval, action='read', sub_action='batch_read') ---
+  if (toolName === 'read_multiple_documents') {
+    const requestId = typeof args.request_id === 'string' ? args.request_id.trim() : '';
+
+    if (requestId) {
+      const { data: reqRow } = await supabase
+        .from('mcp_requests')
+        .select('*')
+        .eq('id', requestId)
+        .eq('user_id', ctx.userId)
+        .eq('connection_id', ctx.connectionId)
+        .eq('action', 'read')
+        .maybeSingle();
+
+      if (!reqRow) return mcpError(id, -32004, 'Batch read request not found.');
+      if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
+        await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'read_multiple_documents', null, 'expired');
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'expired' }) }] });
+      }
+      if (reqRow.status === 'consumed') {
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }] });
+      }
+      if (reqRow.status !== 'approved') {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: reqRow.status, request_id: reqRow.id, approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(reqRow.id)}` }) }],
+        });
+      }
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id, 12000);
+      if (!bridgeRes.ok) return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
+      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      await bumpLastUsedAndLog(supabase, ctx, 'read_multiple_documents', null, 'allowed');
+      return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'ok', documents: bridgeRes.payload }) }] });
+    }
+
+    const rawDocs = Array.isArray(args.docs) ? args.docs : [];
+    const batchDocs = rawDocs
+      .slice(0, 15)
+      .map((entry) => {
+        const rec = (entry ?? {}) as Record<string, unknown>;
+        const docId = String(rec.doc_id || '').trim();
+        const sections = Array.isArray(rec.sections)
+          ? rec.sections.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+          : undefined;
+        const rawMode = typeof rec.mode === 'string' ? rec.mode.trim().toLowerCase() : '';
+        const mode = ['metadata', 'outline', 'snippet', 'section', 'full'].includes(rawMode) ? rawMode : undefined;
+        return { doc_id: docId, ...(sections?.length ? { sections } : {}), ...(mode ? { mode } : {}) };
+      })
+      .filter((d) => d.doc_id.length > 0);
+
+    if (batchDocs.length === 0) return mcpError(id, -32602, 'docs must be a non-empty array of { doc_id, sections?, mode? }.');
+
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action: 'read',
+        request_meta: { sub_action: 'batch_read', batch_docs: batchDocs, client_label: ctx.clientLabel },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create batch read request.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action: 'read',
+      sub_action: 'batch_read',
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          count: batchDocs.length,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: `Batch read request (${batchDocs.length} docs) sent to WriterMD. Approve it once, then call read_multiple_documents with request_id.`,
+        }),
+      }],
+    });
+  }
+
+  // --- Tool: edit_live_block (P0 — action='edit', sub_action='edit_live_block') ---
+  if (toolName === 'edit_live_block') {
+    if (ctx.allowedActions !== 'read_write') {
+      return mcpResult(id, {
+        isError: true,
+        content: [{ type: 'text', text: 'This connection is set to Read only. Ask the user to enable Read and edit in WriterMD MCP.' }],
+      });
+    }
+    const docId = String(args.doc_id || '').trim();
+    const baseVersionHash = String(args.base_version_hash || '').trim();
+    const blockId = String(args.block_id || '').trim();
+    const blockType = String(args.type || '').trim().toLowerCase();
+    const rawCode = String(args.code ?? '').trim();
+    if (!docId || !baseVersionHash || !blockId || !blockType || !rawCode) {
+      return mcpError(id, -32602, 'doc_id, base_version_hash, block_id, type, and code are required.');
+    }
+
+    const validation = validateWriterMdBlock(blockType, rawCode);
+    if (!validation.valid) {
+      return mcpResult(id, {
+        isError: true,
+        content: [{
+          type: 'text',
+          text: JSON.stringify({
+            status: 'validation_failed',
+            block_id: blockId,
+            type: blockType,
+            errors: validation.errors,
+            warnings: validation.warnings,
+            message: 'Fix the block syntax errors and retry edit_live_block.',
+          }),
+        }],
+      });
+    }
+
+    const cleanedBody = rawCode
+      .replace(/^```[a-zA-Z0-9_-]*\s*\r?\n/, '')
+      .replace(/\r?\n```\s*$/, '');
+    const formattedBlock = blockType === 'layout'
+      ? cleanedBody
+      : `\`\`\`${blockType}\n${cleanedBody}\n\`\`\``;
+
+    if (byteLength(formattedBlock) > MAX_PROPOSAL_BYTES) {
+      return mcpResult(id, { isError: true, content: [{ type: 'text', text: 'Live block exceeds the 512 KB relay size limit.' }] });
+    }
+
+    if (ctx.scopeMode === 'selected') {
+      const { data: allowedDoc } = await supabase
+        .from('mcp_connection_documents')
+        .select('doc_id')
+        .eq('connection_id', ctx.connectionId)
+        .eq('doc_id', docId)
+        .maybeSingle();
+      if (!allowedDoc) {
+        return mcpResult(id, { isError: true, content: [{ type: 'text', text: 'Document access removed or outside selected scope.' }] });
+      }
+    }
+
+    const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const { data: created, error: insErr } = await supabase
+      .from('mcp_requests')
+      .insert({
+        user_id: ctx.userId,
+        connection_id: ctx.connectionId,
+        action: 'edit',
+        doc_id: docId,
+        base_version_hash: baseVersionHash,
+        request_meta: {
+          sub_action: 'edit_live_block',
+          block_id: blockId,
+          block_type: blockType,
+          client_label: ctx.clientLabel,
+        },
+        status: 'pending',
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single();
+    if (insErr || !created) return mcpError(id, -32000, 'Failed to create live block edit proposal.');
+
+    await notifyNewRequest(supabase, ctx.userId, {
+      request_id: created.id,
+      action: 'edit',
+      sub_action: 'edit_live_block',
+      doc_id: docId,
+      connection_id: ctx.connectionId,
+      client_label: ctx.clientLabel,
+      expires_at: expiresAt,
+      proposal: {
+        kind: 'edit_live_block',
+        base_version_hash: baseVersionHash,
+        block_id: blockId,
+        block_type: blockType,
+        replacement: formattedBlock,
+      },
+    });
+
+    return mcpResult(id, {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          status: 'approval_required',
+          request_id: created.id,
+          block_id: blockId,
+          type: blockType,
+          warnings: validation.warnings,
+          expires_at: expiresAt,
+          approval_url: `${appOrigin}/mcp?request=${encodeURIComponent(created.id)}`,
+          message: `Validated update for ${blockId} (${blockType}) sent to WriterMD. Open WriterMD to review and approve.`,
         }),
       }],
     });

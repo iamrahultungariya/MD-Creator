@@ -24,42 +24,48 @@ const MERMAID_HEADER_RE = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stat
 export const WRITERMD_GUIDES: Record<GuideTopic, string> = {
   overview: `# WriterMD MCP Guide
 
-Available tools (14):
-1. list_documents(limit?, offset?, tag?, request_id?) — List eligible WriterMD documents (title, doc_id, snippet, tags, updated_at). Default limit: 200 (max 500). Sorted by most recently updated first. Best first step to browse the user's workspace.
-2. search_documents(query, request_id?) — Keyword search across eligible titles, snippets, and full local document bodies (up to 200 matches). Requires approval before returning titles/snippets.
-3. find_related_docs(doc_id?, topic?, limit?, request_id?) — Rank related eligible documents by tag, title, and snippet keyword overlap. Great for synthesis, cross-linking, and knowledge maps.
-4. request_document_read(doc_id, sections?) — Batched section or full-document read request. Returns approval_required + request_id.
-5. read_document(request_id) — Retrieve live document content for an approved read request_id, including SHA-256 version_hash.
-6. create_document(title, content) — Propose creating a new local document (title + content preview).
-7. add_to_document(doc_id, position, content) — Add Markdown to the beginning (automatically placed AFTER YAML frontmatter) or end of a document.
-8. insert_live_block(doc_id, type, code, position?) — One-shot validated insert for chart, calculator, datatable, layout, or mermaid blocks. Rejects invalid syntax before notifying the user.
-9. propose_document_edits(doc_id, base_version_hash, edits) — Propose heading-scoped before/after edits verified against the document's SHA-256 version_hash.
-10. move_to_trash(doc_id) — Move a single document to Trash (requires allow_trash permission + explicit approval). Permanent delete is never available.
-11. get_request_status(request_id) — Check pending/approved/rejected/expired/consumed/conflict status.
-12. get_document_link(doc_id) — Return direct WriterMD editor URL.
-13. get_writermd_guide(topic) — Syntax guide for: overview, chart, calculator, datatable, layout, mermaid, editing.
-14. validate_writermd_block(type, code) — Validate a chart, calculator, datatable, layout, or mermaid block before proposing it.
+Available tools (18):
+1. list_documents(limit?, offset?, tag?, request_id?) — Browse eligible WriterMD documents (title, doc_id, snippet, tags, updated_at). Default limit: 200 (max 500).
+2. search_documents(query, request_id?) — Keyword search across eligible titles, snippets, and full local document bodies (up to 200 matches).
+3. find_related_docs(doc_id?, topic?, limit?, request_id?) — Rank related eligible documents by tag, title, and snippet keyword overlap.
+4. get_document_outline(doc_id, request_id?) — Headings, hierarchy, word count, section IDs, and unique interactive block IDs (blk_1, blk_2, ...) WITHOUT reading full body text.
+5. search_inside_document(doc_id, query, context_lines?, request_id?) — Search inside a single document returning line numbers, enclosing heading, and surrounding context lines (±0..6).
+6. read_multiple_documents(docs, request_id?) — Batch read up to 15 documents in ONE approval request with per-doc Smart Context Mode (metadata, outline, snippet, section, full).
+7. request_document_read(doc_id, sections?, mode?) — Read a document or specific heading sections with Smart Context Mode (metadata, outline, snippet, section, full).
+8. read_document(request_id) — Retrieve live content for an approved read request_id, including SHA-256 version_hash.
+9. create_document(title, content) — Propose creating a new local document.
+10. add_to_document(doc_id, position, content) — Add Markdown to the beginning (after YAML frontmatter) or end of a document.
+11. insert_live_block(doc_id, type, code, position?) — One-shot validated insert for chart, calculator, datatable, layout, or mermaid blocks.
+12. edit_live_block(doc_id, base_version_hash, block_id, type, code) — Update an existing interactive block by its block_id from get_document_outline. Validates syntax BEFORE notifying the user.
+13. propose_document_edits(doc_id, base_version_hash, edits) — Propose heading-scoped before/after edits verified against the document's SHA-256 version_hash.
+14. move_to_trash(doc_id) — Move a single document to Trash (requires allow_trash permission + explicit approval). Permanent delete is never available.
+15. get_request_status(request_id) — Check pending/approved/rejected/expired/consumed/conflict status.
+16. get_document_link(doc_id) — Return direct WriterMD editor URL.
+17. get_writermd_guide(topic) — Syntax guide for: overview, chart, calculator, datatable, layout, mermaid, editing.
+18. validate_writermd_block(type, code) — Validate a chart, calculator, datatable, layout, or mermaid block before proposing it.
+
+Smart Context Mode (supported on request_document_read & read_multiple_documents):
+- metadata: Title, ID, tags, word count, version_hash
+- outline: Headings, section IDs, live block IDs, word count
+- snippet: Short relevant excerpt
+- section: Selected heading sections
+- full: Entire document
 
 Approval workflow:
-- Every read and write request requires explicit approval inside the user's open WriterMD tab (via the /mcp page or the global corner notification toast).
-- Users may optionally enable "Trust reads (15m)" per connection to auto-approve list_documents, search_documents, find_related_docs, and read requests for 15 minutes.
-- Write actions (create_document, add_to_document, insert_live_block, propose_document_edits, move_to_trash) ALWAYS require manual user approval.
-- Requests expire after 10 minutes.
-- Read approval never grants edit approval.
-- Permanent delete is never available over MCP.`,
+- Every read and write request requires explicit approval inside the user's open WriterMD tab (via /mcp or the global corner toast).
+- Optional "Trust reads (15m)" per connection auto-approves list, search, related, outline, in-doc search, batch read, and read requests for 15 minutes.
+- Write actions (create, add, insert_live_block, edit_live_block, propose_document_edits, move_to_trash) ALWAYS require manual user approval.
+- Requests expire after 10 minutes. Permanent delete is never available over MCP.`,
 
   editing: `# WriterMD Safe Editing Rules
 
-1. Use list_documents or search_documents first to discover doc_id values; use find_related_docs when synthesizing across multiple documents.
-2. Always read the target document or sections first to obtain the current \`version_hash\` (SHA-256).
-3. Pass that exact \`version_hash\` as \`base_version_hash\` in \`propose_document_edits\`.
-4. For each section edit, include:
-   - \`heading\`: Heading name (context for the user)
-   - \`original\`: Exact substring from the current document (must match verbatim)
-   - \`replacement\`: Proposed new text
-5. If the user edited the document in WriterMD after you read it, the edit returns \`conflict\`. Read the latest version and create a new proposal.
-6. When using \`add_to_document\` or \`insert_live_block\` with \`position: "beginning"\`, WriterMD automatically inserts content AFTER any YAML frontmatter (\`--- ... ---\`) so metadata is preserved.
-7. Prefer \`insert_live_block(doc_id, type, code, position)\` for \`chart\`, \`calculator\`, \`datatable\`, \`layout\`, or \`mermaid\` blocks — it auto-validates syntax before notifying the user.`,
+1. Discover docs with list_documents, search_documents, or find_related_docs.
+2. For large docs, call get_document_outline or search_inside_document first to save tokens and locate exact section/block IDs.
+3. For multiple docs, use read_multiple_documents to batch up to 15 reads into a single approval.
+4. Always obtain the current \`version_hash\` (SHA-256) before editing and pass it as \`base_version_hash\`.
+5. To update an existing chart, calculator, datatable, layout, or mermaid block, use \`edit_live_block(doc_id, base_version_hash, block_id, type, code)\` instead of rewriting the whole section.
+6. To add a new interactive block, prefer \`insert_live_block(doc_id, type, code, position)\` — it validates syntax before notifying the user.
+7. When using \`add_to_document\` or \`insert_live_block\` with \`position: "beginning"\`, WriterMD automatically inserts content AFTER any YAML frontmatter (\`--- ... ---\`).`,
 
   chart: `# WriterMD \`\`\`chart\`\`\` Block Syntax
 

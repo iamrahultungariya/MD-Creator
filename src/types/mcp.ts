@@ -42,6 +42,14 @@ export interface McpConnection {
   revoked_at: string | null;
 }
 
+export type McpContextMode = 'metadata' | 'outline' | 'snippet' | 'section' | 'full';
+
+export interface McpBatchDocRequest {
+  doc_id: string;
+  sections?: string[];
+  mode?: McpContextMode;
+}
+
 export interface McpRequestMeta {
   query?: string;
   sections?: string[];
@@ -49,11 +57,15 @@ export interface McpRequestMeta {
   position?: 'beginning' | 'end';
   section_count?: number;
   title_hint?: string;
-  sub_action?: 'list' | 'related' | 'live_block';
+  sub_action?: 'list' | 'related' | 'live_block' | 'outline' | 'search_in_doc' | 'batch_read' | 'edit_live_block';
   limit?: number;
   offset?: number;
   tag?: string;
   block_type?: string;
+  block_id?: string;
+  context_mode?: McpContextMode;
+  context_lines?: number;
+  batch_docs?: McpBatchDocRequest[];
 }
 
 export interface McpSectionEdit {
@@ -83,6 +95,13 @@ export type McpProposalPayload =
       kind: 'edit';
       base_version_hash: string;
       edits: McpSectionEdit[];
+    }
+  | {
+      kind: 'edit_live_block';
+      base_version_hash: string;
+      block_id: string;
+      block_type: string;
+      replacement: string;
     }
   | {
       kind: 'trash';

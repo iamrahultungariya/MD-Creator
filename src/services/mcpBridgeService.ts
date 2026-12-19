@@ -9,7 +9,13 @@ import {
 } from '../db';
 import { supabase } from '../lib/supabase';
 import { useMcpStore } from '../stores/useMcpStore';
-import type { McpProposalPayload, McpRequest, McpSearchResultItem, McpSectionEdit } from '../types/mcp';
+import type {
+  McpContextMode,
+  McpProposalPayload,
+  McpRequest,
+  McpSearchResultItem,
+  McpSectionEdit,
+} from '../types/mcp';
 
 const DEVICE_ID_STORAGE_KEY = 'writermd_mcp_device_id';
 const LEADER_LOCK_NAME = 'writermd_mcp_bridge_leader';
@@ -253,7 +259,239 @@ export async function executeApprovedLocalRelated(request: McpRequest): Promise<
   return scored.sort((a, b) => b.score - a.score || b.updated_at - a.updated_at).slice(0, limit);
 }
 
-/** Executes an explicitly approved local document read from IndexedDB. */
+export interface McpOutlineHeading {
+  id: string;
+  level: number;
+  text: string;
+  line: number;
+}
+
+export interface McpOutlineLiveBlock {
+  id: string;
+  type: 'chart' | 'calculator' | 'datatable' | 'layout' | 'mermaid';
+  start_line: number;
+  end_line: number;
+  heading: string;
+  title?: string;
+  raw: string;
+}
+
+export interface McpDocumentOutline {
+  word_count: number;
+  line_count: number;
+  headings: McpOutlineHeading[];
+  live_blocks: Array<Omit<McpOutlineLiveBlock, 'raw'>>;
+}
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'section';
+}
+
+function parseLiveBlocksWithLines(content: string): {
+  headings: McpOutlineHeading[];
+  blocks: McpOutlineLiveBlock[];
+  lines: string[];
+} {
+  const lines = content.split(/\r?\n/);
+  const headings: McpOutlineHeading[] = [];
+  const blocks: McpOutlineLiveBlock[] = [];
+  const headingCounts = new Map<string, number>();
+
+  let currentHeading = '(Top of document)';
+  let blockIdx = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // Detect fenced live blocks: ```chart, ```calculator, ```datatable, ```mermaid
+    const fenceOpen = line.match(/^```(chart|calculator|datatable|mermaid)\s*$/i);
+    if (fenceOpen) {
+      const blockType = fenceOpen[1].toLowerCase() as McpOutlineLiveBlock['type'];
+      const start = i;
+      let end = lines.length - 1;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^```\s*$/.test(lines[j])) {
+          end = j;
+          break;
+        }
+      }
+      const raw = lines.slice(start, end + 1).join('\n');
+      const titleMatch = raw.match(/^\s*title\s*:\s*(.+)$/im);
+      blockIdx++;
+      blocks.push({
+        id: `blk_${blockIdx}`,
+        type: blockType,
+        start_line: start + 1,
+        end_line: end + 1,
+        heading: currentHeading,
+        title: titleMatch ? titleMatch[1].trim().replace(/^["']|["']$/g, '') : undefined,
+        raw,
+      });
+      i = end;
+      continue;
+    }
+
+    // Detect top-level layout directive blocks (:::columns, :::tabs, :::details, :::metric, :::progress)
+    const dirOpen = line.match(/^:{3,4}(columns|tabs|details|metric|progress)\b/i);
+    if (dirOpen) {
+      const start = i;
+      let depth = 1;
+      let end = lines.length - 1;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^:{3,4}[a-zA-Z][\w-]*/.test(lines[j].trim())) depth++;
+        else if (/^:{3,4}\s*$/.test(lines[j].trim())) {
+          depth--;
+          if (depth === 0) {
+            end = j;
+            break;
+          }
+        }
+      }
+      const raw = lines.slice(start, end + 1).join('\n');
+      const titleMatch = raw.match(/(?:title|label)="([^"]+)"/i);
+      blockIdx++;
+      blocks.push({
+        id: `blk_${blockIdx}`,
+        type: 'layout',
+        start_line: start + 1,
+        end_line: end + 1,
+        heading: currentHeading,
+        title: titleMatch ? titleMatch[1].trim() : undefined,
+        raw,
+      });
+      i = end;
+      continue;
+    }
+
+    // Skip generic code fences when scanning headings
+    if (/^```/.test(line)) {
+      let end = lines.length - 1;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^```\s*$/.test(lines[j])) {
+          end = j;
+          break;
+        }
+      }
+      i = end;
+      continue;
+    }
+
+    const hMatch = line.match(/^(#{1,6})\s+(.+?)\s*$/);
+    if (hMatch) {
+      const text = hMatch[2].trim();
+      const baseSlug = slugifyHeading(text);
+      const count = (headingCounts.get(baseSlug) || 0) + 1;
+      headingCounts.set(baseSlug, count);
+      const id = count === 1 ? baseSlug : `${baseSlug}-${count}`;
+      headings.push({ id, level: hMatch[1].length, text, line: i + 1 });
+      currentHeading = text;
+    }
+  }
+
+  return { headings, blocks, lines };
+}
+
+/** Extracts outline (headings, IDs, line numbers, word count, live block metadata) without full body text. */
+export function extractDocumentOutline(content: string): McpDocumentOutline {
+  const { headings, blocks, lines } = parseLiveBlocksWithLines(content);
+  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+  return {
+    word_count: words,
+    line_count: lines.length,
+    headings,
+    live_blocks: blocks.map(({ raw: _raw, ...meta }) => meta),
+  };
+}
+
+/** Finds a live block (including its raw markdown) by unique block ID (e.g. "blk_1"). */
+export function extractLiveBlockById(content: string, blockId: string): McpOutlineLiveBlock | null {
+  const { blocks } = parseLiveBlocksWithLines(content);
+  return blocks.find((b) => b.id === blockId) ?? null;
+}
+
+/** Searches inside a single markdown document returning line number, enclosing heading, and context lines. */
+export function searchInsideMarkdown(
+  content: string,
+  query: string,
+  contextLines = 2,
+  maxMatches = 50,
+): {
+  total_matches: number;
+  matches: Array<{ line: number; heading: string; excerpt: string }>;
+} {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return { total_matches: 0, matches: [] };
+  const pad = Math.min(Math.max(Math.floor(contextLines), 0), 6);
+  const lines = content.split(/\r?\n/);
+
+  let currentHeading = '(Top of document)';
+  const matches: Array<{ line: number; heading: string; excerpt: string }> = [];
+  let totalMatches = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const hMatch = lines[i].match(/^(#{1,6})\s+(.+?)\s*$/);
+    if (hMatch) currentHeading = hMatch[2].trim();
+
+    if (lines[i].toLowerCase().includes(needle)) {
+      totalMatches++;
+      if (matches.length < maxMatches) {
+        const start = Math.max(0, i - pad);
+        const end = Math.min(lines.length, i + pad + 1);
+        matches.push({
+          line: i + 1,
+          heading: currentHeading,
+          excerpt: lines.slice(start, end).join('\n'),
+        });
+      }
+    }
+  }
+
+  return { total_matches: totalMatches, matches };
+}
+
+/** Builds a Smart Context Mode payload for a single document. */
+export function buildSmartContextPayload(
+  doc: Pick<DocumentMetadata, 'id' | 'title' | 'snippet' | 'tags' | 'updatedAt'>,
+  fullContent: string,
+  versionHash: string,
+  mode: McpContextMode,
+  requestedSections: string[] = [],
+) {
+  const base = {
+    doc_id: doc.id,
+    title: doc.title,
+    tags: doc.tags || [],
+    updated_at: doc.updatedAt,
+    version_hash: versionHash,
+    mode,
+  };
+
+  if (mode === 'metadata') {
+    const word_count = fullContent.trim() ? fullContent.trim().split(/\s+/).length : 0;
+    return { ...base, word_count, snippet: doc.snippet };
+  }
+  if (mode === 'outline') {
+    return { ...base, ...extractDocumentOutline(fullContent) };
+  }
+  if (mode === 'snippet') {
+    return {
+      ...base,
+      snippet: doc.snippet || fullContent.slice(0, 400).replace(/\s+/g, ' ').trim(),
+    };
+  }
+  if (mode === 'section' || (mode === 'full' && requestedSections.length > 0)) {
+    return {
+      ...base,
+      sections: extractSectionsFromMarkdown(fullContent, requestedSections),
+    };
+  }
+  return { ...base, content: fullContent };
+}
+
+/** Executes an explicitly approved local document read from IndexedDB (supports Smart Context Mode). */
 export async function executeApprovedLocalRead(request: McpRequest) {
   if (!request.doc_id) throw new Error('Missing doc_id on read request.');
   const doc = await db.documents.get(request.doc_id);
@@ -272,23 +510,67 @@ export async function executeApprovedLocalRead(request: McpRequest) {
   const cached = await db.document_cache.get(doc.id);
   const fullContent = cached?.content ?? '';
   const versionHash = await computeContentHash(fullContent);
-  const requestedSections = request.request_meta?.sections ?? [];
+  const subAction = request.request_meta?.sub_action;
 
-  if (requestedSections.length > 0) {
+  if (subAction === 'outline') {
     return {
       doc_id: doc.id,
       title: doc.title,
       version_hash: versionHash,
-      sections: extractSectionsFromMarkdown(fullContent, requestedSections),
+      ...extractDocumentOutline(fullContent),
     };
   }
 
-  return {
-    doc_id: doc.id,
-    title: doc.title,
-    version_hash: versionHash,
-    content: fullContent,
-  };
+  if (subAction === 'search_in_doc') {
+    const q = request.request_meta?.query || '';
+    const ctxLines = request.request_meta?.context_lines ?? 2;
+    return {
+      doc_id: doc.id,
+      title: doc.title,
+      version_hash: versionHash,
+      query: q,
+      ...searchInsideMarkdown(fullContent, q, ctxLines),
+    };
+  }
+
+  const requestedSections = request.request_meta?.sections ?? [];
+  const mode: McpContextMode =
+    request.request_meta?.context_mode ??
+    (requestedSections.length > 0 ? 'section' : 'full');
+
+  return buildSmartContextPayload(doc, fullContent, versionHash, mode, requestedSections);
+}
+
+/** Executes a single batched approval read across multiple documents (supports Smart Context Mode per doc). */
+export async function executeApprovedLocalBatchRead(request: McpRequest) {
+  const batchDocs = request.request_meta?.batch_docs ?? [];
+  if (batchDocs.length === 0) return [];
+
+  const conn = useMcpStore.getState().connections.find((c) => c.id === request.connection_id);
+  const allowedSet =
+    conn?.scope_mode === 'selected'
+      ? await getAllowedDocIdsForConnection(request.connection_id, 'selected')
+      : null;
+
+  const results: Array<Record<string, unknown>> = [];
+  for (const item of batchDocs.slice(0, 15)) {
+    const doc = await db.documents.get(item.doc_id);
+    if (!doc || !isDocumentMcpEligible(doc)) {
+      results.push({ doc_id: item.doc_id, error: 'Document unavailable or excluded from MCP.' });
+      continue;
+    }
+    if (allowedSet && !allowedSet.has(doc.id)) {
+      results.push({ doc_id: item.doc_id, error: 'Outside selected scope.' });
+      continue;
+    }
+    const cached = await db.document_cache.get(doc.id);
+    const fullContent = cached?.content ?? '';
+    const versionHash = await computeContentHash(fullContent);
+    const sections = item.sections ?? [];
+    const mode: McpContextMode = item.mode ?? (sections.length > 0 ? 'section' : 'full');
+    results.push(buildSmartContextPayload(doc, fullContent, versionHash, mode, sections));
+  }
+  return results;
 }
 
 /** Detects whether markdown begins with a valid YAML frontmatter block (`--- ... ---`). */
@@ -452,6 +734,56 @@ export async function executeApprovedLocalEdit(
   return { ok: true, doc_id: doc.id, applied_count: result.appliedCount, new_version_hash: newHash };
 }
 
+/** Replaces a specific live block by ID with version-hash verification and pre-edit revision snapshot. */
+export async function executeApprovedLocalEditLiveBlock(
+  request: McpRequest,
+  baseVersionHash: string,
+  blockId: string,
+  replacementBlock: string,
+  clientLabel: string,
+): Promise<
+  | { ok: true; doc_id: string; block_id: string; new_version_hash: string }
+  | { ok: false; reason: 'version_conflict' | 'block_not_found'; detail: string }
+> {
+  if (!request.doc_id) throw new Error('Missing doc_id.');
+  const doc = await db.documents.get(request.doc_id);
+  if (!doc || !isDocumentMcpEligible(doc)) {
+    throw new Error('Document is unavailable or excluded from MCP.');
+  }
+
+  const cached = await db.document_cache.get(doc.id);
+  const oldContent = cached?.content ?? '';
+  const currentHash = await computeContentHash(oldContent);
+  if (currentHash !== baseVersionHash) {
+    return {
+      ok: false,
+      reason: 'version_conflict',
+      detail: 'This document changed after the AI read its outline. Fetch the latest outline and retry.',
+    };
+  }
+
+  const target = extractLiveBlockById(oldContent, blockId);
+  if (!target) {
+    return {
+      ok: false,
+      reason: 'block_not_found',
+      detail: `Could not find live block "${blockId}" in this document.`,
+    };
+  }
+
+  const lines = oldContent.split(/\r?\n/);
+  const updated = [
+    ...lines.slice(0, target.start_line - 1),
+    replacementBlock,
+    ...lines.slice(target.end_line),
+  ].join('\n');
+
+  await createRevisionSnapshot(doc.id, doc.title, oldContent, `MCP block edit (${blockId}): ${clientLabel}`);
+  await saveDocument(doc.id, doc.title, updated, doc.tags, doc.isLocalOnly);
+  const newHash = await computeContentHash(updated);
+  return { ok: true, doc_id: doc.id, block_id: blockId, new_version_hash: newHash };
+}
+
 /** Soft-deletes a single document to Trash (never permanently deletes). */
 export async function executeApprovedLocalTrash(request: McpRequest): Promise<{ doc_id: string; trashed: true }> {
   if (!request.doc_id) throw new Error('Missing doc_id.');
@@ -506,7 +838,9 @@ async function handleFetchApprovedResult(requestId: string, nonce: string) {
           : subAction === 'related'
             ? await executeApprovedLocalRelated(req)
             : await executeApprovedLocalSearch(req)
-        : await executeApprovedLocalRead(req);
+        : subAction === 'batch_read'
+          ? await executeApprovedLocalBatchRead(req)
+          : await executeApprovedLocalRead(req);
 
     await activeChannel.send({
       type: 'broadcast',

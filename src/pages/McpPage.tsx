@@ -65,6 +65,56 @@ const ACTION_LABEL: Record<string, string> = {
   trash: 'move a document to Trash',
 };
 
+function describeRequestAction(req: { action: string; request_meta?: { sub_action?: string; block_type?: string; block_id?: string; batch_docs?: unknown[] } }): string {
+  const sub = req.request_meta?.sub_action;
+  if (sub === 'list') return 'list your documents';
+  if (sub === 'related') return 'find related documents';
+  if (sub === 'outline') return 'read a document outline';
+  if (sub === 'search_in_doc') return 'search inside a document';
+  if (sub === 'batch_read') return `batch read ${req.request_meta?.batch_docs?.length ?? 'multiple'} documents`;
+  if (sub === 'edit_live_block') return `update live block ${req.request_meta?.block_id || ''}`.trim();
+  if (sub === 'live_block' && req.request_meta?.block_type) return `insert a validated ${req.request_meta.block_type} block`;
+  return ACTION_LABEL[req.action] || req.action;
+}
+
+const TOOL_GROUPS = [
+  {
+    title: 'Discovery & Reading',
+    note: 'Supports 15m Trust Reads',
+    tools: [
+      { name: 'list_documents', desc: 'Browse up to 500 eligible docs with optional tag filter.' },
+      { name: 'search_documents', desc: 'Keyword search across titles, snippets, and full bodies (up to 200).' },
+      { name: 'find_related_docs', desc: 'Rank related docs by tag, title, and snippet overlap.' },
+      { name: 'get_document_outline', desc: 'Headings, word count, section IDs, and live block IDs (no full body).' },
+      { name: 'search_inside_document', desc: 'Line-level search with enclosing heading and context lines.' },
+      { name: 'read_multiple_documents', desc: 'Batch read up to 15 docs in one approval request.' },
+      { name: 'request_document_read / read_document', desc: 'Read with Smart Context Mode (metadata, outline, snippet, section, full).' },
+    ],
+  },
+  {
+    title: 'Safe Writing & Live Blocks',
+    note: 'Always manual approval',
+    tools: [
+      { name: 'create_document', desc: 'Create a new local document in IndexedDB.' },
+      { name: 'add_to_document', desc: 'Insert at beginning (frontmatter-safe) or end.' },
+      { name: 'insert_live_block', desc: 'Validate & insert chart, calculator, datatable, layout, or mermaid.' },
+      { name: 'edit_live_block', desc: 'Update an existing interactive block by block_id & version hash.' },
+      { name: 'propose_document_edits', desc: 'Per-section diff review with SHA-256 conflict protection.' },
+      { name: 'move_to_trash', desc: 'Soft-delete a single doc (off by default, no permanent delete).' },
+    ],
+  },
+  {
+    title: 'Guides & Utilities',
+    note: 'No approval needed',
+    tools: [
+      { name: 'get_writermd_guide', desc: 'Live syntax & workflow guide for AI clients.' },
+      { name: 'validate_writermd_block', desc: 'Check block syntax before proposing edits.' },
+      { name: 'get_request_status', desc: 'Check pending / approved / expired / conflict status.' },
+      { name: 'get_document_link', desc: 'Return direct WriterMD editor link.' },
+    ],
+  },
+];
+
 function daysUntilReauth(lastReauthAt: string): number {
   const expiresAt = Date.parse(lastReauthAt) + 30 * 24 * 60 * 60 * 1000;
   return Math.max(0, Math.ceil((expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
@@ -323,7 +373,7 @@ export const McpPage: React.FC = () => {
                           {req.request_meta?.client_label || 'Connected AI Client'}
                         </span>{' '}
                         <span className="text-[var(--muted)]">
-                          wants to {ACTION_LABEL[req.action] || req.action}
+                          wants to {describeRequestAction(req)}
                         </span>
                       </div>
                       <button
@@ -567,8 +617,45 @@ export const McpPage: React.FC = () => {
                 </div>
 
                 <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                  Keep this WriterMD tab open while using MCP so you can approve every search, read, create, edit, or Trash request live.
+                  Keep a WriterMD tab open while using MCP — requests show up both here and via a floating corner toast inside the editor.
                 </p>
+              </div>
+            </section>
+
+            {/* Available MCP Tools Reference */}
+            <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
+                  Available MCP tools (18)
+                </h2>
+                <span className="text-[10px] font-mono text-[var(--muted)]">
+                  Smart Context Mode: metadata · outline · snippet · section · full
+                </span>
+              </div>
+              <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+                {TOOL_GROUPS.map((group) => (
+                  <div
+                    key={group.title}
+                    className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2"
+                  >
+                    <div className="space-y-0.5 border-b border-[var(--border)] pb-1.5">
+                      <p className="text-xs font-semibold text-[var(--text)]">{group.title}</p>
+                      <p className="text-[10px] font-mono text-[var(--muted)]">{group.note}</p>
+                    </div>
+                    <ul className="space-y-1.5 text-[11px]">
+                      {group.tools.map((tool) => (
+                        <li key={tool.name} className="space-y-0.5">
+                          <code className="text-[10px] font-mono font-semibold text-[var(--text)] block break-words">
+                            {tool.name}
+                          </code>
+                          <span className="text-[10px] text-[var(--muted)] leading-snug block">
+                            {tool.desc}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </section>
 

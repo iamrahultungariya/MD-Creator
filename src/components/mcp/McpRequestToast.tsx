@@ -60,9 +60,17 @@ export const McpRequestToast: React.FC = () => {
       ? 'list your documents'
       : subAction === 'related'
         ? 'find related documents'
-        : subAction === 'live_block' && req.request_meta?.block_type
-          ? `insert a ${req.request_meta.block_type} block`
-          : REQUEST_LABEL[req.action] || req.action;
+        : subAction === 'outline'
+          ? 'read a document outline'
+          : subAction === 'search_in_doc'
+            ? 'search inside a document'
+            : subAction === 'batch_read'
+              ? `batch read ${req.request_meta?.batch_docs?.length ?? 'multiple'} documents`
+              : subAction === 'edit_live_block'
+                ? `update live block ${req.request_meta?.block_id || ''}`.trim()
+                : subAction === 'live_block' && req.request_meta?.block_type
+                  ? `insert a ${req.request_meta.block_type} block`
+                  : REQUEST_LABEL[req.action] || req.action;
 
   return (
     <div
