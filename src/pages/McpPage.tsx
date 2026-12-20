@@ -152,7 +152,7 @@ export const McpPage: React.FC = () => {
   const [openToolGroups, setOpenToolGroups] = useState<Record<string, boolean>>({});
   const [activityExpanded, setActivityExpanded] = useState(false);
   const [disconnectTarget, setDisconnectTarget] = useState<
-    | { mode: 'single'; id: string; label: string }
+    | { mode: 'single'; id: string; label: string; clientId?: string }
     | { mode: 'all'; count: number }
     | null
   >(null);
@@ -456,7 +456,7 @@ export const McpPage: React.FC = () => {
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="w-6 h-6 rounded-sm border border-[var(--border)] bg-[var(--elevated)] flex items-center justify-center text-[var(--text)] shrink-0">
-                                  <McpClientIcon name={conn.client_label} className="w-3.5 h-3.5" />
+                                  <McpClientIcon name={conn.client_label} clientId={conn.client_id} className="w-4 h-4" />
                                 </span>
                                 <span className="text-sm font-semibold text-[var(--text)]">{conn.client_label}</span>
                                 <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-sm border ${badge.className}`}>
@@ -473,7 +473,14 @@ export const McpPage: React.FC = () => {
                             {isActive && (
                               <button
                                 type="button"
-                                onClick={() => setDisconnectTarget({ mode: 'single', id: conn.id, label: conn.client_label })}
+                                onClick={() =>
+                                  setDisconnectTarget({
+                                    mode: 'single',
+                                    id: conn.id,
+                                    label: conn.client_label,
+                                    clientId: conn.client_id,
+                                  })
+                                }
                                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-900 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
                               >
                                 <Unplug className="w-3 h-3" />
@@ -775,10 +782,18 @@ export const McpPage: React.FC = () => {
                 ) : (
                   <>
                     <div className="divide-y divide-[var(--border)]">
-                      {recentActivityVisible.map((entry) => (
+                      {recentActivityVisible.map((entry) => {
+                        const entryConn = entry.connection_id
+                          ? connections.find((c) => c.id === entry.connection_id)
+                          : undefined;
+                        return (
                         <div key={entry.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs">
                           <div className="min-w-0 flex items-center gap-2 truncate">
-                            <McpClientIcon name={entry.client_label} className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" />
+                            <McpClientIcon
+                              name={entry.client_label}
+                              clientId={entryConn?.client_id}
+                              className="w-4 h-4 text-[var(--muted)] shrink-0"
+                            />
                             <div className="min-w-0 truncate">
                               <span className="font-semibold text-[var(--text)]">{entry.client_label}</span>{' '}
                               <span className="text-[var(--muted)] font-mono text-[11px]">{entry.action}</span>{' '}
@@ -791,7 +806,8 @@ export const McpPage: React.FC = () => {
                             {new Date(entry.created_at).toLocaleString()}
                           </span>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                     {hiddenActivityCount > 0 && (
                       <button
@@ -838,7 +854,11 @@ export const McpPage: React.FC = () => {
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-7 h-7 rounded-sm border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                           {disconnectTarget.mode === 'single' ? (
-                            <McpClientIcon name={disconnectTarget.label} className="w-3.5 h-3.5" />
+                            <McpClientIcon
+                              name={disconnectTarget.label}
+                              clientId={disconnectTarget.clientId}
+                              className="w-4 h-4"
+                            />
                           ) : (
                             <Unplug className="w-3.5 h-3.5" />
                           )}

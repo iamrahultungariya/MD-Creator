@@ -3,71 +3,104 @@ import { Bot } from 'lucide-react';
 
 interface McpClientIconProps {
   name?: string | null;
+  clientId?: string | null;
   className?: string;
 }
 
+export type McpClientBrand = 'chatgpt' | 'gemini' | 'claude' | 'grok' | 'muse' | 'unknown';
+
+export function detectMcpClientBrand(name?: string | null, clientId?: string | null): McpClientBrand {
+  const key = `${name || ''} ${clientId || ''}`.toLowerCase();
+  if (key.includes('chatgpt') || key.includes('openai') || key.includes('gpt')) return 'chatgpt';
+  if (key.includes('gemini') || key.includes('google') || key.includes('antigravity') || key.includes('agy')) {
+    return 'gemini';
+  }
+  if (key.includes('claude') || key.includes('anthropic')) return 'claude';
+  if (key.includes('grok') || key.includes('x.ai') || key.includes('xai')) return 'grok';
+  if (key.includes('muse')) return 'muse';
+  return 'unknown';
+}
+
 /**
- * Crisp inline brand SVGs for supported MCP AI clients.
- * Zero external network fetches; adapts cleanly to light and dark themes.
+ * Real transparent app icons for supported MCP AI clients.
+ * Light/dark variants switch cleanly via Tailwind `dark:` utilities.
  */
 export const McpClientIcon: React.FC<McpClientIconProps> = ({
   name,
+  clientId,
   className = 'w-4 h-4',
 }) => {
-  const key = (name || '').toLowerCase();
+  const brand = detectMcpClientBrand(name, clientId);
 
-  // ChatGPT / OpenAI
-  if (key.includes('chatgpt') || key.includes('openai')) {
+  if (brand === 'chatgpt') {
     return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className={className}
-        aria-hidden="true"
-      >
-        <path
-          d="M12.01 3.1a4.75 4.75 0 0 0-4.4 2.95 4.75 4.75 0 0 0-3.17 2.3 4.75 4.75 0 0 0 .58 5.56 4.75 4.75 0 0 0 .41 5.2 4.75 4.75 0 0 0 5.12 1.79A4.75 4.75 0 0 0 14.95 21a4.75 4.75 0 0 0 4.4-2.95 4.75 4.75 0 0 0 3.17-2.3 4.75 4.75 0 0 0-.58-5.56 4.75 4.75 0 0 0-.41-5.2 4.75 4.75 0 0 0-5.12-1.79A4.75 4.75 0 0 0 12.01 3.1Z"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
+      <>
+        <img
+          src="/ai-logos/chatgpt.png"
+          alt="ChatGPT"
+          className={`${className} object-contain dark:hidden`}
+          draggable={false}
         />
-        <path
-          d="M9.2 9.4 12 7.8l2.8 1.6v3.2L12 14.2l-2.8-1.6V9.4Zm0 3.2-2.9 1.7m8.5-1.7 2.9 1.7M12 14.2v3.3m0-9.7V4.5m2.8 4.9 2.9-1.7M9.2 9.4 6.3 7.7"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <img
+          src="/ai-logos/chatgpt-white.png"
+          alt="ChatGPT"
+          className={`${className} object-contain hidden dark:block`}
+          draggable={false}
         />
-      </svg>
+      </>
     );
   }
 
-  // Gemini (4-point sparkle gradient)
-  if (key.includes('gemini') || key.includes('google')) {
+  if (brand === 'gemini') {
     return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className={className}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="wmcp-gemini-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#4E86F5" />
-            <stop offset="50%" stopColor="#9B72CB" />
-            <stop offset="100%" stopColor="#D96570" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M12 2.2c.4 4.8 4.9 9.3 9.8 9.8-4.9.5-9.4 5-9.8 9.8-.4-4.8-4.9-9.3-9.8-9.8 4.9-.5 9.4-5 9.8-9.8Z"
-          fill="url(#wmcp-gemini-grad)"
-        />
-      </svg>
+      <img
+        src="/ai-logos/gemini.png"
+        alt="Gemini"
+        className={`${className} object-contain`}
+        draggable={false}
+      />
     );
   }
 
-  // Claude (Anthropic sunburst mark)
-  if (key.includes('claude') || key.includes('anthropic')) {
+  if (brand === 'grok') {
+    return (
+      <>
+        <img
+          src="/ai-logos/grok.png"
+          alt="Grok"
+          className={`${className} object-contain dark:hidden`}
+          draggable={false}
+        />
+        <img
+          src="/ai-logos/grok-white.png"
+          alt="Grok"
+          className={`${className} object-contain hidden dark:block`}
+          draggable={false}
+        />
+      </>
+    );
+  }
+
+  if (brand === 'muse') {
+    return (
+      <>
+        <img
+          src="/ai-logos/muse.png"
+          alt="Muse"
+          className={`${className} object-contain dark:hidden`}
+          draggable={false}
+        />
+        <img
+          src="/ai-logos/muse-white.png"
+          alt="Muse"
+          className={`${className} object-contain hidden dark:block`}
+          draggable={false}
+        />
+      </>
+    );
+  }
+
+  if (brand === 'claude') {
     return (
       <svg
         viewBox="0 0 24 24"
@@ -80,53 +113,6 @@ export const McpClientIcon: React.FC<McpClientIconProps> = ({
           stroke="#D97757"
           strokeWidth="1.9"
           strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  // Grok (xAI orbital slash mark)
-  if (key.includes('grok') || key.includes('x.ai') || key === 'xai') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className={className}
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.8" />
-        <path
-          d="M7.2 18.2 18.2 5.8"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  // Muse (stylized wave / M mark)
-  if (key.includes('muse')) {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className={className}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="wmcp-muse-grad" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0EA5E9" />
-            <stop offset="100%" stopColor="#6366F1" />
-          </linearGradient>
-        </defs>
-        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="url(#wmcp-muse-grad)" strokeWidth="1.7" />
-        <path
-          d="M6.8 16V8.6l3.4 4.2 1.8-2.2 1.8 2.2 3.4-4.2V16"
-          stroke="url(#wmcp-muse-grad)"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
         />
       </svg>
     );

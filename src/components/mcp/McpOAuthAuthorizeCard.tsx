@@ -35,22 +35,41 @@ function isAllowedRedirectUri(raw: string): URL | null {
   }
 }
 
-function defaultClientLabel(redirectUrl: URL | null): string {
-  if (!redirectUrl) return 'Connected AI Client';
-  const host = redirectUrl.hostname.toLowerCase();
-  if (host === 'chatgpt.com' || host.endsWith('.chatgpt.com') || host.endsWith('openai.com')) {
+function defaultClientLabel(redirectUrl: URL | null, clientId = ''): string {
+  const host = (redirectUrl?.hostname || '').toLowerCase();
+  const idLower = clientId.toLowerCase();
+  if (
+    host === 'chatgpt.com' ||
+    host.endsWith('.chatgpt.com') ||
+    host.endsWith('openai.com') ||
+    idLower.includes('chatgpt') ||
+    idLower.includes('openai')
+  ) {
     return 'ChatGPT';
   }
-  if (host === 'claude.ai' || host.endsWith('.claude.ai')) {
+  if (host === 'claude.ai' || host.endsWith('.claude.ai') || idLower.includes('claude')) {
     return 'Claude';
   }
-  if (host === 'gemini.google.com' || host.endsWith('.google.com')) {
+  if (host.includes('antigravity') || idLower.includes('antigravity') || idLower.includes('agy')) {
+    return 'Antigravity';
+  }
+  if (
+    host === 'gemini.google.com' ||
+    host.endsWith('.google.com') ||
+    idLower.includes('gemini')
+  ) {
     return 'Gemini';
   }
-  if (host === 'grok.com' || host.endsWith('.grok.com') || host === 'x.ai' || host.endsWith('.x.ai')) {
+  if (
+    host === 'grok.com' ||
+    host.endsWith('.grok.com') ||
+    host === 'x.ai' ||
+    host.endsWith('.x.ai') ||
+    idLower.includes('grok')
+  ) {
     return 'Grok';
   }
-  if (host.includes('muse')) {
+  if (host.includes('muse') || idLower.includes('muse')) {
     return 'Muse';
   }
   return 'Connected AI Client';
@@ -71,7 +90,7 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
     clientId && redirectUrl && codeChallenge && codeChallengeMethod === 'S256',
   );
 
-  const [clientLabel, setClientLabel] = useState(() => defaultClientLabel(redirectUrl));
+  const [clientLabel, setClientLabel] = useState(() => defaultClientLabel(redirectUrl, clientId));
   const [scopeMode, setScopeMode] = useState<'selected' | 'all_eligible'>('all_eligible');
   const [allowedActions, setAllowedActions] = useState<'read_only' | 'read_write'>('read_write');
   const [allowTrash, setAllowTrash] = useState(false);
@@ -201,7 +220,7 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
           </div>
           <ArrowLeftRight className="w-4 h-4 text-[var(--muted)]" />
           <div className="w-11 h-11 rounded-md border border-[var(--border)] bg-[var(--surface)] shadow-xs flex items-center justify-center text-[var(--text)]">
-            <McpClientIcon name={clientLabel || redirectUrl?.hostname} className="w-6 h-6" />
+            <McpClientIcon name={clientLabel} clientId={`${clientId} ${redirectUrl?.hostname || ''}`} className="w-6 h-6" />
           </div>
         </div>
 
@@ -231,7 +250,7 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
           </label>
           <div className="relative flex items-center">
             <span className="absolute left-3 text-[var(--muted)] pointer-events-none">
-              <McpClientIcon name={clientLabel || redirectUrl?.hostname} className="w-4 h-4" />
+              <McpClientIcon name={clientLabel} clientId={`${clientId} ${redirectUrl?.hostname || ''}`} className="w-4 h-4" />
             </span>
             <input
               type="text"

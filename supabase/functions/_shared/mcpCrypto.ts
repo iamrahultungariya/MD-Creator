@@ -53,13 +53,20 @@ export function isValidPkceChallenge(challenge: string): boolean {
   return /^[A-Za-z0-9\-_]{43,128}$/.test(challenge);
 }
 
-export function buildOAuthMetadata(oauthBaseUrl: string, _appOrigin?: string): Record<string, unknown> {
+export function buildOAuthMetadata(oauthBaseUrl: string, appOrigin?: string): Record<string, unknown> {
+  const origin = appOrigin ? appOrigin.replace(/\/+$/, '') : '';
   return {
     issuer: oauthBaseUrl,
     authorization_endpoint: `${oauthBaseUrl}/authorize`,
     token_endpoint: `${oauthBaseUrl}/token`,
     registration_endpoint: `${oauthBaseUrl}/register`,
     revocation_endpoint: `${oauthBaseUrl}/revoke`,
+    ...(origin
+      ? {
+          logo_uri: `${origin}/logo.png`,
+          service_documentation: `${origin}/mcp`,
+        }
+      : {}),
     response_types_supported: ['code'],
     grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'],

@@ -538,6 +538,9 @@ Deno.serve(async (req) => {
   if (req.method === 'GET' && path.startsWith('/.well-known/oauth-protected-resource')) {
     return jsonResponse({
       resource: serverUrl,
+      resource_name: 'WriterMD',
+      logo_uri: `${appOrigin}/logo.png`,
+      resource_documentation: `${appOrigin}/mcp`,
       authorization_servers: [oauthBaseUrl],
       bearer_methods_supported: ['header'],
       scopes_supported: ['mcp:read', 'mcp:write'],
@@ -591,7 +594,29 @@ Deno.serve(async (req) => {
     return mcpResult(id, {
       protocolVersion: '2025-03-26',
       capabilities: { tools: {} },
-      serverInfo: { name: 'writermd-mcp', version: '4.0.1' },
+      serverInfo: {
+        name: 'writermd-mcp',
+        title: 'WriterMD',
+        version: '4.1.0',
+        websiteUrl: appOrigin,
+        icons: [
+          {
+            src: `${appOrigin}/logo.png`,
+            mimeType: 'image/png',
+            sizes: ['512x512'],
+          },
+          {
+            src: `${appOrigin}/apple-touch-icon.png`,
+            mimeType: 'image/png',
+            sizes: ['180x180'],
+          },
+          {
+            src: `${appOrigin}/favicon-32x32.png`,
+            mimeType: 'image/png',
+            sizes: ['32x32'],
+          },
+        ],
+      },
     });
   }
 
