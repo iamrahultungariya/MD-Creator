@@ -298,15 +298,23 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'invalid_grant', error_description: 'PKCE verification failed.' }, 400);
       }
 
-      // Mark code used atomically (select ensures 0-row replay races are rejected)
+      // Mark code used atomically (mcp_oauth_codes is keyed by code_hash, not id)
       const { data: marked, error: markErr } = await supabase
         .from('mcp_oauth_codes')
         .update({ used_at: new Date().toISOString() })
         .eq('code_hash', codeHash)
         .is('used_at', null)
-        .select('id')
+        .select('code_hash')
         .maybeSingle();
-      if (markErr || !marked) {
+      if (markErr) {
+        console.error('[mcp-oauth] failed to consume authorization code:', markErr.message);
+        return jsonResponse(
+          { error: 'server_error', error_description: 'Failed to consume authorization code.' },
+          500,
+          oauthNoStoreHeaders,
+        );
+      }
+      if (!marked) {
         return jsonResponse(
           { error: 'invalid_grant', error_description: 'Authorization code already used.' },
           400,
