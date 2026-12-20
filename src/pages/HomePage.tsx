@@ -86,6 +86,7 @@ export const HomePage: React.FC = () => {
             <p className="max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-400">WriterMD MCP lets ChatGPT, Gemini, Claude, Grok and Muse request access to eligible documents. Review proposed edits, choose permissions, and approve temporary read sessions. Local-only documents stay excluded.</p>
             <Link to="/mcp" className="inline-flex items-center rounded-sm bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 text-sm font-semibold">Explore WriterMD MCP</Link>
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-600 dark:text-brand-400">
+              <Link to="/features/markdown-viewer">Open and preview Markdown files</Link>
               <Link to="/features">Explore all Markdown features</Link>
               <Link to="/blog/katex-math-in-markdown-complete-guide">Write LaTeX math in Markdown</Link>
               <Link to="/blog/mermaid-diagrams-markdown-cheatsheet">Create Mermaid diagrams</Link>

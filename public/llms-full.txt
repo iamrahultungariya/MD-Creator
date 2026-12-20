@@ -14,6 +14,7 @@ WriterMD is a client-side reactive single-page progressive web application (PWA)
 - **AI Engine (Optional BYOK):** Google GenAI SDK (`@google/genai`) interfacing directly with Google Gemini models (including Gemini 4 Hydrogen).
 
 ## 2. Document Experience, Live Blocks & Typesetting (Built-In)
+- **Markdown Viewer and Reader Mode:** Simple text import of .md, .markdown and .txt files into the local vault, split preview and dedicated Reader Mode.
 - **Interactive Live Blocks:** Built-in Markdown blocks for ```` ```chart ```` (line, area, bar, hbar, pie, donut, scatter, radar), ```` ```calculator ```` (evaluated input/output cards), ```` ```datatable ```` (totals/averages), and layout directives (`:::columns`, `:::metric`, `:::tabs`, `:::details`, `:::progress`).
 - **Revision History & Checkpoints:** Manual checkpoints and saved revisions with line-by-line `DiffViewer` (`diff` and `raw` views) and automatic Pre-Rollback Backup before restoring older versions.
 - **Built-In Templates & Slash Commands:** 45 `/` slash commands and reusable interactive starter templates (Academic Notes & Exam Prep, Project Documentation & Technical Report, Developer Workspace & Sprint Journal).
@@ -46,7 +47,7 @@ WriterMD MCP connects external AI assistants directly to your open WriterMD work
 - **Server-Synced Trust Reads:** Enabling Trust Reads syncs the active session window to the connection record so approved search and read requests complete in a single call through the open Live Bridge without duplicate prompts.
 
 ## 6. Security & Privacy Guarantees (Built-In)
-- **Zero Tracking:** No tracking pixels, keystroke loggers, or advertisement beacons.
+- **Analytics:** WriterMD does not run third-party ad trackers. First-party usage analytics include aggregate visits, sessions, active writers and feature usage. See the privacy policy.
 - **6 Explicit Privacy Syntaxes:** Excluded before any AI call and restored locally after response:
   1. `<private>...</private>`
   2. `<secret>...</secret>`
@@ -61,4 +62,5 @@ WriterMD MCP connects external AI assistants directly to your open WriterMD work
 - **Free (`₹0` Forever):** Local IndexedDB storage (subject to browser and device limits), local disk folder access (`Ctrl+O`), all 45 slash commands & Live Blocks, KaTeX, Mermaid, GFM tables, Markdown/HTML/TXT exports, and direct Google Gemini BYOK AI.
 - **Lifetime (`₹2,799` one-time via Polar.sh, 7-day refund):** Everything in Free, plus encrypted cloud sync, true-vector PDF Studio & Microsoft Word (`.docx`) exports, live web publishing (shareable & password-protected links), and version snapshots with diff history. No recurring subscriptions.
 
+- [Markdown viewer](https://writermd.vercel.app/features/markdown-viewer): Open and preview local Markdown files for free.
 - [Feature workflows](https://writermd.vercel.app/features): Math, interactive Markdown, offline editing and PDF/Word export tutorials.

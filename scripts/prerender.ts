@@ -112,7 +112,7 @@ function buildHomeBody(): string {
   <section>
     <h2>Connect your AI assistants to your Markdown workspace.</h2>
     <p>Connect ChatGPT, Gemini, Claude, Grok and Muse with permission-controlled access to eligible documents. <a href="/mcp">Explore WriterMD MCP</a>.</p>
-    <ul><li><a href="/blog/katex-math-in-markdown-complete-guide">Write LaTeX math in Markdown</a></li><li><a href="/blog/mermaid-diagrams-markdown-cheatsheet">Create Mermaid diagrams</a></li><li><a href="/blog/why-we-added-interactive-commands-to-markdown">Explore interactive Markdown</a></li></ul>
+    <ul><li><a href="/features/markdown-viewer">Open and preview Markdown files</a></li><li><a href="/blog/katex-math-in-markdown-complete-guide">Write LaTeX math in Markdown</a></li><li><a href="/blog/mermaid-diagrams-markdown-cheatsheet">Create Mermaid diagrams</a></li><li><a href="/blog/why-we-added-interactive-commands-to-markdown">Explore interactive Markdown</a></li></ul>
   </section>
   <section>
     <h2>Frequently Asked Questions</h2>
@@ -242,7 +242,7 @@ function buildStaticRoutes(): PrerenderRoute[] {
       routePath: '/privacy',
       title: ROUTE_META['/privacy'].title,
       description: ROUTE_META['/privacy'].description,
-      bodyHtml: `<main><header>${renderNavLinks()}</header><h1>WriterMD Privacy Policy</h1><p>${escapeHtml(ROUTE_META['/privacy'].description)}</p></main>`,
+      bodyHtml: `<main><header>${renderNavLinks()}</header><h1>WriterMD Privacy Policy</h1><p>${escapeHtml(ROUTE_META['/privacy'].description)}</p><h2>Local-first storage</h2><p>Documents are stored in your browser by default, subject to browser and device storage limits. Optional cloud sync sends eligible documents to Supabase.</p><h2>Optional AI and publishing</h2><p>Mimo and AI Auto-Style send submitted content to Google Gemini when you choose to use them. Publishing or MCP access is controlled through its respective permissions.</p><h2>Payments and analytics</h2><p>Polar processes lifetime purchases. WriterMD uses first-party aggregate visit, session, active writer and feature usage metrics, and does not run third-party ad trackers.</p></main>`,
     },
     {
       routePath: '/terms',
@@ -258,7 +258,7 @@ function buildStaticRoutes(): PrerenderRoute[] {
   });
   for (const page of FEATURE_PAGES) {
     routes.push({ routePath: `/features/${page.slug}`, title: page.title, description: page.description,
-      bodyHtml: `<main><header>${renderNavLinks()}</header><a href="/features">All features</a><h1>${escapeHtml(page.headline)}</h1><p>${escapeHtml(page.description)}</p><a href="/editor">Start writing free</a>${page.sections.map(section => `<section><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.body)}</p></section>`).join('')}<h2>Example Markdown</h2><pre><code>${escapeHtml(page.example)}</code></pre><p><a href="${page.guide}">${escapeHtml(page.guideLabel)}</a></p></main>`,
+      bodyHtml: `<main><header>${renderNavLinks()}</header><a href="/features">All features</a><h1>${escapeHtml(page.headline)}</h1><p>${escapeHtml(page.description)}</p><a href="${page.slug === 'markdown-viewer' ? '/documents' : '/editor'}">${page.slug === 'markdown-viewer' ? 'Open a Markdown file' : 'Start writing free'}</a>${page.sections.map(section => `<section><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.body)}</p></section>`).join('')}<h2>Example Markdown</h2><pre><code>${escapeHtml(page.example)}</code></pre><p><a href="${page.guide}">${escapeHtml(page.guideLabel)}</a></p></main>`,
     });
   }
   for (const article of DEFAULT_ARTICLES) {

@@ -30,6 +30,10 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Export Markdown (.md), styled HTML and TXT with the free editor. PDF Export Studio and Microsoft Word (.docx) are included with Lifetime access.',
   },
   {
+    question: 'How do I open a Markdown (.md) file online?',
+    answer: 'Open Documents, select Import and choose your .md or .markdown file. Use simple text import, then open the note in split or Reader Mode to preview the formatted content locally.',
+  },
+  {
     question: 'Can I connect ChatGPT or other AI assistants to WriterMD?',
     answer: 'Yes. WriterMD MCP connects ChatGPT, Gemini, Claude, Grok and Muse with approval-controlled access to eligible documents. Sign in, enable MCP, configure your client and keep a connected WriterMD tab open. Local-only documents are excluded.',
   },

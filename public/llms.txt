@@ -1,22 +1,24 @@
 # WriterMD
 
-> A free, offline-first Markdown editor and writing studio (v4.1.0) in the browser with instant IndexedDB persistence, interactive Live Blocks, KaTeX math, Mermaid diagrams, true-vector PDF/Word export, Mimo Intelligence 2.0 (BYOK Gemini), and WriterMD MCP Live Bridge.
+> A free, offline-first Markdown editor and viewer (v4.1.0) in the browser with local IndexedDB persistence, interactive Live Blocks, KaTeX math, Mermaid diagrams, Lifetime PDF Studio and Word export, optional Mimo Intelligence 2.0 (BYOK Gemini), and WriterMD MCP Live Bridge.
 
 ## Overview
 WriterMD is a publication-grade, local-first Markdown editor built for developers, students, researchers, and technical writers. It stores documents locally using IndexedDB (Dexie) and supports direct local disk folder access via the File System Access API (`Ctrl+O`). It boots offline with zero sign-up required and offers optional multi-device encrypted cloud sync via Supabase.
 
 ## Core Built-In Capabilities
+- **Markdown viewer and reader:** Open .md, .markdown or .txt files through Documents → Import (simple text import); preview the formatted note in split mode or switch to Reader Mode. Local viewing is free.
 - **Local-First & Offline Storage:** Offline persistence after initial loading and caching in browser IndexedDB (subject to browser and device limits), plus direct local `.md` folder editing (`Ctrl+O`) and batch `.md` export / bulk bundle sharing.
 - **Interactive Live Blocks & 45 Slash Commands:** Native ```` ```chart ```` (8 chart types: line, area, bar, hbar, pie, donut, scatter, radar), ```` ```calculator ````, ```` ```datatable ````, and layout directives (`:::columns`, `:::metric`, `:::tabs`, `:::details`, `:::progress`), plus 3 interactive starter templates.
 - **Revision History & Line-by-Line Diffs:** Manual checkpoints and saved revisions with a toggleable `diff` / `raw` viewer and automatic Pre-Rollback Backups.
 - **Structured Metadata & Linking:** YAML Frontmatter cards (author, dates, tags, custom fields), built-in document templates, 45 `/` slash commands, anchor-based split sync scroll, and `[[wiki-link]]` cross-note hover previews with unlinked mention detection.
 - **Technical Typesetting & Visuals:** Native KaTeX LaTeX math (`$...$` and `$$...$$`, currency-safe), Mermaid 11.x diagrams, syntax-highlighted code blocks, GFM footnotes & alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), and a WYSIWYG spreadsheet table editor with CSV paste.
-- **True-Vector PDF Studio & Exports:** Live print preview with exact preview-to-download parity, selectable/searchable vector PDFs, full Live Block rendering as vector SVGs, smart pagination, native PDF bookmarks, offline fonts, 5 design presets, A4/Letter sizing, cover page, auto TOC, headers/footers, and watermarks—plus `.md`, `.html`, `.txt`, `.docx`, and slide presentation mode.
+- **PDF Studio & Exports:** Lifetime PDF Studio supports live print preview, selectable/searchable vector PDFs, supported Live Blocks, smart pagination, PDF bookmarks, offline fonts, design presets, A4/Letter sizing, cover page, auto TOC, headers/footers, and watermarks. Markdown, HTML and TXT export are free; Word (.docx) export requires Lifetime access. Slide presentation mode is also available.
 - **Optional BYOK Gemini Co-Pilot (Mimo Intelligence 2.0):** Connects directly to Google Gemini (including Gemini 4 Hydrogen with Extra-High reasoning mode) using your own API key (zero markup). Features intent/style adaptation, unified Mimo Settings (`Ctrl+Shift+L`), AST-anchored non-destructive diffs, native Live Block generation, `StyleDNA`, and 6 privacy syntaxes (`<private>`, `<secret>`, `||...||`, `<privateDetail>`, `:::private-detail`, `/privateDetail`) with local placeholder restoration.
 - **WriterMD MCP (Live Bridge v4.1.0):** Connect **ChatGPT, Gemini, Claude, Grok, and Muse** over OAuth 2.1 + PKCE (RFC 7591 dynamic client registration) with per-action approval, before/after diffs, version-conflict protection, server-synced Trust Reads for single-call reads/searches, and strict isolation of local/zero-cloud documents.
 - **Pricing:** Free Forever (`₹0`) includes the local-first editor, local IndexedDB storage, 45 slash commands, Live Blocks, KaTeX, Mermaid, and BYOK Gemini AI. One-time Lifetime license (`₹2,799` via Polar.sh, 7-day refund) unlocks encrypted cloud sync, PDF Studio, Word (`.docx`) export, revision snapshots, and live web publishing.
 
 ## Key Links
+- [Markdown viewer](https://writermd.vercel.app/features/markdown-viewer): Open MD files and preview Markdown locally.
 - [Feature workflows](https://writermd.vercel.app/features): Math, interactive Markdown, offline editing and PDF/Word export tutorials.
 - [WriterMD Homepage](https://writermd.vercel.app/): Studio overview, live interactive sandbox, and FAQ.
 - [Web Editor](https://writermd.vercel.app/editor): Distraction-free browser workspace.

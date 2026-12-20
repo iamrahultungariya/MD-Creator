@@ -1,5 +1,15 @@
 export const FEATURE_PAGES = [
   {
+    slug: 'markdown-viewer', title: 'Free Online Markdown Viewer & MD File Reader | WriterMD',
+    headline: 'Open and preview Markdown files online', description: 'Use WriterMD as a free Markdown viewer and MD file reader. Open .md, .markdown or .txt files locally and read formatted notes, diagrams, equations and tables in your browser.',
+    sections: [
+      { heading: 'How do I open an MD file?', body: 'Go to Documents, choose Import, select an .md, .markdown or .txt file and use simple text import. Open the resulting local note to see Markdown rendered in the editor preview. No account is required for local reading.' },
+      { heading: 'Switch to Reader Mode or live preview', body: 'The editor starts in split mode with the source and rendered Markdown side by side. Use the view selector to choose Reader Mode for a dedicated reading view. Tables, task lists, code, LaTeX math and Mermaid diagrams are supported.' },
+      { heading: 'Keep control of your Markdown file', body: 'Simple local import stores the note in your browser. Choose optional cloud or AI features only when needed. Export the source as Markdown or HTML; PDF and DOCX require Lifetime access.' },
+    ], example: '# Meeting notes\n\n- [x] Read the specification\n- [ ] Review the draft\n\n| Task | Status |\n| --- | --- |\n| Draft | Ready |',
+    guide: '/features/offline-markdown-editor', guideLabel: 'Learn about private, offline Markdown editing',
+  },
+  {
     slug: 'markdown-math', title: 'Online Markdown Math Editor with LaTeX | WriterMD',
     headline: 'Write LaTeX equations in Markdown', description: 'Preview fractions, integrals, matrices and mathematical symbols while writing Markdown in your browser.',
     sections: [

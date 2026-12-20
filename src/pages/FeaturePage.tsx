@@ -19,7 +19,7 @@ export const FeaturePage: React.FC = () => {
         <Link to="/features" className="text-sm text-brand-600 dark:text-brand-400">All features</Link>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{page.headline}</h1>
         <p className="text-lg text-neutral-600 dark:text-neutral-400">{page.description}</p>
-        <Link to="/editor" className="inline-flex rounded-sm px-4 py-2 bg-brand-600 text-white font-semibold">Start writing free</Link>
+        <Link to={page.slug === 'markdown-viewer' ? '/documents' : '/editor'} className="inline-flex rounded-sm px-4 py-2 bg-brand-600 text-white font-semibold">{page.slug === 'markdown-viewer' ? 'Open a Markdown file' : 'Start writing free'}</Link>
         {page.sections.map(section => <section key={section.heading} className="space-y-3"><h2 className="text-xl font-semibold">{section.heading}</h2><p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">{section.body}</p></section>)}
         <section className="space-y-3"><h2 className="text-xl font-semibold">Example Markdown</h2><pre className="overflow-x-auto rounded-md p-4 bg-neutral-100 dark:bg-neutral-900 text-sm"><code>{page.example}</code></pre></section>
         <Link to={page.guide} className="text-brand-600 dark:text-brand-400 font-medium">{page.guideLabel}</Link>

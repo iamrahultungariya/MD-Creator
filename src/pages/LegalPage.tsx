@@ -121,7 +121,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ defaultTab = 'privacy' }) 
                   4. Payments, Analytics &amp; Data Deletion
                 </h2>
                 <p>
-                  Lifetime Pro purchases are processed securely through our payment provider (Polar). WriterMD does not store your raw card details, sell your data, or run third-party ad trackers. You can export all your documents at any time (Markdown, PDF, or Word) or permanently delete your local vault and cloud account data from Settings.
+                  Lifetime Pro purchases are processed securely through our payment provider (Polar). WriterMD does not store your raw card details, sell your data, or run third-party ad trackers. WriterMD records first-party usage metrics such as aggregate visits, session duration, active writers, and feature usage. You can export your documents as Markdown at any time. PDF and Word exports require Lifetime access. You can permanently delete your local vault and cloud account data from Settings.
                 </p>
               </section>
             </>
