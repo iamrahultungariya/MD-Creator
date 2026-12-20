@@ -1,23 +1,27 @@
 # WriterMD
 
-> A free, offline-first Markdown editor and writing studio in the browser with instant IndexedDB persistence, KaTeX math, Mermaid diagrams, PDF/Word export, revision diffs, and an optional BYOK Google Gemini 3.x co-pilot.
+> A free, offline-first Markdown editor and writing studio (v4.1.0) in the browser with instant IndexedDB persistence, interactive Live Blocks, KaTeX math, Mermaid diagrams, true-vector PDF/Word export, Mimo Intelligence 2.0 (BYOK Gemini), and WriterMD MCP Live Bridge.
 
 ## Overview
 WriterMD is a publication-grade, local-first Markdown editor built for developers, students, researchers, and technical writers. It stores documents locally using IndexedDB (Dexie) and supports direct local disk folder access via the File System Access API (`Ctrl+O`). It boots offline with zero sign-up required and offers optional multi-device encrypted cloud sync via Supabase.
 
 ## Core Built-In Capabilities
-- **Local-First & Offline Storage:** 100% offline persistence in browser IndexedDB, plus direct local `.md` folder editing (`Ctrl+O`) and batch `.md` export / bulk bundle sharing.
+- **Local-First & Offline Storage:** Offline persistence after initial loading and caching in browser IndexedDB (subject to browser and device limits), plus direct local `.md` folder editing (`Ctrl+O`) and batch `.md` export / bulk bundle sharing.
+- **Interactive Live Blocks & 45 Slash Commands:** Native ```` ```chart ```` (8 chart types: line, area, bar, hbar, pie, donut, scatter, radar), ```` ```calculator ````, ```` ```datatable ````, and layout directives (`:::columns`, `:::metric`, `:::tabs`, `:::details`, `:::progress`), plus 3 interactive starter templates.
 - **Revision History & Line-by-Line Diffs:** Manual checkpoints and saved revisions with a toggleable `diff` / `raw` viewer and automatic Pre-Rollback Backups.
-- **Structured Metadata & Linking:** YAML Frontmatter cards (author, dates, tags, custom fields), built-in document templates, `/` slash commands, and `[[wiki-link]]` cross-note hover previews with unlinked mention detection.
+- **Structured Metadata & Linking:** YAML Frontmatter cards (author, dates, tags, custom fields), built-in document templates, 45 `/` slash commands, anchor-based split sync scroll, and `[[wiki-link]]` cross-note hover previews with unlinked mention detection.
 - **Technical Typesetting & Visuals:** Native KaTeX LaTeX math (`$...$` and `$$...$$`, currency-safe), Mermaid 11.x diagrams, syntax-highlighted code blocks, GFM footnotes & alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), and a WYSIWYG spreadsheet table editor with CSV paste.
-- **PDF & Publication Export Studio:** Live print preview with Light/Dark themes, 5 design presets (`editorial`, `technical`, `academic`, `corporate`, `minimalist`), 3 font families, 7 accent colors, A4/Letter sizing, margin presets, standalone cover page, auto TOC, running headers/footers, and watermarks—plus `.md`, `.html`, `.docx`, and slide presentation mode.
-- **Optional BYOK Gemini Co-Pilot (Mimo):** Connects directly to Google Gemini 3.x (`gemini-3.5-flash-lite`, `gemini-3.5-flash`, `gemini-3.8-flash`) with your own API key (zero markup), AST-anchored non-destructive diffs, global `StyleDNA` custom instructions, and 6 privacy syntaxes (`<private>`, `<secret>`, `||...||`, `<privateDetail>`, `:::private-detail`, `/privateDetail`) with local placeholder restoration.
-- **Pricing:** Core local editor, offline storage, and BYOK AI are free forever. Pro ($8/month or $6/month annual) and Early-Bird Lifetime ($49) unlock encrypted cloud sync, revision history, and studio exports.
+- **True-Vector PDF Studio & Exports:** Live print preview with exact preview-to-download parity, selectable/searchable vector PDFs, full Live Block rendering as vector SVGs, smart pagination, native PDF bookmarks, offline fonts, 5 design presets, A4/Letter sizing, cover page, auto TOC, headers/footers, and watermarks—plus `.md`, `.html`, `.txt`, `.docx`, and slide presentation mode.
+- **Optional BYOK Gemini Co-Pilot (Mimo Intelligence 2.0):** Connects directly to Google Gemini (including Gemini 4 Hydrogen with Extra-High reasoning mode) using your own API key (zero markup). Features intent/style adaptation, unified Mimo Settings (`Ctrl+Shift+L`), AST-anchored non-destructive diffs, native Live Block generation, `StyleDNA`, and 6 privacy syntaxes (`<private>`, `<secret>`, `||...||`, `<privateDetail>`, `:::private-detail`, `/privateDetail`) with local placeholder restoration.
+- **WriterMD MCP (Live Bridge v4.1.0):** Connect **ChatGPT, Gemini, Claude, Grok, and Muse** over OAuth 2.1 + PKCE (RFC 7591 dynamic client registration) with per-action approval, before/after diffs, version-conflict protection, server-synced Trust Reads for single-call reads/searches, and strict isolation of local/zero-cloud documents.
+- **Pricing:** Free Forever (`₹0`) includes the local-first editor, local IndexedDB storage, 45 slash commands, Live Blocks, KaTeX, Mermaid, and BYOK Gemini AI. One-time Lifetime license (`₹2,799` via Polar.sh, 7-day refund) unlocks encrypted cloud sync, PDF Studio, Word (`.docx`) export, revision snapshots, and live web publishing.
 
 ## Key Links
+- [Feature workflows](https://writermd.vercel.app/features): Math, interactive Markdown, offline editing and PDF/Word export tutorials.
 - [WriterMD Homepage](https://writermd.vercel.app/): Studio overview, live interactive sandbox, and FAQ.
 - [Web Editor](https://writermd.vercel.app/editor): Distraction-free browser workspace.
-- [Pricing](https://writermd.vercel.app/pricing): Free Forever & Early-Bird Lifetime tiers.
+- [WriterMD MCP](https://writermd.vercel.app/mcp): Connect ChatGPT, Gemini, Claude, Grok, and Muse with Live Bridge.
+- [Pricing](https://writermd.vercel.app/pricing): Free Forever & ₹2,799 Lifetime license.
 - [Blog](https://writermd.vercel.app/blog): KaTeX, Mermaid, and local-first architecture guides.
-- [Changelog](https://writermd.vercel.app/changelog): Release history and performance metrics.
+- [Changelog](https://writermd.vercel.app/changelog): Release history up to v4.1.0.
 - [Full Technical Spec](https://writermd.vercel.app/llms-full.txt): Detailed architecture and built-in capabilities.

@@ -154,6 +154,11 @@ export const PublicDocumentPage: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (status === 'loading') return;
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', status === 'ok' ? 'index, follow' : 'noindex, follow');
+  }, [status]);
+
   // Dynamic Open Graph and Twitter card meta tags
   useEffect(() => {
     if (!doc) return;

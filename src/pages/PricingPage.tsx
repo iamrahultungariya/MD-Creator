@@ -17,7 +17,7 @@ interface FeatureRow {
 }
 
 const COMPARISON_FEATURES: FeatureRow[] = [
-  { category: 'Local Core', name: 'Local-first IndexedDB storage (no storage cap)', free: true, lifetime: true },
+  { category: 'Local Core', name: 'Local-first IndexedDB storage (browser/device limits apply)', free: true, lifetime: true },
   { category: 'Local Core', name: 'File System Access API (Ctrl+O disk folders)', free: true, lifetime: true },
   { category: 'Local Core', name: 'All 45 slash commands & Live Blocks', free: true, lifetime: true },
   { category: 'Local Core', name: 'KaTeX math, Mermaid diagrams & GFM tables', free: true, lifetime: true },
@@ -106,7 +106,7 @@ export const PricingPage: React.FC = () => {
             Markdown that doesn&apos;t just render. It responds.
           </h1>
           <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            Local writing, 45 slash commands, and BYOK Gemini AI are free forever with no storage cap. Pay once when you want cloud sync, studio PDF/DOCX exports, and web publishing.
+            Local writing, 45 slash commands, and BYOK Gemini AI are free forever, subject to browser and device storage limits. Pay once when you want cloud sync, studio PDF/DOCX exports, and web publishing.
           </p>
         </div>
 
@@ -182,7 +182,7 @@ export const PricingPage: React.FC = () => {
                   <span className="text-xs text-neutral-500 font-mono">one-time</span>
                 </div>
                 <div className="text-xs font-mono text-neutral-500 mt-1.5 tabular-nums">
-                  One-time payment · All v3.x releases included
+                  One-time payment · Existing license terms apply
                 </div>
                 <div className="mt-2.5 inline-flex items-center px-2.5 py-1 rounded-md border border-brand-200 dark:border-brand-800 bg-brand-50/70 dark:bg-brand-950/40 text-[11px] font-medium text-brand-700 dark:text-brand-300">
                   Launch offer: 10% off for the first 20 customers with code <span className="font-mono font-bold ml-1">WINTER20</span>
@@ -211,7 +211,7 @@ export const PricingPage: React.FC = () => {
                   BYOK AI (uses your own Gemini key; managed AI not included)
                 </li>
                 <li className="py-2.5 first:pt-0 last:pb-0">
-                  Lifetime license for all v3.x releases &amp; updates
+                  Lifetime license for all v3.x releases under existing terms
                 </li>
               </ul>
             </div>
@@ -290,7 +290,7 @@ export const PricingPage: React.FC = () => {
                 What does the Lifetime license cover?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                You pay once ({LIFETIME_PRICE_DISPLAY}) and unlock cloud sync, PDF Export Studio, DOCX export, web publishing, and version history for all v3.x releases and updates. Major future versions (v4.0+) may be offered as an optional upgrade, while your v3.x license never expires.
+                You pay once ({LIFETIME_PRICE_DISPLAY}) and unlock cloud sync, PDF Export Studio, DOCX export, web publishing, and version history for all v3.x releases and updates. Existing licenses retain their original coverage. See the Terms for license details.
               </p>
             </div>
 
@@ -299,7 +299,7 @@ export const PricingPage: React.FC = () => {
                 How much cloud sync storage is included?
               </h4>
               <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Local documents are stored directly in your browser (IndexedDB) using your device&apos;s available browser storage quota. Your one-time license includes {CLOUD_SYNC_FAIR_USE_GB} GB of encrypted cloud sync storage across devices — sufficient for thousands of Markdown documents and images.
+                Local documents are stored directly in your browser (IndexedDB) using your device&apos;s available browser storage quota. Your one-time license includes {CLOUD_SYNC_FAIR_USE_GB} GB of encrypted cloud sync storage across devices (fair-use cap).
               </p>
             </div>
 

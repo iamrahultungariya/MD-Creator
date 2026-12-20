@@ -279,13 +279,13 @@ export const McpPage: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <img src="/logo.png" alt="WriterMD" className="w-6 h-6 rounded-sm object-contain" />
-                <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">WriterMD MCP</h1>
+                <h1 className="text-xl font-semibold tracking-tight text-[var(--text)]">WriterMD MCP — Live Bridge for AI Assistants</h1>
                 <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider bg-[var(--elevated)] text-[var(--muted)] border border-[var(--border)]">
                   Live Bridge
                 </span>
               </div>
               <p className="text-xs text-[var(--muted)] max-w-xl leading-relaxed">
-                Connect your preferred AI client to your local WriterMD documents with explicit approval for every read and edit.
+                Connect ChatGPT, Gemini, Claude, Grok and Muse to eligible WriterMD documents with approval-controlled reads and edits.
               </p>
             </div>
           </div>
@@ -305,6 +305,18 @@ export const McpPage: React.FC = () => {
             </button>
           )}
         </div>
+
+        {!user && (
+          <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+            <h2 className="text-sm font-semibold">How WriterMD MCP works</h2>
+            <p className="text-sm text-[var(--muted)]">Use supported AI clients to find documents, read selected sections, create drafts and propose edits with before/after diffs. Local-only documents are excluded from MCP access.</p>
+            <ol className="list-decimal pl-5 space-y-2 text-sm text-[var(--muted)]">
+              <li>Sign in to WriterMD, enable MCP and choose your document access scope.</li>
+              <li>Connect a supported AI client using the MCP setup URL and OAuth authorization.</li>
+              <li>Keep a WriterMD tab open and connected. Review incoming requests or allow a temporary read-only session.</li>
+            </ol>
+          </section>
+        )}
 
         {!user ? (
           <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-4">

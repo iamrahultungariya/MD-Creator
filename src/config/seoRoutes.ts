@@ -1,3 +1,5 @@
+import { FEATURE_PAGES } from './featurePages';
+
 export interface RouteMeta {
   title: string;
   description: string;
@@ -6,6 +8,12 @@ export interface RouteMeta {
 export const SITE_ORIGIN = 'https://writermd.vercel.app';
 
 export function formatBlogSeoTitle(articleTitle: string, maxLen = 65): string {
+  const explicitTitles: Record<string, string> = {
+    'A Practical Guide to KaTeX Math in Markdown': 'LaTeX Math in Markdown: KaTeX Examples | WriterMD',
+    'Choosing a Markdown Workspace: WriterMD vs. Obsidian vs. Notion': 'WriterMD vs Obsidian vs Notion: Which Fits?',
+    'Writing Mermaid Diagrams Directly in Markdown': 'Mermaid Diagrams in Markdown: Examples | WriterMD',
+  };
+  if (explicitTitles[articleTitle]) return explicitTitles[articleTitle];
   const suffix = ' • WriterMD';
   const full = `${articleTitle}${suffix}`;
   if (full.length <= maxLen) return full;
@@ -14,11 +22,16 @@ export function formatBlogSeoTitle(articleTitle: string, maxLen = 65): string {
   return `${trimmed}…${suffix}`;
 }
 
+export const HOME_HEADLINE = 'Your private Markdown studio for notes, formulas and diagrams.';
+export const HOME_DESCRIPTION = 'Write offline, turn Markdown into interactive documents, and connect your AI assistants when you choose. Start free in your browser.';
+
 export const ROUTE_META: Record<string, RouteMeta> = {
+  '/features': { title: 'Markdown Editor Features | WriterMD', description: 'Explore local-first Markdown editing, LaTeX math, interactive documents, PDF and Word export, and optional AI integration.' },
+  ...Object.fromEntries(FEATURE_PAGES.map(page => [`/features/${page.slug}`, { title: page.title, description: page.description }])) ,
   '/': {
-    title: 'WriterMD — Free, Offline-First Markdown Editor & Studio',
+    title: 'Free Online Markdown Editor with Live Preview | WriterMD',
     description:
-      'WriterMD is a free, offline-first Markdown editor and writing studio with instant local persistence, KaTeX math, Mermaid diagrams, PDF/Word export, and optional Mimo Gemini AI.',
+      'Write Markdown online with live preview, LaTeX math, Mermaid diagrams and interactive charts. Start free, work offline and keep your files private.',
   },
   '/changelog': {
     title: 'Changelog & Releases • WriterMD',
@@ -33,7 +46,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/privacy': {
     title: 'Privacy Policy • WriterMD',
     description:
-      'Our privacy commitment: 100% local-first IndexedDB storage, direct local disk access, zero third-party trackers, and AI privacy controls.',
+      'Learn how WriterMD stores local documents, handles optional cloud sync and AI requests, and uses privacy controls.',
   },
   '/terms': {
     title: 'Terms of Service • WriterMD',
@@ -51,9 +64,14 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'Sign in to WriterMD to enable multi-device encrypted backup and continuous note synchronization.',
   },
   '/pricing': {
-    title: 'Pricing — Free Forever & Early-Bird Lifetime • WriterMD',
+    title: 'Pricing — Free Forever & Lifetime License • WriterMD',
     description:
-      'Transparent, developer-first pricing. 100% local-first core free forever, with early-bird lifetime license and pro cloud sync.',
+      'Simple, developer-first pricing. 100% local-first core free forever, or one-time ₹2,799 Lifetime license for cloud sync, PDF Studio, Word (.docx) export, and web publishing.',
+  },
+  '/mcp': {
+    title: 'WriterMD MCP — Connect ChatGPT, Gemini, Claude & More',
+    description:
+      'Connect ChatGPT, Gemini, Claude, Grok, and Muse to WriterMD via OAuth 2.1 + PKCE Live Bridge with per-action approval, before/after diffs, and server-synced Trust Reads.',
   },
   '/blog': {
     title: 'Engineering & Technical Writing Blog • WriterMD',

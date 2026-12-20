@@ -1,52 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { ROUTE_META, SITE_ORIGIN } from '../../config/seoRoutes';
+import { buildSiteSchema } from '../../config/siteSchema';
 
 const DEFAULT_ORIGIN = SITE_ORIGIN;
 
 export const SeoManager: React.FC = () => {
   const location = useLocation();
 
-  // Dynamic AggregateRating sync from Supabase approved community reviews
+  const [rating, setRating] = useState<{ ratingValue: string; reviewCount: number }>();
+
   useEffect(() => {
     if (!isSupabaseConfigured() || !supabase) return;
     const client = supabase;
-
-    async function syncAggregateRating() {
+    let active = true;
+    void (async () => {
       try {
-        const { data, count } = await client
-          .from('community_reviews')
-          .select('rating', { count: 'exact' })
-          .eq('status', 'approved');
-
-        if (!data || !count || count === 0) return;
-        const avg = (data.reduce((s: number, r: { rating?: number }) => s + Number(r.rating || 5), 0) / count).toFixed(1);
-
-        const ldJson = document.querySelector('script[type="application/ld+json"]');
-        if (ldJson) {
-          try {
-            const schema = JSON.parse(ldJson.textContent || '{}');
-            const graph = schema['@graph'] || (Array.isArray(schema) ? schema : [schema]);
-            const webapp = graph.find(
-              (n: any) => n['@type'] === 'WebApplication' || n['@type'] === 'SoftwareApplication'
-            );
-            if (webapp) {
-              webapp.aggregateRating = {
-                '@type': 'AggregateRating',
-                ratingValue: avg,
-                reviewCount: String(count),
-                bestRating: '5',
-                worstRating: '1',
-              };
-              ldJson.textContent = JSON.stringify(schema, null, 2);
-            }
-          } catch {}
-        }
-      } catch {}
-    }
-
-    syncAggregateRating();
+        const { data } = await client.from('community_reviews').select('rating').eq('status', 'approved');
+        const ratings = (data ?? []).map(row => Number(row.rating)).filter(value => value >= 1 && value <= 5);
+        if (active && ratings.length) setRating({ ratingValue: (ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(1), reviewCount: ratings.length });
+      } catch { /* Public metadata remains available without reviews. */ }
+    })();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -59,7 +35,19 @@ export const SeoManager: React.FC = () => {
     const isEditor = cleanPath.startsWith('/editor');
     const isBlogPost = cleanPath.startsWith('/blog/');
 
+    const privateRoute = /^(\/(editor|documents|auth|admin|payment)(\/|$))/.test(cleanPath);
     const meta = ROUTE_META[cleanPath];
+    const indexable = !privateRoute && Boolean(meta || isPublicDoc || isBlogPost);
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', indexable ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' : 'noindex, follow');
+    document.querySelector('meta[property="og:type"]')?.setAttribute('content', isBlogPost || isPublicDoc ? 'article' : 'website');
+    let schema = document.getElementById('site-structured-data') as HTMLScriptElement | null;
+    if (!schema) {
+      schema = document.createElement('script');
+      schema.type = 'application/ld+json';
+      schema.id = 'site-structured-data';
+      document.head.appendChild(schema);
+    }
+    schema.textContent = JSON.stringify(buildSiteSchema(cleanPath, rating));
 
     if (meta && !isPublicDoc && !isEditor && !isBlogPost) {
       document.title = meta.title;
@@ -101,6 +89,13 @@ export const SeoManager: React.FC = () => {
     }
     ogUrlEl.setAttribute('content', canonicalUrl);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      const schema = document.getElementById('site-structured-data');
+      if (schema) schema.textContent = JSON.stringify(buildSiteSchema('/', rating));
+    }
+  }, [rating, location.pathname]);
 
   return null;
 };

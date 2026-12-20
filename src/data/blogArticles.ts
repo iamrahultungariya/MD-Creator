@@ -9,6 +9,7 @@ export interface Article {
   category: BlogCategory;
   readTime: string;
   date: string;
+  updatedDate?: string;
   author: {
     name: string;
     role: string;
@@ -92,6 +93,7 @@ If you ever move your files out of WriterMD, nothing breaks. Your headings, list
     category: 'Guides',
     readTime: '6 min read',
     date: 'Nov 4, 2026',
+    updatedDate: '2026-12-20',
     featured: true,
     status: 'published',
     author: {
@@ -167,9 +169,27 @@ a_{21} & a_{22}
 \\end{pmatrix}
 $$
 
-## 4. Clean Print & PDF Exports
+## 4. Common KaTeX Symbols and Matrix Questions
 
-When you export a note from **PDF Export Studio**, KaTeX equations are compiled as vector math rather than blurry screenshots, so your equations stay sharp at any zoom level.`,
+To write the mathematical equivalence symbol, use \`$a \\equiv b$\` (congruence or equivalence), or \`$a \\Leftrightarrow b$\` (if and only if). Use \`$a = b$\` for ordinary equality. These symbols have different mathematical meanings.
+
+For a matrix with square brackets, use \`bmatrix\`. For parentheses, use \`pmatrix\`. Separate columns with \`&\` and rows with two backslashes. A complete display example is:
+
+\`\`\`latex
+$$
+\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}
+$$
+\`\`\`
+
+$$
+\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}
+$$
+
+[Open the free WriterMD editor](/editor) to preview these examples, or learn how to [add Mermaid diagrams to Markdown](/blog/mermaid-diagrams-markdown-cheatsheet).
+
+## 5. Clean Print & PDF Exports
+
+When you export a note from **PDF Export Studio** (Lifetime access), KaTeX equations are compiled as vector math rather than blurry screenshots, so your equations stay sharp at any zoom level.`,
   },
   {
     id: 'art-local-first',

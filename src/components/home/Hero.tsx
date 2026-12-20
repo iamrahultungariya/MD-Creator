@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../common/Button';
+import { HOME_HEADLINE, HOME_DESCRIPTION } from '../../config/seoRoutes';
 
 interface HeroProps {
   onOpenCreateDoc?: () => void;
@@ -28,7 +29,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
 
   return (
     <section className="relative pt-14 pb-12 sm:pt-20 sm:pb-16 overflow-hidden text-center">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* Eyebrow */}
         <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-4">
           Local-First Markdown Studio
@@ -36,12 +37,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
 
         {/* Headline */}
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] text-neutral-950 dark:text-white leading-[1.1] mb-6">
-          Your words. More possibilities.
+          {HOME_HEADLINE}
         </h1>
 
         {/* Subhead */}
         <p className="hero-description text-base sm:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-relaxed mb-8">
-          Write privately in your browser, work offline, and turn Markdown into polished documents, diagrams, formulas, and interactive content — without sign-up.
+          {HOME_DESCRIPTION}
         </p>
 
         {/* Actions with unified lg (h-11 rounded-sm) tokens */}
@@ -52,7 +53,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
             onClick={handleCreateDoc}
             className="w-full sm:w-auto"
           >
-            Start Writing
+            Start Writing Free
           </Button>
           <Button
             variant="secondary"
@@ -66,7 +67,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCreateDoc, onOpenTemplates }) 
 
         {/* Small support line */}
         <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-3">
-          No account required · Works offline · Export to PDF, Word, and Markdown
+          No sign-up for local writing · Offline after setup · Local by default
         </p>
 
         {/* Plain text tertiary link */}

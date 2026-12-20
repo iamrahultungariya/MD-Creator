@@ -22,6 +22,8 @@ export const BlogPostPage: React.FC = () => {
 
   useEffect(() => {
     if (!slug) return;
+    setArticle(null);
+    setIsLoading(true);
 
     // 1. Check local static default articles first (instant response)
     const localMatch = DEFAULT_ARTICLES.find(
@@ -84,8 +86,14 @@ export const BlogPostPage: React.FC = () => {
 
   // Dynamic SEO & Schema.org Article Injection
   useEffect(() => {
-    if (!article) return;
-
+    if (!article) {
+      if (!isLoading) document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, follow');
+      return;
+    }
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', 'index, follow, max-snippet:-1, max-image-preview:large');
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://writermd.vercel.app/blog/${article.slug || article.id}`);
+    document.getElementById('article-structured-data')?.remove();
+    document.getElementById('breadcrumb-structured-data')?.remove();
     const pageTitle = formatBlogSeoTitle(article.title);
     document.title = pageTitle;
 
@@ -118,6 +126,7 @@ export const BlogPostPage: React.FC = () => {
       datePublished: article.submittedAt
         ? new Date(article.submittedAt).toISOString()
         : new Date(article.date).toISOString(),
+      ...(article.updatedDate ? { dateModified: new Date(article.updatedDate).toISOString() } : {}),
       author: {
         '@type': 'Person',
         name: article.author.name,
@@ -156,7 +165,7 @@ export const BlogPostPage: React.FC = () => {
       document.getElementById('article-structured-data')?.remove();
       document.getElementById('breadcrumb-structured-data')?.remove();
     };
-  }, [article]);
+  }, [article, isLoading]);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);

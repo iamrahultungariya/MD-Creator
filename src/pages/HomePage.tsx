@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Navbar } from '../components/home/Navbar';
@@ -79,6 +79,20 @@ export const HomePage: React.FC = () => {
 
         {/* Flagship AI Markdown Companion Showcase */}
         {FEATURE_FLAGS.mimo && <MimoShowcaseSection />}
+
+        <section className="border-t border-neutral-200 dark:border-neutral-800 py-12 sm:py-16 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">Connect your AI assistants to your Markdown workspace.</h2>
+            <p className="max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-400">WriterMD MCP lets ChatGPT, Gemini, Claude, Grok and Muse request access to eligible documents. Review proposed edits, choose permissions, and approve temporary read sessions. Local-only documents stay excluded.</p>
+            <Link to="/mcp" className="inline-flex items-center rounded-sm bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 text-sm font-semibold">Explore WriterMD MCP</Link>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-600 dark:text-brand-400">
+              <Link to="/features">Explore all Markdown features</Link>
+              <Link to="/blog/katex-math-in-markdown-complete-guide">Write LaTeX math in Markdown</Link>
+              <Link to="/blog/mermaid-diagrams-markdown-cheatsheet">Create Mermaid diagrams</Link>
+              <Link to="/blog/why-we-added-interactive-commands-to-markdown">Explore interactive Markdown</Link>
+            </div>
+          </div>
+        </section>
 
         {/* Privacy, Ownership & Why WriterMD Feels Different */}
         <WhyWriterMdSection />

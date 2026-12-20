@@ -7,7 +7,7 @@ describe('Footer Technical Metadata', () => {
     const code = fs.readFileSync('src/components/home/Footer.tsx', 'utf-8');
     const versionFile = fs.readFileSync('src/config/version.ts', 'utf-8');
     assert.ok(
-      code.includes('APP_VERSION_LABEL') && versionFile.includes('v3.4.2'),
+      code.includes('APP_VERSION_LABEL') && /APP_VERSION_LABEL = 'v\d+\.\d+\.\d+'/.test(versionFile),
       'Shows current release version'
     );
     assert.ok(!code.includes('github.com'), 'GitHub link removed');

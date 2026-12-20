@@ -4,16 +4,18 @@ Allow: /
 Allow: /changelog
 Allow: /feedback
 Allow: /pricing
+Allow: /mcp
 Allow: /blog
 Allow: /blog/
 Allow: /privacy
 Allow: /terms
 Allow: /p/
-Disallow: /admin
-Disallow: /editor/
 
 # AI Crawlers & Answer Engines (Perplexity, OpenAI, Anthropic, Google Gemini)
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: GPTBot

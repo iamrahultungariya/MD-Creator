@@ -27,6 +27,7 @@ const PricingPage = React.lazy(() => import('./pages/PricingPage').then((m) => (
 const PaymentStatusPage = React.lazy(() => import('./pages/PaymentStatusPage').then((m) => ({ default: m.PaymentStatusPage })));
 const BlogPage = React.lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage })));
+const FeaturePage = React.lazy(() => import('./pages/FeaturePage').then((m) => ({ default: m.FeaturePage })));
 const McpPage = React.lazy(() => import('./pages/McpPage').then((m) => ({ default: m.McpPage })));
 const McpApprovalModal = React.lazy(() =>
   import('./components/mcp/McpApprovalModal').then((m) => ({ default: m.McpApprovalModal }))
@@ -109,9 +110,10 @@ const AppRoutes: React.FC = () => {
           <Route path="/blog/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="editor" />}><BlogPostPage /></Suspense></PageTransition>} />
           <Route path="/mcp" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><McpPage /></Suspense></PageTransition>} />
           <Route path="/about" element={<Navigate to="/" replace />} />
-          <Route path="/features" element={<Navigate to="/" replace />} />
+          <Route path="/features" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><FeaturePage /></Suspense></PageTransition>} />
+          <Route path="/features/:slug" element={<PageTransition><Suspense fallback={<PageLoader variant="documents" />}><FeaturePage /></Suspense></PageTransition>} />
           <Route path="/settings" element={<Navigate to="/editor" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<main className="p-8"><h1>Page not found</h1><a href="/">Return to WriterMD</a></main>} />
         </Routes>
       </AnimatePresence>
     </ErrorBoundary>

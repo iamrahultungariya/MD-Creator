@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Sun, Moon, Search, Home, FileText, LayoutGrid, X, DollarSign, BookOpen, LayoutTemplate, History, MessageSquare } from 'lucide-react';
 import { useThemeStore } from '../../stores/useThemeStore';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -30,6 +30,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
     }
     if (location.pathname.startsWith('/documents')) {
       setActiveSection('documents');
+      return;
+    }
+    if (location.pathname === '/mcp') {
+      setActiveSection('mcp');
       return;
     }
     if (location.pathname === '/pricing') {
@@ -125,24 +129,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
 
         {/* Center: Plain text navigation with active highlight */}
         <nav className="hidden md:flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
-          <button
-            onClick={() => navigate('/')}
-            className={getNavClass('home')}
-          >
-            Home
-          </button>
-          <button
-            onClick={() => navigate('/pricing')}
-            className={getNavClass('pricing')}
-          >
-            Pricing
-          </button>
-          <button
-            onClick={() => navigate('/blog')}
-            className={getNavClass('blog')}
-          >
-            Blog
-          </button>
+          <Link to="/" className={getNavClass('home')}>Home</Link>
+          <Link to="/pricing" className={getNavClass('pricing')}>Pricing</Link>
+          <Link to="/blog" className={getNavClass('blog')}>Blog</Link>
+          <Link to="/mcp" className={getNavClass('mcp')}>MCP</Link>
           <button
             onClick={() => navigate('/documents')}
             className={getNavClass('documents')}
@@ -297,6 +287,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTemplates, onOpenFeatures:
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-medium">
+              <Link to="/mcp" onClick={() => setIsMobileMenuOpen(false)} className={getMobileNavClass('mcp')}>WriterMD MCP</Link>
               <button
                 type="button"
                 onClick={() => {

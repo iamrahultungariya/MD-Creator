@@ -2,43 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-const FAQ_ITEMS: FaqItem[] = [
-  {
-    question: 'Where are my documents saved?',
-    answer:
-      'All documents, folders, and preferences are stored locally in your browser by default. WriterMD does not upload your writing unless you choose to use optional cloud features.',
-  },
-  {
-    question: 'Do I need an account to use WriterMD?',
-    answer:
-      'No. You can open WriterMD and start writing immediately without signing up, entering an email, or creating a password. It works offline in your browser.',
-  },
-  {
-    question: 'How does Mimo work with my own Gemini API key?',
-    answer:
-      'WriterMD connects directly to the Google Gemini API using your own Google AI Studio API key. Your key stays in your private browser sandbox, and requests go directly to Google with no platform markup.',
-  },
-  {
-    question: 'Can I keep documents excluded from AI assistance?',
-    answer:
-      'Yes. You can mark any individual document or section as excluded from AI assistance, or disable AI features entirely at any time.',
-  },
-  {
-    question: 'What export formats are supported?',
-    answer:
-      'You can export to clean Markdown (.md), styled HTML, standalone presentation slides, PDF with custom margins, and Microsoft Word (.docx) with formatted formulas and tables.',
-  },
-  {
-    question: 'Can I take my data with me anytime?',
-    answer:
-      'Yes. You own your data and can export individual documents or perform a full JSON/Markdown vault backup from Preferences (Ctrl+,) at any time.',
-  },
-];
+import { FAQ_ITEMS } from '../../config/homeFaq';
 
 export const FaqSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);

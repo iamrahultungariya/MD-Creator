@@ -5,7 +5,8 @@ import fs from 'node:fs';
 describe('Hero Section Copy & Anti-Slop Check', () => {
   it('uses crisp, user-friendly copy without badges or marketing fluff', () => {
     const code = fs.readFileSync('src/components/home/Hero.tsx', 'utf-8');
-    assert.ok(code.includes('Your words. More possibilities.'), 'Headline must match spec');
+    const seo = fs.readFileSync('src/config/seoRoutes.ts', 'utf-8');
+    assert.ok(code.includes('HOME_HEADLINE') && seo.includes('Your private Markdown studio for notes, formulas and diagrams.'), 'Headline must use the shared SEO copy');
     assert.ok(code.includes('Local-First Markdown Studio'), 'Eyebrow must match spec');
     assert.ok(code.includes('Start Writing'), 'Primary CTA must match spec');
     assert.ok(!code.includes('FREE • LOCAL-FIRST MARKDOWN EDITOR'), 'Top badge must be removed');

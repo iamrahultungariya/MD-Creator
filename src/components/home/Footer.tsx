@@ -47,6 +47,8 @@ export const Footer: React.FC<FooterProps> = () => {
             >
               Blog
             </Link>
+            <Link to="/features" className="hover:text-neutral-950 dark:hover:text-white transition-colors">Features</Link>
+            <Link to="/mcp" className="hover:text-neutral-950 dark:hover:text-white transition-colors">WriterMD MCP</Link>
             <Link
               to="/changelog"
               className="hover:text-neutral-950 dark:hover:text-white transition-colors"

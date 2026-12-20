@@ -266,7 +266,7 @@ export const BlogPage: React.FC = () => {
             Ready to draft your next technical document?
           </h3>
           <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto leading-relaxed">
-            100% local-first. No accounts required, zero telemetry, KaTeX LaTeX math, and Google Gemini 3.x BYOK.
+            Local-first Markdown editing, no account required for local writing, KaTeX LaTeX math, and optional Google Gemini BYOK.
           </p>
           <div className="pt-2">
             <Link

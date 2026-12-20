@@ -1,8 +1,68 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/blog/:slug",
+      "destination": "/public-app.html"
+    },
+    {
+      "source": "/p/:path*",
+      "destination": "/public-app.html"
+    },
+    {
+      "source": "/share/:path*",
+      "destination": "/public-app.html"
+    },
+    {
+      "source": "/editor",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/editor/:id",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/documents",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/auth",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/payment/status",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/payment/success",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/showcase",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/record",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/studio",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/updates",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/app.html"
     }
   ],
   "headers": [
@@ -46,6 +106,15 @@
         {
           "key": "Cache-Control",
           "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/app.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
         }
       ]
     }

@@ -1,6 +1,16 @@
 import fs from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { buildSiteSchema } from '../src/config/siteSchema';
+import { sanitizeMarkdownForPreview } from '../src/utils/markdownSanitizer';
+import { FAQ_ITEMS } from '../src/config/homeFaq';
+import { FEATURE_PAGES } from '../src/config/featurePages';
 import path from 'node:path';
-import { ROUTE_META, SITE_ORIGIN, formatBlogSeoTitle } from '../src/config/seoRoutes';
+import { ROUTE_META, SITE_ORIGIN, formatBlogSeoTitle, HOME_HEADLINE, HOME_DESCRIPTION } from '../src/config/seoRoutes';
 import { DEFAULT_ARTICLES, Article } from '../src/data/blogArticles';
 import { CHANGELOG_RELEASES } from '../src/data/changelogData';
 
@@ -60,6 +70,7 @@ function applyRouteHtml(baseHtml: string, route: PrerenderRoute): string {
   html = replaceMetaTag(html, 'name', 'twitter:description', route.description);
   html = replaceCanonical(html, canonicalUrl);
 
+  html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => `<script type="application/ld+json" id="site-structured-data">${safeJsonLd(buildSiteSchema(route.routePath))}</script>`);
   if (route.extraHeadHtml) {
     const extra = route.extraHeadHtml;
     html = html.replace('</head>', () => `${extra}\n  </head>`);
@@ -74,37 +85,38 @@ function applyRouteHtml(baseHtml: string, route: PrerenderRoute): string {
 }
 
 function renderNavLinks(): string {
-  return `<nav aria-label="Primary"><a href="/">Home</a> · <a href="/editor">Open Studio</a> · <a href="/pricing">Pricing</a> · <a href="/blog">Blog</a> · <a href="/changelog">Changelog</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></nav>`;
+  return `<nav aria-label="Primary"><a href="/">Home</a> · <a href="/editor">Open Studio</a> · <a href="/mcp">MCP</a> · <a href="/features">Features</a> · <a href="/pricing">Pricing</a> · <a href="/blog">Blog</a> · <a href="/changelog">Changelog</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></nav>`;
 }
 
 function buildHomeBody(): string {
   return `<main>
   <header>${renderNavLinks()}</header>
   <section>
-    <h1>The plain text studio built for focused writing.</h1>
-    <p class="hero-description">WriterMD is a free, offline-first Markdown editor that runs in your browser with zero sign-up. Your notes stay in private local storage with KaTeX math, Mermaid diagrams, PDF/Word export, and an optional BYOK Gemini co-pilot.</p>
+    <h1>${escapeHtml(HOME_HEADLINE)}</h1>
+    <p class="hero-description">${escapeHtml(HOME_DESCRIPTION)}</p>
+    <p><a href="/editor">Start Writing Free</a> · <a href="/mcp">Explore WriterMD MCP</a></p>
   </section>
   <section>
     <h2>Core Capabilities</h2>
     <ul>
-      <li><strong>100% Local-First Persistence:</strong> Draft and organize notes offline in browser IndexedDB or open local folders directly via the File System Access API (Ctrl+O), with batch .md export and bulk sharing.</li>
+      <li><strong>100% Local-First Persistence:</strong> Draft and organize notes offline in browser IndexedDB (subject to browser and device limits) or open local folders directly via the File System Access API (Ctrl+O), with batch .md export and bulk sharing.</li>
+      <li><strong>Interactive Live Blocks &amp; 45 Slash Commands:</strong> Native charts (8 types), calculators, data tables, and layout directives (columns, metrics, tabs, details, progress).</li>
       <li><strong>Revision History &amp; Diffs:</strong> Saved checkpoints with a line-by-line diff viewer and automatic Pre-Rollback Backups.</li>
-      <li><strong>Metadata, Templates &amp; Linking:</strong> YAML frontmatter cards, built-in templates, slash commands (/), and [[wiki-link]] cross-note hover previews.</li>
+      <li><strong>Metadata, Templates &amp; Linking:</strong> YAML frontmatter cards, interactive starter templates, slash commands (/), anchor-based split sync scroll, and [[wiki-link]] cross-note hover previews.</li>
       <li><strong>KaTeX &amp; Mermaid.js:</strong> Real-time mathematical formulas, Mermaid 11.x flowcharts, GFM footnotes, alert callouts, and interactive CSV-paste tables.</li>
-      <li><strong>PDF &amp; Word Export Studio:</strong> 5 design presets, A4/Letter layouts, cover pages, auto TOC, watermarks, Microsoft Word (.docx), HTML, and slide presentation mode.</li>
-      <li><strong>Optional BYOK Gemini Co-Pilot (Mimo):</strong> Bring your own Google Gemini API key for non-destructive AST section diffs, StyleDNA instructions, and 6 client-side privacy redaction syntaxes.</li>
+      <li><strong>Lifetime PDF Studio &amp; Word Exports:</strong> Exact preview-to-download parity with Live Block rendering, smart pagination, native PDF bookmarks, 5 design presets, A4/Letter layouts, cover pages, auto TOC, watermarks, Microsoft Word (.docx), HTML, TXT, and slide presentation mode.</li>
+      <li><strong>Optional BYOK Gemini Co-Pilot (Mimo Intelligence 2.0):</strong> Bring your own Google Gemini API key (including Gemini 4 Hydrogen) for non-destructive AST section diffs, Live Block generation, StyleDNA instructions, and 6 client-side privacy redaction syntaxes.</li>
+      <li><strong>WriterMD MCP Live Bridge:</strong> Connect ChatGPT, Gemini, Claude, Grok, and Muse via OAuth 2.1 + PKCE with per-action approval, before/after diffs, and server-synced Trust Reads.</li>
     </ul>
   </section>
   <section>
+    <h2>Connect your AI assistants to your Markdown workspace.</h2>
+    <p>Connect ChatGPT, Gemini, Claude, Grok and Muse with permission-controlled access to eligible documents. <a href="/mcp">Explore WriterMD MCP</a>.</p>
+    <ul><li><a href="/blog/katex-math-in-markdown-complete-guide">Write LaTeX math in Markdown</a></li><li><a href="/blog/mermaid-diagrams-markdown-cheatsheet">Create Mermaid diagrams</a></li><li><a href="/blog/why-we-added-interactive-commands-to-markdown">Explore interactive Markdown</a></li></ul>
+  </section>
+  <section>
     <h2>Frequently Asked Questions</h2>
-    <dl>
-      <dt>Where are my documents saved?</dt>
-      <dd class="faq-answer">Documents are saved locally in your browser IndexedDB or your local filesystem. Nothing is uploaded unless you enable optional cloud sync.</dd>
-      <dt>Do I need an account to use WriterMD?</dt>
-      <dd class="faq-answer">No account is required. Open WriterMD and start writing immediately, completely offline.</dd>
-      <dt>What export formats does WriterMD support?</dt>
-      <dd class="faq-answer">Markdown (.md), styled HTML, presentation slides, vector PDF, and Microsoft Word (.docx).</dd>
-    </dl>
+    <dl>${FAQ_ITEMS.map(({ question, answer }) => `<dt>${escapeHtml(question)}</dt><dd class="faq-answer">${escapeHtml(answer)}</dd>`).join('')}</dl>
   </section>
 </main>`;
 }
@@ -113,11 +125,25 @@ function buildPricingBody(): string {
   return `<main>
   <header>${renderNavLinks()}</header>
   <h1>Transparent, developer-first pricing.</h1>
-  <p>WriterMD is 100% local-first. All core Markdown editing, offline IndexedDB persistence, KaTeX math, Mermaid diagrams, and BYOK Gemini AI are free forever.</p>
+  <p>WriterMD is 100% local-first. All core Markdown editing, offline IndexedDB persistence, 45 slash commands, Live Blocks, KaTeX math, Mermaid diagrams, and BYOK Gemini AI are free forever.</p>
   <ul>
-    <li><strong>Starter &amp; BYOK ($0 Forever):</strong> Unlimited local notes, offline IndexedDB storage, local disk folder access, KaTeX, Mermaid, and direct Google Gemini BYOK.</li>
-    <li><strong>Early-Bird Lifetime ($49 one-time):</strong> Encrypted multi-device cloud sync, revision history, vector PDF and Word (.docx) studio exports, and password-protected shared links.</li>
-    <li><strong>Pro Studio ($8/month or $6/month billed annually):</strong> Full cloud sync, revision diffs, and publication export suite.</li>
+    <li><strong>Free (₹0 Forever):</strong> Local notes and offline IndexedDB storage, local disk folder access (Ctrl+O), 45 slash commands, Live Blocks, KaTeX, Mermaid, Markdown/HTML/TXT exports, and direct Google Gemini BYOK.</li>
+    <li><strong>Lifetime (₹2,799 one-time via Polar.sh):</strong> Everything in Free, plus encrypted cloud sync, true-vector PDF Studio and Word (.docx) exports, live web publishing (shareable &amp; password-protected links), and version snapshots with diff history. Includes a 7-day refund guarantee.</li>
+  </ul>
+</main>`;
+}
+
+function buildMcpBody(): string {
+  return `<main>
+  <header>${renderNavLinks()}</header>
+  <h1>WriterMD MCP — Live Bridge for AI Assistants</h1>
+  <p>${escapeHtml(ROUTE_META['/mcp'].description)}</p>
+  <ul>
+    <li>Sign in, enable MCP, configure your chosen client and keep a connected WriterMD tab open to review incoming requests.</li>
+    <li><strong>Supported AI Clients:</strong> ChatGPT, Gemini, Claude, Grok, and Muse with theme-aware brand icons and OAuth 2.1 + PKCE setup.</li>
+    <li><strong>Per-Action Approval &amp; Diffs:</strong> Review every search, read, create, edit, and move-to-trash request with before/after diffs and version-conflict protection.</li>
+    <li><strong>Server-Synced Trust Reads:</strong> Approve a temporary read window so single-call search and read requests complete smoothly without duplicate prompts.</li>
+    <li><strong>Local-First Security:</strong> Zero-cloud documents remain inaccessible, with strict PKCE S256, redirect URI validation, and RFC 7591 client registration.</li>
   </ul>
 </main>`;
 }
@@ -141,11 +167,12 @@ function buildBlogIndexBody(articles: Article[]): string {
 }
 
 function buildBlogPostBody(article: Article): string {
-  const paragraphs = article.content
-    .split(/\n{2,}/)
-    .slice(0, 12)
-    .map((block) => `<p>${escapeHtml(block.trim())}</p>`)
-    .join('\n    ');
+  const markdown = sanitizeMarkdownForPreview(article.content.replace(/^# [^\n]+\n+/, ''));
+  const body = renderToStaticMarkup(React.createElement(ReactMarkdown, {
+    remarkPlugins: [remarkGfm, remarkMath],
+    rehypePlugins: [rehypeKatex],
+    children: markdown,
+  }));
 
   return `<main>
   <header>${renderNavLinks()}</header>
@@ -153,7 +180,8 @@ function buildBlogPostBody(article: Article): string {
     <h1>${escapeHtml(article.title)}</h1>
     <p>${escapeHtml(article.author.name)} · ${escapeHtml(article.date)} · ${escapeHtml(article.readTime)}</p>
     <p>${escapeHtml(article.excerpt)}</p>
-    ${paragraphs}
+    ${body}
+    <p><a href="/editor">Try this in WriterMD</a> · <a href="/blog">Explore more Markdown guides</a></p>
   </article>
 </main>`;
 }
@@ -187,6 +215,12 @@ function buildStaticRoutes(): PrerenderRoute[] {
       bodyHtml: buildPricingBody(),
     },
     {
+      routePath: '/mcp',
+      title: ROUTE_META['/mcp'].title,
+      description: ROUTE_META['/mcp'].description,
+      bodyHtml: buildMcpBody(),
+    },
+    {
       routePath: '/blog',
       title: ROUTE_META['/blog'].title,
       description: ROUTE_META['/blog'].description,
@@ -218,6 +252,15 @@ function buildStaticRoutes(): PrerenderRoute[] {
     },
   ];
 
+  routes.push({
+    routePath: '/features', ...ROUTE_META['/features'],
+    bodyHtml: `<main><header>${renderNavLinks()}</header><h1>Explore WriterMD features</h1><p>Choose a Markdown workflow and learn how to use it in WriterMD.</p><ul>${FEATURE_PAGES.map(page => `<li><h2><a href="/features/${page.slug}">${escapeHtml(page.headline)}</a></h2><p>${escapeHtml(page.description)}</p></li>`).join('')}</ul><a href="/mcp">Connect your AI assistants with WriterMD MCP</a></main>`,
+  });
+  for (const page of FEATURE_PAGES) {
+    routes.push({ routePath: `/features/${page.slug}`, title: page.title, description: page.description,
+      bodyHtml: `<main><header>${renderNavLinks()}</header><a href="/features">All features</a><h1>${escapeHtml(page.headline)}</h1><p>${escapeHtml(page.description)}</p><a href="/editor">Start writing free</a>${page.sections.map(section => `<section><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.body)}</p></section>`).join('')}<h2>Example Markdown</h2><pre><code>${escapeHtml(page.example)}</code></pre><p><a href="${page.guide}">${escapeHtml(page.guideLabel)}</a></p></main>`,
+    });
+  }
   for (const article of DEFAULT_ARTICLES) {
     if (!article.slug) continue;
     const routePath = `/blog/${article.slug}`;
@@ -228,6 +271,7 @@ function buildStaticRoutes(): PrerenderRoute[] {
       headline: article.title,
       description: article.excerpt,
       datePublished: new Date(article.date).toISOString(),
+      ...(article.updatedDate ? { dateModified: new Date(article.updatedDate).toISOString() } : {}),
       author: {
         '@type': 'Person',
         name: article.author.name,
@@ -251,7 +295,12 @@ function buildStaticRoutes(): PrerenderRoute[] {
       title: pageTitle,
       description: article.excerpt,
       bodyHtml: buildBlogPostBody(article),
-      extraHeadHtml: `    <script type="application/ld+json" id="article-structured-data">${safeJsonLd(schema)}</script>`,
+      extraHeadHtml: `    <script type="application/ld+json" id="article-structured-data">${safeJsonLd(schema)}</script>
+    <script type="application/ld+json" id="breadcrumb-structured-data">${safeJsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: `${SITE_ORIGIN}${routePath}` },
+    ] })}</script>`,
     });
   }
 
@@ -268,6 +317,21 @@ function main(): void {
 
   const baseHtml = fs.readFileSync(indexPath, 'utf-8');
   const routes = buildStaticRoutes();
+
+  // Generate the sitemap from the same catalogue as the static route output.
+  // Omit lastmod when a dependable modification date is unavailable.
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(({ routePath }) => `  <url><loc>${escapeHtml(`${SITE_ORIGIN}${routePath}`)}</loc>${DEFAULT_ARTICLES.find(article => `/blog/${article.slug}` === routePath)?.updatedDate ? `<lastmod>${DEFAULT_ARTICLES.find(article => `/blog/${article.slug}` === routePath)?.updatedDate}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap, 'utf-8');
+  fs.writeFileSync(path.resolve('public', 'sitemap.xml'), sitemap, 'utf-8');
+
+  // The app shell is separate from the searchable home page.
+  const appShell = baseHtml
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+    .replace(/<link[^>]*rel="canonical"[^>]*>/, '')
+    .replace(/<title>[^<]*<\/title>/, '<title>WriterMD</title>');
+  fs.writeFileSync(path.join(distDir, 'app.html'), replaceMetaTag(appShell, 'name', 'robots', 'noindex, follow'), 'utf-8');
+  fs.writeFileSync(path.join(distDir, 'public-app.html'), appShell, 'utf-8');
+  fs.writeFileSync(path.join(distDir, '404.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | WriterMD</title></head><body><main><h1>Page not found</h1><p><a href="/">Return to WriterMD</a></p></main></body></html>', 'utf-8');
 
   for (const route of routes) {
     const html = applyRouteHtml(baseHtml, route);
