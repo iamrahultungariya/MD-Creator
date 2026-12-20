@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  ChevronDown,
   Clock,
   Copy,
   ExternalLink,
@@ -13,12 +14,15 @@ import {
   ShieldCheck,
   Trash2,
   Unplug,
+  X,
 } from 'lucide-react';
 import { Navbar } from '../components/home/Navbar';
+import { ModalPortal } from '../components/common/ModalPortal';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useMcpStore } from '../stores/useMcpStore';
 import { startLiveBridge, stopLiveBridge } from '../services/mcpBridgeService';
 import { McpOAuthAuthorizeCard } from '../components/mcp/McpOAuthAuthorizeCard';
+import { McpClientIcon } from '../components/mcp/McpClientIcon';
 
 const STATUS_BADGE: Record<string, { text: string; className: string }> = {
   connected: {
@@ -145,6 +149,14 @@ export const McpPage: React.FC = () => {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [copiedDesc, setCopiedDesc] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [openToolGroups, setOpenToolGroups] = useState<Record<string, boolean>>({});
+  const [activityExpanded, setActivityExpanded] = useState(false);
+  const [disconnectTarget, setDisconnectTarget] = useState<
+    | { mode: 'single'; id: string; label: string }
+    | { mode: 'all'; count: number }
+    | null
+  >(null);
+  const [isDisconnecting, setIsDisconnecting] = useState(false);
   const [searchParams] = useSearchParams();
   const deepLinkedRequestId = searchParams.get('request')?.trim() || '';
   const isOAuthAuthorize = searchParams.get('oauth') === 'authorize';
@@ -227,6 +239,27 @@ export const McpPage: React.FC = () => {
 
   const mcpEnabled = Boolean(settings?.enabled);
   const activeConnections = connections.filter((c) => c.status !== 'disconnected');
+  const recentActivityVisible = activityExpanded ? activityLog : activityLog.slice(0, 5);
+  const hiddenActivityCount = Math.max(0, activityLog.length - 5);
+
+  const toggleToolGroup = (title: string) => {
+    setOpenToolGroups((prev) => ({ ...prev, [title]: !prev[title] }));
+  };
+
+  const handleConfirmDisconnect = async () => {
+    if (!user || !disconnectTarget) return;
+    setIsDisconnecting(true);
+    try {
+      if (disconnectTarget.mode === 'single') {
+        await disconnectConnection(user.id, disconnectTarget.id);
+      } else {
+        await disconnectAllConnections(user.id);
+      }
+      setDisconnectTarget(null);
+    } finally {
+      setIsDisconnecting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans flex flex-col">
@@ -396,7 +429,7 @@ export const McpPage: React.FC = () => {
                 {activeConnections.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => void disconnectAllConnections(user.id)}
+                    onClick={() => setDisconnectTarget({ mode: 'all', count: activeConnections.length })}
                     className="text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                   >
                     Disconnect all
@@ -407,13 +440,13 @@ export const McpPage: React.FC = () => {
               <div className="p-4">
                 {isLoading ? (
                   <p className="text-xs text-[var(--muted)]">Loading connections…</p>
-                ) : connections.length === 0 ? (
+                ) : activeConnections.length === 0 ? (
                   <p className="text-xs text-[var(--muted)]">
                     No AI apps connected yet. Copy the MCP endpoint below into your AI client to get started.
                   </p>
                 ) : (
                   <div className="divide-y divide-[var(--border)]">
-                    {connections.map((conn) => {
+                    {activeConnections.map((conn) => {
                       const badge = STATUS_BADGE[conn.status] ?? STATUS_BADGE.disconnected;
                       const daysLeft = daysUntilReauth(conn.last_reauth_at);
                       const isActive = conn.status !== 'disconnected';
@@ -422,6 +455,9 @@ export const McpPage: React.FC = () => {
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
+                                <span className="w-6 h-6 rounded-sm border border-[var(--border)] bg-[var(--elevated)] flex items-center justify-center text-[var(--text)] shrink-0">
+                                  <McpClientIcon name={conn.client_label} className="w-3.5 h-3.5" />
+                                </span>
                                 <span className="text-sm font-semibold text-[var(--text)]">{conn.client_label}</span>
                                 <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-sm border ${badge.className}`}>
                                   {badge.text}
@@ -437,8 +473,8 @@ export const McpPage: React.FC = () => {
                             {isActive && (
                               <button
                                 type="button"
-                                onClick={() => void disconnectConnection(user.id, conn.id)}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer"
+                                onClick={() => setDisconnectTarget({ mode: 'single', id: conn.id, label: conn.client_label })}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[var(--border)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-900 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
                               >
                                 <Unplug className="w-3 h-3" />
                                 Disconnect
@@ -595,7 +631,12 @@ export const McpPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-[var(--text)]">ChatGPT</p>
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-sm border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center text-[var(--text)]">
+                        <McpClientIcon name="ChatGPT" className="w-3.5 h-3.5" />
+                      </span>
+                      <p className="text-xs font-semibold text-[var(--text)]">ChatGPT</p>
+                    </div>
                     <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
                       <li>Open <strong className="text-[var(--text)]">Plugins</strong> → <strong className="text-[var(--text)]">Add</strong> → <strong className="text-[var(--text)]">Add custom MCP server</strong>.</li>
                       <li>Enter name: <code className="font-mono text-[var(--text-secondary)]">WriterMD</code>.</li>
@@ -607,7 +648,12 @@ export const McpPage: React.FC = () => {
                   </div>
 
                   <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-[var(--text)]">Gemini</p>
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-sm border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center text-[var(--text)]">
+                        <McpClientIcon name="Gemini" className="w-3.5 h-3.5" />
+                      </span>
+                      <p className="text-xs font-semibold text-[var(--text)]">Gemini</p>
+                    </div>
                     <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
                       <li>Open <strong className="text-[var(--text)]">Customization</strong> → <strong className="text-[var(--text)]">Connector</strong> → <strong className="text-[var(--text)]">Custom</strong>.</li>
                       <li>Paste the <strong className="text-[var(--text)]">MCP Server URL</strong> from above.</li>
@@ -616,7 +662,12 @@ export const McpPage: React.FC = () => {
                   </div>
 
                   <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-[var(--text)]">Grok</p>
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-sm border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center text-[var(--text)]">
+                        <McpClientIcon name="Grok" className="w-3.5 h-3.5" />
+                      </span>
+                      <p className="text-xs font-semibold text-[var(--text)]">Grok</p>
+                    </div>
                     <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
                       <li>Open <strong className="text-[var(--text)]">Connect Apps</strong> → <strong className="text-[var(--text)]">Add MCP Server</strong> and paste the URL above.</li>
                       <li>Set <strong className="text-[var(--text)]">Client ID</strong> to <code className="font-mono text-[var(--text-secondary)]">writermd-grok</code>.</li>
@@ -626,7 +677,12 @@ export const McpPage: React.FC = () => {
                   </div>
 
                   <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-[var(--text)]">Muse</p>
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-sm border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center text-[var(--text)]">
+                        <McpClientIcon name="Muse" className="w-3.5 h-3.5" />
+                      </span>
+                      <p className="text-xs font-semibold text-[var(--text)]">Muse</p>
+                    </div>
                     <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
                       <li>Add the <strong className="text-[var(--text)]">MCP Server URL</strong> from above in Muse OAuth MCP setup.</li>
                       <li>All OAuth endpoints (<code className="font-mono text-[var(--text-secondary)]">authorize</code>, <code className="font-mono text-[var(--text-secondary)]">token</code>, <code className="font-mono text-[var(--text-secondary)]">register</code>, <code className="font-mono text-[var(--text-secondary)]">revoke</code>) now share the same domain automatically.</li>
@@ -651,61 +707,195 @@ export const McpPage: React.FC = () => {
                   Smart Context Mode: metadata · outline · snippet · section · full
                 </span>
               </div>
-              <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-                {TOOL_GROUPS.map((group) => (
-                  <div
-                    key={group.title}
-                    className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2"
-                  >
-                    <div className="space-y-0.5 border-b border-[var(--border)] pb-1.5">
-                      <p className="text-xs font-semibold text-[var(--text)]">{group.title}</p>
-                      <p className="text-[10px] font-mono text-[var(--muted)]">{group.note}</p>
-                    </div>
-                    <ul className="space-y-1.5 text-[11px]">
-                      {group.tools.map((tool) => (
-                        <li key={tool.name} className="space-y-0.5">
-                          <code className="text-[10px] font-mono font-semibold text-[var(--text)] block break-words">
-                            {tool.name}
-                          </code>
-                          <span className="text-[10px] text-[var(--muted)] leading-snug block">
-                            {tool.desc}
+              <div className="p-4 space-y-2">
+                {TOOL_GROUPS.map((group) => {
+                  const isOpen = Boolean(openToolGroups[group.title]);
+                  return (
+                    <div
+                      key={group.title}
+                      className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleToolGroup(group.title)}
+                        aria-expanded={isOpen}
+                        className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--subtle)] transition-colors cursor-pointer"
+                      >
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                          <span className="text-xs font-semibold text-[var(--text)]">{group.title}</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">
+                            {group.tools.length}
                           </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                          <span className="text-[10px] font-mono text-[var(--muted)]">
+                            {group.note}
+                          </span>
+                        </div>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[var(--muted)] shrink-0 transition-transform duration-150 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <ul className="px-3.5 py-3 border-t border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                          {group.tools.map((tool) => (
+                            <li
+                              key={tool.name}
+                              className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] px-2.5 py-2 space-y-0.5"
+                            >
+                              <code className="text-[10px] font-mono font-semibold text-[var(--text)] block break-words">
+                                {tool.name}
+                              </code>
+                              <span className="text-[10px] text-[var(--muted)] leading-snug block">
+                                {tool.desc}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
 
             {/* Recent Activity */}
             <section className="rounded-md border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
+              <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--surface)]">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text)]">Recent activity</h2>
+                {activityLog.length > 0 && (
+                  <span className="text-[10px] font-mono text-[var(--muted)]">
+                    Showing {recentActivityVisible.length} of {activityLog.length}
+                  </span>
+                )}
               </div>
-              <div className="p-4">
+              <div className="p-4 space-y-3">
                 {activityLog.length === 0 ? (
                   <p className="text-xs text-[var(--muted)]">No MCP activity recorded yet.</p>
                 ) : (
-                  <div className="divide-y divide-[var(--border)]">
-                    {activityLog.map((entry) => (
-                      <div key={entry.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs">
-                        <div className="min-w-0 truncate">
-                          <span className="font-semibold text-[var(--text)]">{entry.client_label}</span>{' '}
-                          <span className="text-[var(--muted)] font-mono text-[11px]">{entry.action}</span>{' '}
-                          <span className={`font-mono text-[11px] ${OUTCOME_BADGE[entry.outcome] ?? 'text-[var(--muted)]'}`}>
-                            ({entry.outcome})
+                  <>
+                    <div className="divide-y divide-[var(--border)]">
+                      {recentActivityVisible.map((entry) => (
+                        <div key={entry.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs">
+                          <div className="min-w-0 flex items-center gap-2 truncate">
+                            <McpClientIcon name={entry.client_label} className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" />
+                            <div className="min-w-0 truncate">
+                              <span className="font-semibold text-[var(--text)]">{entry.client_label}</span>{' '}
+                              <span className="text-[var(--muted)] font-mono text-[11px]">{entry.action}</span>{' '}
+                              <span className={`font-mono text-[11px] ${OUTCOME_BADGE[entry.outcome] ?? 'text-[var(--muted)]'}`}>
+                                ({entry.outcome})
+                              </span>
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-mono text-[var(--muted)] shrink-0">
+                            {new Date(entry.created_at).toLocaleString()}
                           </span>
                         </div>
-                        <span className="text-[11px] font-mono text-[var(--muted)] shrink-0">
-                          {new Date(entry.created_at).toLocaleString()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                    {hiddenActivityCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setActivityExpanded((prev) => !prev)}
+                        className="w-full py-1.5 rounded-sm border border-[var(--border)] bg-[var(--elevated)] hover:bg-[var(--subtle)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text)] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                            activityExpanded ? 'rotate-180' : ''
+                          }`}
+                        />
+                        {activityExpanded
+                          ? 'Collapse older activity'
+                          : `Show ${hiddenActivityCount} older ${hiddenActivityCount === 1 ? 'entry' : 'entries'}`}
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </section>
+
+            {/* Disconnect Confirmation Modal */}
+            <ModalPortal
+              isOpen={Boolean(disconnectTarget)}
+              onClose={() => {
+                if (!isDisconnecting) setDisconnectTarget(null);
+              }}
+            >
+              {disconnectTarget && (
+                <div
+                  className="fixed inset-0 z-[125] flex items-center justify-center bg-black/45 p-4 animate-in fade-in duration-150"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget && !isDisconnecting) setDisconnectTarget(null);
+                  }}
+                >
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="mcp-disconnect-title"
+                    className="w-full max-w-md rounded-md border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden text-[var(--text)] font-sans"
+                  >
+                    <div className="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-sm border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                          {disconnectTarget.mode === 'single' ? (
+                            <McpClientIcon name={disconnectTarget.label} className="w-3.5 h-3.5" />
+                          ) : (
+                            <Unplug className="w-3.5 h-3.5" />
+                          )}
+                        </div>
+                        <h3 id="mcp-disconnect-title" className="text-sm font-semibold truncate">
+                          {disconnectTarget.mode === 'single'
+                            ? `Disconnect ${disconnectTarget.label}?`
+                            : `Disconnect all (${disconnectTarget.count}) apps?`}
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isDisconnecting}
+                        onClick={() => setDisconnectTarget(null)}
+                        className="p-1 rounded-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--elevated)] cursor-pointer disabled:opacity-50"
+                        aria-label="Cancel disconnect"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="px-5 py-4 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
+                      <p>
+                        {disconnectTarget.mode === 'single' ? (
+                          <>
+                            <strong className="text-[var(--text)]">{disconnectTarget.label}</strong> will immediately lose access to your WriterMD MCP bridge.
+                          </>
+                        ) : (
+                          <>
+                            All <strong className="text-[var(--text)]">{disconnectTarget.count}</strong> connected AI apps will immediately lose access to your WriterMD MCP bridge.
+                          </>
+                        )}
+                      </p>
+                      <p>Any pending approval requests will be rejected. You can reconnect anytime by re-authorizing.</p>
+                    </div>
+                    <div className="px-5 py-3 border-t border-[var(--border)] bg-[var(--elevated)] flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        disabled={isDisconnecting}
+                        onClick={() => setDisconnectTarget(null)}
+                        className="px-3.5 py-1.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--subtle)] transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isDisconnecting}
+                        onClick={() => void handleConfirmDisconnect()}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Unplug className="w-3.5 h-3.5" />
+                        {isDisconnecting ? 'Disconnecting…' : 'Disconnect'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </ModalPortal>
           </>
         )}
       </main>

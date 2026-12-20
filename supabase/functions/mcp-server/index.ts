@@ -22,6 +22,13 @@ interface AuthContext {
   allowedActions: 'read_only' | 'read_write';
   allowTrash: boolean;
   primaryDeviceId: string | null;
+  trustReadUntil: string | null;
+}
+
+function isTrustReadActive(ctx: AuthContext): boolean {
+  if (!ctx.trustReadUntil) return false;
+  const expiresMs = Date.parse(ctx.trustReadUntil);
+  return !Number.isNaN(expiresMs) && expiresMs > Date.now();
 }
 
 const PHASE1_TOOLS = [
@@ -347,7 +354,7 @@ async function authenticateBearer(
   const [{ data: conn }, { data: settings }] = await Promise.all([
     supabase
       .from('mcp_connections')
-      .select('id, client_label, scope_mode, allowed_actions, allow_trash, status, last_reauth_at, last_used_at, created_at')
+      .select('*')
       .eq('id', tokenRow.connection_id)
       .eq('user_id', tokenRow.user_id)
       .maybeSingle(),
@@ -383,6 +390,7 @@ async function authenticateBearer(
       allowedActions: conn.allowed_actions,
       allowTrash: Boolean(conn.allow_trash),
       primaryDeviceId: settings?.primary_device_id ?? null,
+      trustReadUntil: typeof conn.trust_read_until === 'string' ? conn.trust_read_until : null,
     },
   };
 }
@@ -724,6 +732,7 @@ Deno.serve(async (req) => {
     if (!query) return mcpError(id, -32602, 'query is required.');
 
     const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const trustActive = isTrustReadActive(ctx);
     const { data: created, error: insErr } = await supabase
       .from('mcp_requests')
       .insert({
@@ -731,7 +740,8 @@ Deno.serve(async (req) => {
         connection_id: ctx.connectionId,
         action: 'search',
         request_meta: { query, client_label: ctx.clientLabel },
-        status: 'pending',
+        status: trustActive ? 'approved' : 'pending',
+        approved_at: trustActive ? new Date().toISOString() : null,
         expires_at: expiresAt,
       })
       .select('id')
@@ -739,9 +749,25 @@ Deno.serve(async (req) => {
 
     if (insErr || !created) return mcpError(id, -32000, 'Failed to create search approval request.');
 
+    if (trustActive) {
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, created.id);
+      if (bridgeRes.ok) {
+        await consumeApprovedRequest(supabase, created.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'search', null, 'allowed');
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'ok', results: bridgeRes.payload }) }],
+        });
+      }
+      return mcpResult(id, {
+        isError: true,
+        content: [{ type: 'text', text: bridgeRes.reason }],
+      });
+    }
+
     await notifyNewRequest(supabase, ctx.userId, {
       request_id: created.id,
       action: 'search',
+      connection_id: ctx.connectionId,
       client_label: ctx.clientLabel,
       query,
       expires_at: expiresAt,
@@ -791,6 +817,7 @@ Deno.serve(async (req) => {
       : (sections.length > 0 ? 'section' : 'full');
 
     const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
+    const trustActive = isTrustReadActive(ctx);
     const { data: created, error: insErr } = await supabase
       .from('mcp_requests')
       .insert({
@@ -799,7 +826,8 @@ Deno.serve(async (req) => {
         action: 'read',
         doc_id: docId,
         request_meta: { sections, context_mode: contextMode, client_label: ctx.clientLabel },
-        status: 'pending',
+        status: trustActive ? 'approved' : 'pending',
+        approved_at: trustActive ? new Date().toISOString() : null,
         expires_at: expiresAt,
       })
       .select('id')
@@ -807,11 +835,27 @@ Deno.serve(async (req) => {
 
     if (insErr || !created) return mcpError(id, -32000, 'Failed to create read approval request.');
 
+    if (trustActive) {
+      const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, created.id);
+      if (bridgeRes.ok) {
+        await consumeApprovedRequest(supabase, created.id);
+        await bumpLastUsedAndLog(supabase, ctx, 'read', docId, 'allowed');
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'ok', ...(bridgeRes.payload as Record<string, unknown>) }) }],
+        });
+      }
+      return mcpResult(id, {
+        isError: true,
+        content: [{ type: 'text', text: bridgeRes.reason }],
+      });
+    }
+
     await notifyNewRequest(supabase, ctx.userId, {
       request_id: created.id,
       action: 'read',
       doc_id: docId,
       sections,
+      connection_id: ctx.connectionId,
       client_label: ctx.clientLabel,
       expires_at: expiresAt,
     });
@@ -1693,6 +1737,7 @@ Deno.serve(async (req) => {
     await notifyNewRequest(supabase, ctx.userId, {
       request_id: created.id,
       action: 'create',
+      connection_id: ctx.connectionId,
       client_label: ctx.clientLabel,
       expires_at: expiresAt,
       proposal: { kind: 'create', title, content },
@@ -1770,6 +1815,7 @@ Deno.serve(async (req) => {
       request_id: created.id,
       action,
       doc_id: docId,
+      connection_id: ctx.connectionId,
       client_label: ctx.clientLabel,
       expires_at: expiresAt,
       proposal: { kind: action, position, addition },
@@ -1866,6 +1912,7 @@ Deno.serve(async (req) => {
       request_id: created.id,
       action: 'edit',
       doc_id: docId,
+      connection_id: ctx.connectionId,
       client_label: ctx.clientLabel,
       expires_at: expiresAt,
       proposal: { kind: 'edit', base_version_hash: baseVersionHash, edits },
@@ -1932,6 +1979,7 @@ Deno.serve(async (req) => {
       request_id: created.id,
       action: 'trash',
       doc_id: docId,
+      connection_id: ctx.connectionId,
       client_label: ctx.clientLabel,
       expires_at: expiresAt,
       proposal: { kind: 'trash' },

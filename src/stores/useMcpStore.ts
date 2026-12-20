@@ -113,18 +113,45 @@ export const useMcpStore = create<McpState>((set, get) => ({
       return { ephemeralProposals: next };
     }),
   enableTrustReadSession: (connectionId, durationMs = TRUST_READ_DURATION_MS) => {
+    const expiresAtMs = Date.now() + durationMs;
     const next = {
       ...readTrustReadSessions(),
-      [connectionId]: Date.now() + durationMs,
+      [connectionId]: expiresAtMs,
     };
     writeTrustReadSessions(next);
-    set({ trustReadSessions: next });
+    set((state) => ({
+      trustReadSessions: next,
+      connections: state.connections.map((c) =>
+        c.id === connectionId ? { ...c, trust_read_until: new Date(expiresAtMs).toISOString() } : c,
+      ),
+    }));
+    const conn = get().connections.find((c) => c.id === connectionId);
+    if (supabase && conn) {
+      void supabase
+        .from('mcp_connections')
+        .update({ trust_read_until: new Date(expiresAtMs).toISOString() })
+        .eq('id', connectionId)
+        .eq('user_id', conn.user_id);
+    }
   },
   clearTrustReadSession: (connectionId) => {
     const next = { ...readTrustReadSessions() };
     delete next[connectionId];
     writeTrustReadSessions(next);
-    set({ trustReadSessions: next });
+    set((state) => ({
+      trustReadSessions: next,
+      connections: state.connections.map((c) =>
+        c.id === connectionId ? { ...c, trust_read_until: null } : c,
+      ),
+    }));
+    const conn = get().connections.find((c) => c.id === connectionId);
+    if (supabase && conn) {
+      void supabase
+        .from('mcp_connections')
+        .update({ trust_read_until: null })
+        .eq('id', connectionId)
+        .eq('user_id', conn.user_id);
+    }
   },
   isTrustReadActive: (connectionId) => {
     const expiresAt = get().trustReadSessions[connectionId] ?? readTrustReadSessions()[connectionId];
@@ -154,12 +181,27 @@ export const useMcpStore = create<McpState>((set, get) => ({
       ]);
 
       const settings = settingsRes.data as McpSettings | null;
+      const connections = (connsRes.data as McpConnection[] | null) ?? [];
       const pendingRequests = (reqsRes.data as McpRequest[] | null) ?? [];
+      const mergedTrust = readTrustReadSessions();
+      const now = Date.now();
+      for (const c of connections) {
+        if (c.trust_read_until) {
+          const parsed = Date.parse(c.trust_read_until);
+          if (!Number.isNaN(parsed) && parsed > now) {
+            mergedTrust[c.id] = parsed;
+          } else {
+            delete mergedTrust[c.id];
+          }
+        }
+      }
+      writeTrustReadSessions(mergedTrust);
       set({
         settings,
-        connections: (connsRes.data as McpConnection[] | null) ?? [],
+        connections,
         pendingRequests,
         activityLog: (logRes.data as McpActivityLogEntry[] | null) ?? [],
+        trustReadSessions: mergedTrust,
         activeModalRequestId: get().activeModalRequestId ?? pendingRequests[0]?.id ?? null,
         isLoading: false,
       });

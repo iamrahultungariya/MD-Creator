@@ -1,8 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Trash2, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  Check,
+  Lock,
+  Search,
+  ShieldCheck,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { db, type DocumentMetadata } from '../../db';
 import { supabase } from '../../lib/supabase';
 import { isDocumentMcpEligible } from '../../services/mcpBridgeService';
+import { McpClientIcon } from './McpClientIcon';
 
 interface McpOAuthAuthorizeCardProps {
   searchParams: URLSearchParams;
@@ -34,6 +44,9 @@ function defaultClientLabel(redirectUrl: URL | null): string {
   if (host === 'claude.ai' || host.endsWith('.claude.ai')) {
     return 'Claude';
   }
+  if (host === 'gemini.google.com' || host.endsWith('.google.com')) {
+    return 'Gemini';
+  }
   if (host === 'grok.com' || host.endsWith('.grok.com') || host === 'x.ai' || host.endsWith('.x.ai')) {
     return 'Grok';
   }
@@ -64,6 +77,7 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
   const [allowTrash, setAllowTrash] = useState(false);
   const [eligibleDocs, setEligibleDocs] = useState<DocumentMetadata[]>([]);
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
+  const [docSearch, setDocSearch] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,6 +100,12 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
       active = false;
     };
   }, []);
+
+  const filteredDocs = useMemo(() => {
+    const q = docSearch.trim().toLowerCase();
+    if (!q) return eligibleDocs;
+    return eligibleDocs.filter((d) => (d.title || 'Untitled').toLowerCase().includes(q));
+  }, [eligibleDocs, docSearch]);
 
   const toggleDoc = (docId: string) => {
     setSelectedDocIds((prev) =>
@@ -157,9 +177,9 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
 
   if (!paramsValid) {
     return (
-      <section className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/20 p-5 space-y-2">
+      <section className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/20 p-5 space-y-2.5">
         <div className="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-200">
-          <AlertTriangle className="w-4 h-4" />
+          <AlertTriangle className="w-4 h-4 shrink-0" />
           Invalid OAuth authorization request
         </div>
         <p className="text-xs text-[var(--muted)] leading-relaxed">
@@ -172,44 +192,65 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
   }
 
   return (
-    <section className="rounded-md border border-brand-200 dark:border-brand-900 bg-[var(--surface)] overflow-hidden">
-      <div className="px-4 py-3 border-b border-[var(--border)] bg-brand-50/50 dark:bg-brand-950/20 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
-          <img src="/logo.png" alt="WriterMD" className="w-5 h-5 rounded-sm object-contain" />
-          Authorize AI app connection
+    <section className="rounded-lg border border-brand-200 dark:border-brand-900/80 bg-[var(--surface)] shadow-lg overflow-hidden">
+      {/* Polished Handshake Header */}
+      <div className="px-5 py-5 border-b border-[var(--border)] bg-gradient-to-b from-brand-50/70 to-transparent dark:from-brand-950/30 dark:to-transparent flex flex-col items-center text-center gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-md border border-[var(--border)] bg-[var(--surface)] shadow-xs flex items-center justify-center">
+            <img src="/logo.png" alt="WriterMD" className="w-7 h-7 rounded-sm object-contain" />
+          </div>
+          <ArrowLeftRight className="w-4 h-4 text-[var(--muted)]" />
+          <div className="w-11 h-11 rounded-md border border-[var(--border)] bg-[var(--surface)] shadow-xs flex items-center justify-center text-[var(--text)]">
+            <McpClientIcon name={clientLabel || redirectUrl?.hostname} className="w-6 h-6" />
+          </div>
         </div>
-        <span className="text-[10px] font-mono text-[var(--muted)] truncate max-w-[200px]">
-          {redirectUrl?.hostname}
-        </span>
+
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold tracking-tight text-[var(--text)]">
+            Connect {clientLabel || 'AI Client'} to WriterMD
+          </h2>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--elevated)] text-[10px] font-mono text-[var(--muted)]">
+            <Lock className="w-2.5 h-2.5 text-emerald-500" />
+            <span>Redirect: {redirectUrl?.hostname}</span>
+          </div>
+        </div>
       </div>
 
-      <div className="p-4 space-y-4">
-        <p className="text-xs text-[var(--muted)] leading-relaxed">
-          Choose what <span className="font-semibold text-[var(--text)]">{clientLabel || 'this client'}</span> can
-          request through your WriterMD Live Bridge. Every search, read, edit, and Trash action still asks for
-          explicit approval inside WriterMD.
+      {/* Body */}
+      <div className="p-5 space-y-4">
+        <p className="text-xs text-[var(--muted)] leading-relaxed text-center max-w-lg mx-auto">
+          Grant <strong className="text-[var(--text)]">{clientLabel || 'this client'}</strong> access to your
+          WriterMD Live Bridge. Edits and Trash actions always require review; you can enable{' '}
+          <strong className="text-[var(--text)]">Trust Reads</strong> anytime for faster lookups.
         </p>
 
+        {/* Connection Label */}
         <div className="space-y-1.5">
           <label className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
-            Connection label
+            Connection name
           </label>
-          <input
-            type="text"
-            value={clientLabel}
-            onChange={(e) => setClientLabel(e.target.value)}
-            maxLength={60}
-            className="w-full px-3 py-1.5 rounded-sm border border-[var(--border)] bg-[var(--elevated)] text-xs text-[var(--text)] focus:outline-none focus:border-brand-500"
-            placeholder="ChatGPT"
-          />
+          <div className="relative flex items-center">
+            <span className="absolute left-3 text-[var(--muted)] pointer-events-none">
+              <McpClientIcon name={clientLabel || redirectUrl?.hostname} className="w-4 h-4" />
+            </span>
+            <input
+              type="text"
+              value={clientLabel}
+              onChange={(e) => setClientLabel(e.target.value)}
+              maxLength={60}
+              className="w-full pl-9 pr-3 py-2 rounded-md border border-[var(--border)] bg-[var(--elevated)] text-xs font-medium text-[var(--text)] focus:outline-none focus:border-brand-500 transition-colors"
+              placeholder="ChatGPT"
+            />
+          </div>
         </div>
 
+        {/* Permissions Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-          <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2">
             <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
               Document scope
             </p>
-            <div className="flex gap-1">
+            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-sm bg-[var(--surface)] border border-[var(--border)]">
               {([
                 ['all_eligible', 'All eligible'],
                 ['selected', 'Selected docs'],
@@ -218,10 +259,10 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
                   key={mode}
                   type="button"
                   onClick={() => setScopeMode(mode)}
-                  className={`flex-1 py-1 px-2 rounded-sm border font-medium transition-colors cursor-pointer ${
+                  className={`py-1.5 px-2 rounded-sm font-medium transition-colors cursor-pointer ${
                     scopeMode === mode
-                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)]'
-                      : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
+                      ? 'bg-brand-600 text-white shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   {label}
@@ -230,11 +271,11 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
             </div>
           </div>
 
-          <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2">
             <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
               Allowed actions
             </p>
-            <div className="flex gap-1">
+            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-sm bg-[var(--surface)] border border-[var(--border)]">
               {([
                 ['read_only', 'Read only'],
                 ['read_write', 'Read & edit'],
@@ -243,10 +284,10 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
                   key={perm}
                   type="button"
                   onClick={() => setAllowedActions(perm)}
-                  className={`flex-1 py-1 px-2 rounded-sm border font-medium transition-colors cursor-pointer ${
+                  className={`py-1.5 px-2 rounded-sm font-medium transition-colors cursor-pointer ${
                     allowedActions === perm
-                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)]'
-                      : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
+                      ? 'bg-brand-600 text-white shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   {label}
@@ -256,21 +297,38 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
           </div>
         </div>
 
+        {/* Selected Docs Picker */}
         {scopeMode === 'selected' && (
-          <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
-              Select eligible documents ({selectedDocIds.length} selected)
-            </p>
-            {eligibleDocs.length === 0 ? (
+          <div className="rounded-md border border-[var(--border)] bg-[var(--elevated)] p-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
+                Select documents ({selectedDocIds.length} selected)
+              </p>
+              {eligibleDocs.length > 0 && (
+                <div className="relative w-44">
+                  <Search className="w-3 h-3 absolute left-2 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
+                  <input
+                    type="text"
+                    value={docSearch}
+                    onChange={(e) => setDocSearch(e.target.value)}
+                    placeholder="Filter titles…"
+                    className="w-full pl-6 pr-2 py-1 rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[11px] text-[var(--text)] focus:outline-none focus:border-brand-500"
+                  />
+                </div>
+              )}
+            </div>
+            {filteredDocs.length === 0 ? (
               <p className="text-[11px] text-[var(--muted)]">
-                No eligible documents found in this browser yet. You can still authorize and add documents later.
+                {eligibleDocs.length === 0
+                  ? 'No eligible documents found in this browser yet. You can authorize and add documents later.'
+                  : 'No documents match your filter.'}
               </p>
             ) : (
-              <div className="max-h-40 overflow-y-auto divide-y divide-[var(--border)] rounded-sm border border-[var(--border)] bg-[var(--surface)]">
-                {eligibleDocs.map((doc) => (
+              <div className="max-h-44 overflow-y-auto divide-y divide-[var(--border)] rounded-sm border border-[var(--border)] bg-[var(--surface)]">
+                {filteredDocs.map((doc) => (
                   <label
                     key={doc.id}
-                    className="flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-[var(--elevated)] cursor-pointer"
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-[var(--elevated)] cursor-pointer transition-colors"
                   >
                     <input
                       type="checkbox"
@@ -286,47 +344,55 @@ export const McpOAuthAuthorizeCard: React.FC<McpOAuthAuthorizeCardProps> = ({
           </div>
         )}
 
-        <label className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer">
+        {/* Trash Toggle */}
+        <label className="rounded-md border border-[var(--border)] bg-[var(--elevated)] px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:border-[var(--border-strong)] transition-colors">
           <div className="space-y-0.5">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] flex items-center gap-1">
-              <Trash2 className="w-3 h-3" />
+            <p className="text-[11px] font-semibold text-[var(--text)] flex items-center gap-1.5">
+              <Trash2 className="w-3.5 h-3.5 text-[var(--muted)]" />
               Allow move to Trash
             </p>
-            <p className="text-[10px] text-[var(--muted)]">Off by default. Permanent delete is never allowed.</p>
+            <p className="text-[10px] text-[var(--muted)]">Off by default. Permanent delete is never available over MCP.</p>
           </div>
           <input
             type="checkbox"
             checked={allowTrash}
             onChange={(e) => setAllowTrash(e.target.checked)}
-            className="accent-[var(--color-brand-600)]"
+            className="accent-[var(--color-brand-600)] w-4 h-4 shrink-0"
           />
         </label>
 
         {error && (
-          <p className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-sm px-3 py-2">
+          <p className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-md px-3 py-2">
             {error}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
-          <button
-            type="button"
-            onClick={handleDeny}
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <X className="w-3.5 h-3.5" />
-            Deny
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleAuthorize()}
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-sm bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <Check className="w-3.5 h-3.5" />
-            {isSubmitting ? 'Authorizing…' : 'Authorize'}
-          </button>
+        {/* Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+          <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--muted)]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            PKCE S256 · Revoke anytime in WriterMD MCP
+          </span>
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={handleDeny}
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--elevated)] transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <X className="w-3.5 h-3.5" />
+              Deny
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleAuthorize()}
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Check className="w-3.5 h-3.5" />
+              {isSubmitting ? 'Authorizing…' : 'Authorize & Connect'}
+            </button>
+          </div>
         </div>
       </div>
     </section>

@@ -69,6 +69,16 @@ Deno.serve(async (req) => {
     const clientName = typeof rawName === 'string' && rawName.trim() ? rawName.trim().slice(0, 80) : 'MCP Client';
     const clientId = generateOpaqueToken('wmcp_client', 18);
 
+    // Persist DCR client metadata so authorize/token flows can trace registered clients
+    const { error: regErr } = await supabase.from('mcp_oauth_clients').insert({
+      client_id: clientId,
+      client_name: clientName,
+      redirect_uris: redirectUris,
+    });
+    if (regErr) {
+      console.warn('[mcp-oauth] failed to persist DCR client:', regErr.message);
+    }
+
     return jsonResponse(
       {
         client_id: clientId,
@@ -96,9 +106,18 @@ Deno.serve(async (req) => {
       );
     }
 
+    const clientId = url.searchParams.get('client_id')?.trim() || '';
+    if (!clientId || clientId.length > 128) {
+      return jsonResponse(
+        { error: 'invalid_request', error_description: 'A valid client_id is required.' },
+        400,
+        oauthNoStoreHeaders,
+      );
+    }
+
     const codeChallenge = url.searchParams.get('code_challenge')?.trim() || '';
     const codeChallengeMethod = url.searchParams.get('code_challenge_method')?.trim() || '';
-    if (codeChallenge && (codeChallengeMethod !== 'S256' || !isValidPkceChallenge(codeChallenge))) {
+    if (!codeChallenge || codeChallengeMethod !== 'S256' || !isValidPkceChallenge(codeChallenge)) {
       return jsonResponse(
         { error: 'invalid_request', error_description: 'PKCE code_challenge with method S256 is required.' },
         400,

@@ -38,6 +38,7 @@ export interface McpConnection {
   status: McpConnectionStatus;
   last_reauth_at: string;
   last_used_at: string | null;
+  trust_read_until?: string | null;
   created_at: string;
   revoked_at: string | null;
 }

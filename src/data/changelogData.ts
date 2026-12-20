@@ -58,13 +58,77 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '4.1.0',
+    versionLabel: 'v4.1.0',
+    date: 'December 2026',
+    title: 'Faster MCP Reads, Refined Dashboard & OAuth Hardening',
+    summary:
+      'v4.1.0 makes connecting and using WriterMD MCP noticeably smoother. Trust Reads now syncs to the server for single-call search and read requests, OAuth client registrations are persisted with early request validation, and the MCP dashboard and authorization screen have been upgraded for clarity and control.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Version', value: 'v4.1.0' },
+      { label: 'Release', value: 'Feature Update' },
+      { label: 'Clients', value: 'ChatGPT · Gemini · Claude · Grok · Muse' },
+    ],
+    items: [
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Server-Synced Trust Reads',
+        description:
+          'Enabling Trust Reads now syncs the active session window to your connection record, allowing approved search and read requests to complete directly in a single call through your open WriterMD Live Bridge without duplicate prompts.',
+        badge: 'MCP',
+      },
+      {
+        section: 'ui',
+        type: 'added',
+        title: 'Brand Icons for Connected AI Clients',
+        description:
+          'Added crisp, theme-aware inline SVG icons for ChatGPT, Gemini, Claude, Grok, and Muse across the setup guide, connected apps list, recent activity log, disconnect dialog, and OAuth consent screen.',
+        badge: 'UI',
+      },
+      {
+        section: 'ui',
+        type: 'changed',
+        title: 'Upgraded OAuth Authorization Screen',
+        description:
+          'Redesigned the MCP authorization card with a WriterMD-to-client connection header, verified redirect domain badge, cleaner scope and permission toggles, and a searchable document picker for selected-scope access.',
+        badge: 'OAuth',
+      },
+      {
+        section: 'ux',
+        type: 'changed',
+        title: 'Collapsible Tools, Compact Activity & Cleaner Connections',
+        description:
+          'Grouped Available MCP tools into three independent collapsible category dropdowns, limited Recent activity to the latest 5 entries with an expandable toggle for older logs, and hid disconnected clients from the active connections list.',
+        badge: 'UX',
+      },
+      {
+        section: 'ux',
+        type: 'added',
+        title: 'Disconnect Confirmation Dialog',
+        description:
+          'Added a confirmation modal for both single-app Disconnect and Disconnect all actions, clearly showing that pending requests will be rejected and the client will need to re-authorize to reconnect.',
+        badge: 'Safety',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'Reliable Trust Reads Broadcasts & OAuth Hardening',
+        description:
+          'Included connection_id across every MCP broadcast notification so active Trust Reads sessions are detected reliably on the fast path, persisted dynamic client registrations (RFC 7591), added early PKCE/client_id validation on GET /authorize, and added automated OAuth contract and schema regression tests.',
+        badge: 'Fix',
+      },
+    ],
+  },
+  {
     version: '4.0.1',
     versionLabel: 'v4.0.1',
     date: 'December 2026',
     title: 'MCP Security Hardening, Muse & Grok Support',
     summary:
       'v4.0.1 is a security and compatibility patch for WriterMD MCP. It adds full same-domain OAuth 2.1 support for Muse, setup guidance and client detection for Grok, atomic replay protection across OAuth codes and approval requests, stricter PKCE & redirect validation, and MCP notification compliance.',
-    tag: 'Latest',
+    tag: 'Stable',
     metrics: [
       { label: 'Version', value: 'v4.0.1' },
       { label: 'Release', value: 'Patch Update' },
