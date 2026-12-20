@@ -8,8 +8,11 @@ import {
   buildOAuthMetadata,
   evaluateConnectionHealth,
   generateOpaqueToken,
+  isAllowedRedirectUri,
+  isValidPkceChallenge,
   jsonResponse,
   mcpCorsHeaders,
+  oauthNoStoreHeaders,
   resolvePublicOrigin,
   sha256Hex,
   verifyPkceS256,
@@ -31,7 +34,7 @@ Deno.serve(async (req) => {
   const path = url.pathname.replace(/^(?:\/functions\/v1)?\/mcp-oauth/, '') || '/';
   const publicOrigin = resolvePublicOrigin(url, supabaseUrl);
   const baseUrl = `${publicOrigin}/functions/v1/mcp-oauth`;
-  const appOrigin = (Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.app').replace(/\/+$/, '');
+  const appOrigin = (Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.vercel.app').replace(/\/+$/, '');
 
   // 1. OAuth 2.1 Authorization Server Metadata
   if (
@@ -52,7 +55,7 @@ Deno.serve(async (req) => {
 
     const rawRedirects = (body as Record<string, unknown>).redirect_uris;
     const redirectUris = Array.isArray(rawRedirects)
-      ? rawRedirects.filter((u): u is string => typeof u === 'string' && /^https?:\/\//i.test(u))
+      ? rawRedirects.filter((u): u is string => typeof u === 'string' && isAllowedRedirectUri(u) !== null)
       : [];
 
     if (redirectUris.length === 0) {
@@ -79,6 +82,43 @@ Deno.serve(async (req) => {
       },
       201,
     );
+  }
+
+  // 1c. Same-domain OAuth Authorization Endpoint (redirects to WriterMD consent UI)
+  // Required by clients like Muse that enforce same-domain authorization & token endpoints.
+  if (req.method === 'GET' && path === '/authorize') {
+    const redirectUri = url.searchParams.get('redirect_uri')?.trim() || '';
+    if (!redirectUri || !isAllowedRedirectUri(redirectUri)) {
+      return jsonResponse(
+        { error: 'invalid_request', error_description: 'A valid https (or localhost) redirect_uri is required.' },
+        400,
+        oauthNoStoreHeaders,
+      );
+    }
+
+    const codeChallenge = url.searchParams.get('code_challenge')?.trim() || '';
+    const codeChallengeMethod = url.searchParams.get('code_challenge_method')?.trim() || '';
+    if (codeChallenge && (codeChallengeMethod !== 'S256' || !isValidPkceChallenge(codeChallenge))) {
+      return jsonResponse(
+        { error: 'invalid_request', error_description: 'PKCE code_challenge with method S256 is required.' },
+        400,
+        oauthNoStoreHeaders,
+      );
+    }
+
+    const target = new URL(`${appOrigin}/mcp`);
+    url.searchParams.forEach((value, key) => {
+      target.searchParams.set(key, value);
+    });
+    target.searchParams.set('oauth', 'authorize');
+
+    return new Response(null, {
+      status: 302,
+      headers: {
+        ...oauthNoStoreHeaders,
+        Location: target.toString(),
+      },
+    });
   }
 
   // 2. Issue Authorization Code (called by authenticated WriterMD web UI after user consent)
@@ -114,15 +154,27 @@ Deno.serve(async (req) => {
 
     if (
       typeof client_id !== 'string' ||
+      client_id.trim().length === 0 ||
+      client_id.trim().length > 128 ||
       typeof redirect_uri !== 'string' ||
+      !isAllowedRedirectUri(redirect_uri.trim()) ||
       typeof code_challenge !== 'string' ||
+      !isValidPkceChallenge(code_challenge.trim()) ||
       code_challenge_method !== 'S256'
     ) {
       return jsonResponse(
-        { error: 'invalid_request', error_description: 'client_id, redirect_uri, code_challenge, and S256 method are required.' },
+        { error: 'invalid_request', error_description: 'Valid client_id, https/localhost redirect_uri, PKCE code_challenge, and S256 method are required.' },
         400,
+        oauthNoStoreHeaders,
       );
     }
+    const normalizedClientId = client_id.trim();
+    const normalizedRedirectUri = redirect_uri.trim();
+    const normalizedCodeChallenge = code_challenge.trim();
+    const normalizedClientLabel =
+      typeof client_label === 'string' && client_label.trim()
+        ? client_label.trim().slice(0, 80)
+        : 'Connected AI Client';
 
     // Create or re-authorize connection with fresh last_reauth_at timestamp
     const nowIso = new Date().toISOString();
@@ -132,7 +184,7 @@ Deno.serve(async (req) => {
       const { data: updated, error: updErr } = await supabase
         .from('mcp_connections')
         .update({
-          client_label: typeof client_label === 'string' && client_label.trim() ? client_label.trim() : 'Connected AI Client',
+          client_label: normalizedClientLabel,
           scope_mode: scope_mode === 'all_eligible' ? 'all_eligible' : 'selected',
           allowed_actions: allowed_actions === 'read_only' ? 'read_only' : 'read_write',
           allow_trash: Boolean(allow_trash),
@@ -153,8 +205,8 @@ Deno.serve(async (req) => {
         .from('mcp_connections')
         .insert({
           user_id: user.id,
-          client_id,
-          client_label: typeof client_label === 'string' && client_label.trim() ? client_label.trim() : 'Connected AI Client',
+          client_id: normalizedClientId,
+          client_label: normalizedClientLabel,
           scope_mode: scope_mode === 'all_eligible' ? 'all_eligible' : 'selected',
           allowed_actions: allowed_actions === 'read_only' ? 'read_only' : 'read_write',
           allow_trash: Boolean(allow_trash),
@@ -194,9 +246,9 @@ Deno.serve(async (req) => {
       code_hash: codeHash,
       user_id: user.id,
       connection_id: activeConnId,
-      client_id,
-      redirect_uri,
-      code_challenge,
+      client_id: normalizedClientId,
+      redirect_uri: normalizedRedirectUri,
+      code_challenge: normalizedCodeChallenge,
       code_challenge_method: 'S256',
       expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
     });
@@ -246,21 +298,27 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'invalid_grant', error_description: 'PKCE verification failed.' }, 400);
       }
 
-      // Mark code used atomically
-      const { error: markErr } = await supabase
+      // Mark code used atomically (select ensures 0-row replay races are rejected)
+      const { data: marked, error: markErr } = await supabase
         .from('mcp_oauth_codes')
         .update({ used_at: new Date().toISOString() })
         .eq('code_hash', codeHash)
-        .is('used_at', null);
-      if (markErr) {
-        return jsonResponse({ error: 'invalid_grant', error_description: 'Authorization code already used.' }, 400);
+        .is('used_at', null)
+        .select('id')
+        .maybeSingle();
+      if (markErr || !marked) {
+        return jsonResponse(
+          { error: 'invalid_grant', error_description: 'Authorization code already used.' },
+          400,
+          oauthNoStoreHeaders,
+        );
       }
 
       const accessToken = generateOpaqueToken('wmcp_at', 32);
       const refreshToken = generateOpaqueToken('wmcp_rt', 32);
       const [accessHash, refreshHash] = await Promise.all([sha256Hex(accessToken), sha256Hex(refreshToken)]);
 
-      await supabase.from('mcp_oauth_tokens').insert({
+      const { error: tokenInsErr } = await supabase.from('mcp_oauth_tokens').insert({
         user_id: codeRow.user_id,
         connection_id: codeRow.connection_id,
         access_token_hash: accessHash,
@@ -268,6 +326,13 @@ Deno.serve(async (req) => {
         access_expires_at: new Date(Date.now() + ACCESS_TOKEN_TTL_SEC * 1000).toISOString(),
         refresh_expires_at: new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString(),
       });
+      if (tokenInsErr) {
+        return jsonResponse(
+          { error: 'server_error', error_description: 'Failed to issue access token.' },
+          500,
+          oauthNoStoreHeaders,
+        );
+      }
 
       return jsonResponse({
         access_token: accessToken,
@@ -275,7 +340,7 @@ Deno.serve(async (req) => {
         expires_in: ACCESS_TOKEN_TTL_SEC,
         refresh_token: refreshToken,
         scope: 'mcp:read mcp:write',
-      });
+      }, 200, oauthNoStoreHeaders);
     }
 
     if (grantType === 'refresh_token') {
@@ -303,7 +368,10 @@ Deno.serve(async (req) => {
       ]);
 
       if (!conn) {
-        return jsonResponse({ error: 'invalid_grant', error_description: 'Connection not found.' }, 401);
+        return jsonResponse({ error: 'invalid_grant', error_description: 'Connection not found.' }, 401, oauthNoStoreHeaders);
+      }
+      if (params.client_id && conn.client_id && params.client_id !== conn.client_id) {
+        return jsonResponse({ error: 'invalid_grant', error_description: 'Client ID mismatch.' }, 401, oauthNoStoreHeaders);
       }
 
       const health = evaluateConnectionHealth(conn, Boolean(settings?.enabled));
@@ -336,16 +404,24 @@ Deno.serve(async (req) => {
         token_type: 'Bearer',
         expires_in: ACCESS_TOKEN_TTL_SEC,
         scope: 'mcp:read mcp:write',
-      });
+      }, 200, oauthNoStoreHeaders);
     }
 
     return jsonResponse({ error: 'unsupported_grant_type' }, 400);
   }
 
-  // 4. Token revocation endpoint
+  // 4. Token revocation endpoint (RFC 7009: supports form-urlencoded & JSON)
   if (req.method === 'POST' && path === '/revoke') {
-    const body = await req.json().catch(() => ({}));
-    const token = typeof body.token === 'string' ? body.token : '';
+    const contentType = req.headers.get('content-type') || '';
+    let token = '';
+    if (contentType.includes('application/x-www-form-urlencoded')) {
+      const form = await req.formData();
+      const raw = form.get('token');
+      token = typeof raw === 'string' ? raw : '';
+    } else {
+      const body = await req.json().catch(() => ({}));
+      token = typeof body?.token === 'string' ? body.token : '';
+    }
     if (token) {
       const hash = await sha256Hex(token);
       const { data: tokenRow } = await supabase

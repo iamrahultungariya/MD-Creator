@@ -474,6 +474,20 @@ async function notifyNewRequest(supabase: SupabaseClient, userId: string, payloa
   });
 }
 
+async function consumeApprovedRequest(
+  supabase: SupabaseClient,
+  requestId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('mcp_requests')
+    .update({ status: 'consumed', consumed_at: new Date().toISOString() })
+    .eq('id', requestId)
+    .eq('status', 'approved')
+    .select('id')
+    .maybeSingle();
+  return !error && Boolean(data);
+}
+
 async function bumpLastUsedAndLog(
   supabase: SupabaseClient,
   ctx: AuthContext,
@@ -503,7 +517,7 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const appOrigin = (Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.app').replace(/\/+$/, '');
+  const appOrigin = (Deno.env.get('WRITERMD_APP_URL') || 'https://writermd.vercel.app').replace(/\/+$/, '');
   const reqUrl = new URL(req.url);
   const path = reqUrl.pathname.replace(/^(?:\/functions\/v1)?\/mcp-server/, '') || '/';
   const publicOrigin = resolvePublicOrigin(reqUrl, supabaseUrl);
@@ -569,8 +583,17 @@ Deno.serve(async (req) => {
     return mcpResult(id, {
       protocolVersion: '2025-03-26',
       capabilities: { tools: {} },
-      serverInfo: { name: 'writermd-mcp', version: '1.3.0-phase3' },
+      serverInfo: { name: 'writermd-mcp', version: '4.0.1' },
     });
+  }
+
+  // MCP JSON-RPC notifications (e.g. notifications/initialized) must return 202 Accepted, never -32601
+  if (rpc.method.startsWith('notifications/')) {
+    return new Response(null, { status: 202, headers: mcpCorsHeaders });
+  }
+
+  if (rpc.method === 'ping') {
+    return mcpResult(id, {});
   }
 
   if (rpc.method === 'tools/list') {
@@ -645,7 +668,7 @@ Deno.serve(async (req) => {
         .eq('action', 'search')
         .maybeSingle();
 
-      if (!reqRow) return mcpError(id, -32004, 'Search approval request not found.');
+      if (!reqRow || reqRow.request_meta?.sub_action) return mcpError(id, -32004, 'Search approval request not found.');
       if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
         await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
         await bumpLastUsedAndLog(supabase, ctx, 'search', null, 'expired');
@@ -687,7 +710,11 @@ Deno.serve(async (req) => {
         });
       }
 
-      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }],
+        });
+      }
       await bumpLastUsedAndLog(supabase, ctx, 'search', null, 'allowed');
       return mcpResult(id, {
         content: [{ type: 'text', text: JSON.stringify({ status: 'ok', results: bridgeRes.payload }) }],
@@ -817,7 +844,7 @@ Deno.serve(async (req) => {
       .eq('action', 'read')
       .maybeSingle();
 
-    if (!reqRow) return mcpError(id, -32004, 'Read approval request not found.');
+    if (!reqRow || reqRow.request_meta?.sub_action) return mcpError(id, -32004, 'Read approval request not found.');
     if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
       await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
       await bumpLastUsedAndLog(supabase, ctx, 'read', reqRow.doc_id, 'expired');
@@ -859,7 +886,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+    if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+      return mcpResult(id, {
+        content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }],
+      });
+    }
     await bumpLastUsedAndLog(supabase, ctx, 'read', reqRow.doc_id, 'allowed');
     return mcpResult(id, {
       content: [{ type: 'text', text: JSON.stringify({ status: 'ok', document: bridgeRes.payload }) }],
@@ -905,7 +936,7 @@ Deno.serve(async (req) => {
         .eq('action', 'search')
         .maybeSingle();
 
-      if (!reqRow) return mcpError(id, -32004, 'List approval request not found.');
+      if (!reqRow || reqRow.request_meta?.sub_action !== 'list') return mcpError(id, -32004, 'List approval request not found.');
       if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
         await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
         await bumpLastUsedAndLog(supabase, ctx, 'list_documents', null, 'expired');
@@ -936,7 +967,11 @@ Deno.serve(async (req) => {
       if (!bridgeRes.ok) {
         return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
       }
-      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }],
+        });
+      }
       await bumpLastUsedAndLog(supabase, ctx, 'list_documents', null, 'allowed');
       return mcpResult(id, {
         content: [{ type: 'text', text: JSON.stringify({ status: 'ok', documents: bridgeRes.payload }) }],
@@ -1005,7 +1040,7 @@ Deno.serve(async (req) => {
         .eq('action', 'search')
         .maybeSingle();
 
-      if (!reqRow) return mcpError(id, -32004, 'Related-docs approval request not found.');
+      if (!reqRow || reqRow.request_meta?.sub_action !== 'related') return mcpError(id, -32004, 'Related-docs approval request not found.');
       if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
         await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
         await bumpLastUsedAndLog(supabase, ctx, 'find_related_docs', reqRow.doc_id, 'expired');
@@ -1036,7 +1071,11 @@ Deno.serve(async (req) => {
       if (!bridgeRes.ok) {
         return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
       }
-      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+        return mcpResult(id, {
+          content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }],
+        });
+      }
       await bumpLastUsedAndLog(supabase, ctx, 'find_related_docs', reqRow.doc_id, 'allowed');
       return mcpResult(id, {
         content: [{ type: 'text', text: JSON.stringify({ status: 'ok', related: bridgeRes.payload }) }],
@@ -1219,7 +1258,7 @@ Deno.serve(async (req) => {
         .eq('action', 'read')
         .maybeSingle();
 
-      if (!reqRow) return mcpError(id, -32004, 'Outline approval request not found.');
+      if (!reqRow || reqRow.request_meta?.sub_action !== 'outline') return mcpError(id, -32004, 'Outline approval request not found.');
       if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
         await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
         await bumpLastUsedAndLog(supabase, ctx, 'get_document_outline', reqRow.doc_id, 'expired');
@@ -1235,7 +1274,9 @@ Deno.serve(async (req) => {
       }
       const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id);
       if (!bridgeRes.ok) return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
-      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }] });
+      }
       await bumpLastUsedAndLog(supabase, ctx, 'get_document_outline', reqRow.doc_id, 'allowed');
       return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'ok', outline: bridgeRes.payload }) }] });
     }
@@ -1310,7 +1351,7 @@ Deno.serve(async (req) => {
         .eq('action', 'read')
         .maybeSingle();
 
-      if (!reqRow) return mcpError(id, -32004, 'In-document search request not found.');
+      if (!reqRow || reqRow.request_meta?.sub_action !== 'search_in_doc') return mcpError(id, -32004, 'In-document search request not found.');
       if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
         await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
         await bumpLastUsedAndLog(supabase, ctx, 'search_inside_document', reqRow.doc_id, 'expired');
@@ -1326,7 +1367,9 @@ Deno.serve(async (req) => {
       }
       const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id);
       if (!bridgeRes.ok) return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
-      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }] });
+      }
       await bumpLastUsedAndLog(supabase, ctx, 'search_inside_document', reqRow.doc_id, 'allowed');
       return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'ok', result: bridgeRes.payload }) }] });
     }
@@ -1398,7 +1441,7 @@ Deno.serve(async (req) => {
         .eq('action', 'read')
         .maybeSingle();
 
-      if (!reqRow) return mcpError(id, -32004, 'Batch read request not found.');
+      if (!reqRow || reqRow.request_meta?.sub_action !== 'batch_read') return mcpError(id, -32004, 'Batch read request not found.');
       if (Date.parse(reqRow.expires_at) < Date.now() && reqRow.status !== 'consumed') {
         await supabase.from('mcp_requests').update({ status: 'expired' }).eq('id', reqRow.id);
         await bumpLastUsedAndLog(supabase, ctx, 'read_multiple_documents', null, 'expired');
@@ -1414,7 +1457,9 @@ Deno.serve(async (req) => {
       }
       const bridgeRes = await fetchFromLiveBridge(supabase, ctx.userId, reqRow.id, 12000);
       if (!bridgeRes.ok) return mcpResult(id, { isError: true, content: [{ type: 'text', text: bridgeRes.reason }] });
-      await supabase.from('mcp_requests').update({ status: 'consumed', consumed_at: new Date().toISOString() }).eq('id', reqRow.id);
+      if (!(await consumeApprovedRequest(supabase, reqRow.id))) {
+        return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'already_completed', request_id: reqRow.id }) }] });
+      }
       await bumpLastUsedAndLog(supabase, ctx, 'read_multiple_documents', null, 'allowed');
       return mcpResult(id, { content: [{ type: 'text', text: JSON.stringify({ status: 'ok', documents: bridgeRes.payload }) }] });
     }
@@ -1435,6 +1480,27 @@ Deno.serve(async (req) => {
       .filter((d) => d.doc_id.length > 0);
 
     if (batchDocs.length === 0) return mcpError(id, -32602, 'docs must be a non-empty array of { doc_id, sections?, mode? }.');
+
+    // Enforce selected scope server-side for every requested document in the batch
+    if (ctx.scopeMode === 'selected') {
+      const requestedIds = batchDocs.map((d) => d.doc_id);
+      const { data: allowedRows } = await supabase
+        .from('mcp_connection_documents')
+        .select('doc_id')
+        .eq('connection_id', ctx.connectionId)
+        .in('doc_id', requestedIds);
+      const allowedSet = new Set((allowedRows ?? []).map((r) => r.doc_id));
+      const unauthorized = requestedIds.filter((docId) => !allowedSet.has(docId));
+      if (unauthorized.length > 0) {
+        return mcpResult(id, {
+          isError: true,
+          content: [{
+            type: 'text',
+            text: `One or more documents are outside your selected scope: ${unauthorized.join(', ')}`,
+          }],
+        });
+      }
+    }
 
     const expiresAt = new Date(Date.now() + REQUEST_EXPIRY_MS).toISOString();
     const { data: created, error: insErr } = await supabase

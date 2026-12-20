@@ -27,10 +27,36 @@ export function resolvePublicOrigin(reqUrl: URL, supabaseUrl?: string | null): s
   return `https://${reqUrl.host}`;
 }
 
-export function buildOAuthMetadata(oauthBaseUrl: string, appOrigin: string): Record<string, unknown> {
+export const oauthNoStoreHeaders = {
+  'Cache-Control': 'no-store',
+  'Pragma': 'no-cache',
+  'Referrer-Policy': 'no-referrer',
+};
+
+export function isAllowedRedirectUri(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'https:') return parsed;
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function isValidPkceChallenge(challenge: string): boolean {
+  return /^[A-Za-z0-9\-_]{43,128}$/.test(challenge);
+}
+
+export function buildOAuthMetadata(oauthBaseUrl: string, _appOrigin?: string): Record<string, unknown> {
   return {
     issuer: oauthBaseUrl,
-    authorization_endpoint: `${appOrigin}/mcp?oauth=authorize`,
+    authorization_endpoint: `${oauthBaseUrl}/authorize`,
     token_endpoint: `${oauthBaseUrl}/token`,
     registration_endpoint: `${oauthBaseUrl}/register`,
     revocation_endpoint: `${oauthBaseUrl}/revoke`,

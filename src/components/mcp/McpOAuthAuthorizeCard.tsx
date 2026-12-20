@@ -34,6 +34,12 @@ function defaultClientLabel(redirectUrl: URL | null): string {
   if (host === 'claude.ai' || host.endsWith('.claude.ai')) {
     return 'Claude';
   }
+  if (host === 'grok.com' || host.endsWith('.grok.com') || host === 'x.ai' || host.endsWith('.x.ai')) {
+    return 'Grok';
+  }
+  if (host.includes('muse')) {
+    return 'Muse';
+  }
   return 'Connected AI Client';
 }
 

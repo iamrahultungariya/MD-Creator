@@ -58,6 +58,46 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '4.0.1',
+    versionLabel: 'v4.0.1',
+    date: 'December 2026',
+    title: 'MCP Security Hardening, Muse & Grok Support',
+    summary:
+      'v4.0.1 is a security and compatibility patch for WriterMD MCP. It adds full same-domain OAuth 2.1 support for Muse, setup guidance and client detection for Grok, atomic replay protection across OAuth codes and approval requests, stricter PKCE & redirect validation, and MCP notification compliance.',
+    tag: 'Latest',
+    metrics: [
+      { label: 'Version', value: 'v4.0.1' },
+      { label: 'Release', value: 'Patch Update' },
+      { label: 'Clients', value: 'ChatGPT · Gemini · Grok · Muse' },
+    ],
+    items: [
+      {
+        section: 'new-features',
+        type: 'added',
+        title: 'Muse & Grok MCP Compatibility',
+        description:
+          'Added a same-domain GET /authorize redirect on mcp-oauth so clients like Muse pass same-domain OAuth validation, plus Grok manual public-client setup instructions (Client ID: writermd-grok, Token Auth Method: none) and automatic client label detection.',
+        badge: 'MCP',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'OAuth 2.1 Security Hardening & Replay Protection',
+        description:
+          'Enforced https/localhost redirect_uri and PKCE S256 challenge validation on /register and /authorize, added atomic single-use guards on authorization codes and approved MCP requests, prevented cross-tool request_id confusion, added selected-scope enforcement for batch reads, added Cache-Control: no-store headers, and supported form-urlencoded /revoke (RFC 7009).',
+        badge: 'Security',
+      },
+      {
+        section: 'fixes',
+        type: 'fixed',
+        title: 'MCP Handshake & Notification Compliance',
+        description:
+          'Handled notifications/* methods with HTTP 202 Accepted and added ping support instead of returning JSON-RPC -32601 errors, improving reliability with strict MCP clients.',
+        badge: 'MCP',
+      },
+    ],
+  },
+  {
     version: '4.0.0',
     versionLabel: 'v4.0.0',
     date: 'December 2026',

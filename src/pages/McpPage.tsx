@@ -614,6 +614,25 @@ export const McpPage: React.FC = () => {
                       <li>Click <strong className="text-[var(--text)]">Next</strong> and authorize in WriterMD.</li>
                     </ol>
                   </div>
+
+                  <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-[var(--text)]">Grok</p>
+                    <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
+                      <li>Open <strong className="text-[var(--text)]">Connect Apps</strong> → <strong className="text-[var(--text)]">Add MCP Server</strong> and paste the URL above.</li>
+                      <li>Set <strong className="text-[var(--text)]">Client ID</strong> to <code className="font-mono text-[var(--text-secondary)]">writermd-grok</code>.</li>
+                      <li>Leave <strong className="text-[var(--text)]">Client Secret</strong> empty.</li>
+                      <li>Set <strong className="text-[var(--text)]">Token Auth Method</strong> to <code className="font-mono text-[var(--text-secondary)]">none</code> and click <strong className="text-[var(--text)]">Save &amp; Connect</strong>.</li>
+                    </ol>
+                  </div>
+
+                  <div className="rounded-sm border border-[var(--border)] bg-[var(--elevated)] p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-[var(--text)]">Muse</p>
+                    <ol className="list-decimal list-inside text-[11px] text-[var(--muted)] space-y-1 leading-relaxed">
+                      <li>Add the <strong className="text-[var(--text)]">MCP Server URL</strong> from above in Muse OAuth MCP setup.</li>
+                      <li>All OAuth endpoints (<code className="font-mono text-[var(--text-secondary)]">authorize</code>, <code className="font-mono text-[var(--text-secondary)]">token</code>, <code className="font-mono text-[var(--text-secondary)]">register</code>, <code className="font-mono text-[var(--text-secondary)]">revoke</code>) now share the same domain automatically.</li>
+                      <li>Approve access in the WriterMD consent screen that opens.</li>
+                    </ol>
+                  </div>
                 </div>
 
                 <p className="text-[11px] text-[var(--muted)] leading-relaxed">
