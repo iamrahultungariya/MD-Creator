@@ -5,6 +5,7 @@
   "scripts": {
     "studio": "npx remotion studio",
     "capture": "node scripts/capture.mjs",
+    "capture:mcp": "node scripts/capture-mcp.mjs",
     "render:chunks": "powershell -ExecutionPolicy Bypass -File scripts/render-chunks.ps1"
   },
   "dependencies": {

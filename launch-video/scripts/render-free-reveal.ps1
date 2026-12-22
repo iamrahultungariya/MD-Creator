@@ -1,9 +1,12 @@
+param(
+    [int]$Concurrency = 3
+)
+
 $ErrorActionPreference = "Stop"
 
 $CompId = "WriterMDFreeReveal"
 $TotalFrames = 3120
 $ChunkSize = 260
-$Concurrency = 2
 $BundleDir = "build"
 $OutDir = "out/chunks-free-reveal"
 $FinalOut = "out/writermd-free-reveal-1080p60.mp4"
